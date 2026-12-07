@@ -1,0 +1,12 @@
+{
+  "name": "blackjack-ai",
+  "version": "0.1.0",
+  "description": "Assistant intelligent de stratégie Blackjack",
+  "main": "serveur.js",
+  "scripts": {
+    "start": "node serveur.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
