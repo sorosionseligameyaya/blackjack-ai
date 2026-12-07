@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>BLACKJACK AI</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--red:#e53945;--muted:#aeb2bd;--green:#37c978}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px;background:#17191e;border-bottom:1px solid #30333b}header h1{margin:0;color:#ff4b55;font-size:25px;letter-spacing:1.5px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}.panel{background:var(--panel);border:1px solid #30333b;border-radius:15px;padding:16px}
+h2{font-size:17px;margin:0 0 13px}.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field select{width:100%;padding:12px 8px;border-radius:10px;border:1px solid #414550;background:#111318;color:white;font-size:16px}
+button{border:0;border-radius:11px;padding:14px 16px;font-weight:750;font-size:15px;cursor:pointer}.primary{background:var(--red);color:white;width:100%;margin-top:14px}.secondary{background:#30343d;color:white;width:100%;margin-top:9px}
+.result{display:none}.action{font-size:26px;font-weight:850}.action small{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-top:5px}.tag{display:inline-block;background:#30343d;color:#ddd;border-radius:20px;padding:5px 9px;font-size:12px;margin-bottom:9px}
+.warning{color:#ffcf70}footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 20px 25px}
+@media(max-width:420px){.cards{gap:6px}.field select{font-size:14px;padding:11px 4px}}
+</style>
+</head>
+<body>
+<header><h1>BLACKJACK AI</h1><p>LA STRATÉGIE AVANT LE HASARD.</p></header>
+<main>
+<section class="panel">
+<h2>1. Entre les cartes</h2>
+<p class="hint">Choisis tes deux cartes et la carte visible du croupier. Les couleurs n'ont pas d'effet sur la valeur.</p>
+<div class="cards">
+<div class="field"><label for="card1">Ta carte 1</label><select id="card1"></select></div>
+<div class="field"><label for="card2">Ta carte 2</label><select id="card2"></select></div>
+<div class="field"><label for="dealer">Croupier</label><select id="dealer"></select></div>
+</div>
+<button class="primary" id="analyse">ANALYSER LA MAIN</button>
+<button class="secondary" id="reset">EFFACER</button>
+</section>
+<section class="panel result" id="result" aria-live="polite">
+<span class="tag">CONSEIL DE STRATÉGIE</span>
+<div class="action" id="action"></div>
+<p class="hint" id="detail"></p>
+<p class="hint" id="score"></p>
+</section>
+<section class="panel">
+<h2>Règles connues</h2>
+<p class="hint">6 jeux de cartes · Le croupier reste sur tous les 17 · Blackjack naturel payé 3:2 · Un seul partage par emplacement · Les as séparés reçoivent une seule carte puis restent.</p>
+<p class="hint warning">Version 0.1 : conseil indicatif pour une main initiale de deux cartes. Les règles de doublement après partage et d'abandon restent à vérifier. L'application ne prédit pas les cartes cachées et ne garantit aucun gain. Utilise-la d'abord en mode démo.</p>
+</section>
+</main>
+<footer>BLACKJACK AI · Version 0.1 · Outil d'aide à la décision, pas une garantie de gain</footer>
+<script>
+const ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const cardValue = card => card === 'A' ? 11 : ['J','Q','K'].includes(card) ? 10 : Number(card);
+
+function setupSelect(id) {
+  const select = document.getElementById(id);
+  select.innerHTML = '<option value="">Choisir</option>' +
+    ranks.map(card => `<option value="${card}">${card}</option>`).join('');
+}
+['card1','card2','dealer'].forEach(setupSelect);
+
+function getHand(cards) {
+  let total = cards.reduce((sum, card) => sum + cardValue(card), 0);
+  let aces = cards.filter(card => card === 'A').length;
+  while (total > 21 && aces > 0) { total -= 10; aces--; }
+  const hardTotal = cards.reduce((sum, card) => sum + (card === 'A' ? 1 : cardValue(card)), 0);
+  return { total, soft: cards.includes('A') && hardTotal + 10 === total };
+}
+
+function getAdvice(card1, card2, dealerCard) {
+  const dealer = cardValue(dealerCard);
+  const hand = getHand([card1, card2]);
+  const total = hand.total;
+  const pair = card1 === card2;
+
+  if (pair) {
+    const pairValue = cardValue(card1);
+    if (pairValue === 11 || pairValue === 8)
+      return ['SÉPARER', 'La stratégie de base recommande de séparer les as et les 8.'];
+    if (pairValue === 10)
+      return ['RESTER', 'Avec 20 points, conserve ta main.'];
+    if (pairValue === 9)
+      return (dealer >= 2 && dealer <= 6) || dealer === 8 || dealer === 9
+        ? ['SÉPARER', 'Avec une paire de 9, séparer contre 2 à 6, 8 ou 9.']
+        : ['RESTER', 'Avec une paire de 9, rester contre 7, 10 ou As.'];
+    if (pairValue === 7)
+      return dealer >= 2 && dealer <= 7 ? ['SÉPARER', 'Séparer une paire de 7 contre 2 à 7.'] : ['TIRER', 'Tirer contre cette carte du croupier.'];
+    if (pairValue === 6)
+      return dealer >= 2 && dealer <= 6 ? ['SÉPARER', 'Séparer une paire de 6 contre 2 à 6.'] : ['TIRER', 'Tirer contre cette carte du croupier.'];
+    if (pairValue === 2 || pairValue === 3)
+      return dealer >= 2 && dealer <= 7 ? ['SÉPARER', 'Séparer une paire de 2 ou 3 contre 2 à 7.'] : ['TIRER', 'Tirer contre cette carte du croupier.'];
+    if (pairValue === 4)
+      return ['TIRER', 'La décision pour une paire de 4 dépend de la règle du doublement après partage, qui reste à vérifier.'];
+    if (pairValue === 5)
+      return dealer >= 2 && dealer <= 9 ? ['DOUBLER', 'Avec 10 points, doubler contre 2 à 9 si le jeu l’autorise.'] : ['TIRER', 'Tirer contre 10 ou As.'];
+  }
+
+  if (hand.soft) {
+    if (total >= 19) return ['RESTER', 'Avec une main souple de 19 ou plus, rester.'];
+    if (total === 18) {
+      if (dealer >= 3 && dealer <= 6) return ['DOUBLER', 'Avec 18 souple, doubler contre 3 à 6 si autorisé.'];
+      if (dealer === 2 || dealer === 7 || dealer === 8) return ['RESTER', 'Avec 18 souple, rester contre 2, 7 ou 8.'];
+      return ['TIRER', 'Avec 18 souple, tirer contre 9, 10 ou As.'];
+    }
+    if (total === 17 && dealer >= 3 && dealer <= 6) return ['DOUBLER', 'Avec 17 souple, doubler contre 3 à 6 si autorisé.'];
+    if ((total === 15 || total === 16) && dealer >= 4 && dealer <= 6) return ['DOUBLER', 'Doubler cette main souple contre 4 à 6 si autorisé.'];
+    if ((total === 13 || total === 14) && dealer >= 5 && dealer <= 6) return ['DOUBLER', 'Doubler cette main souple contre 5 ou 6 si autorisé.'];
+    return ['TIRER', 'Avec cette main souple, tirer pour tenter de l’améliorer.'];
+  }
+
+  if (total >= 17) return ['RESTER', 'Avec 17 points ou plus, rester.'];
+  if (total >= 13) return dealer >= 2 && dealer <= 6
+    ? ['RESTER', 'Avec 13 à 16, rester contre 2 à 6.']
+    : ['TIRER', 'Avec 13 à 16, tirer contre 7, 8, 9, 10 ou As.'];
+  if (total === 12) return dealer >= 4 && dealer <= 6
+    ? ['RESTER', 'Avec 12, rester contre 4 à 6.']
+    : ['TIRER', 'Avec 12, tirer contre 2, 3, 7, 8, 9, 10 ou As.'];
+  if (total === 11) return dealer >= 2 && dealer <= 10
+    ? ['DOUBLER', 'Avec 11, doubler contre 2 à 10 si autorisé.']
+    : ['TIRER', 'Contre un As, tirer dans cette configuration.'];
+  if (total === 10) return dealer >= 2 && dealer <= 9
+    ? ['DOUBLER', 'Avec 10, doubler contre 2 à 9 si autorisé.']
+    : ['TIRER', 'Tirer contre 10 ou As.'];
+  if (total === 9) return dealer >= 3 && dealer <= 6
+    ? ['DOUBLER', 'Avec 9, doubler contre 3 à 6 si autorisé.']
+    : ['TIRER', 'Tirer contre cette carte du croupier.'];
+  return ['TIRER', 'Avec 8 points ou moins, tirer.'];
+}
+
+document.getElementById('analyse').addEventListener('click', () => {
+  const card1 = document.getElementById('card1').value;
+  const card2 = document.getElementById('card2').value;
+  const dealer = document.getElementById('dealer').value;
+  if (!card1 || !card2 || !dealer) {
+    alert('Choisis les trois cartes avant de lancer l’analyse.');
+    return;
+  }
+  const hand = getHand([card1, card2]);
+  const advice = getAdvice(card1, card2, dealer);
+  document.getElementById('action').innerHTML =
+    `${advice[0]}<small>Ta main : ${hand.total} points · Croupier : ${dealer}</small>`;
+  document.getElementById('detail').textContent = advice[1];
+  document.getElementById('score').textContent = hand.soft
+    ? 'Main souple : ton As compte actuellement pour 11.'
+    : 'Valeur de la main calculée.';
+  document.getElementById('result').style.display = 'block';
+});
+document.getElementById('reset').addEventListener('click', () => {
+  ['card1','card2','dealer'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('result').style.display = 'none';
+});
+</script>
+</body>
+</html>
