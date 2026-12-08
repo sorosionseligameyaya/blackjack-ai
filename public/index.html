@@ -146,12 +146,7 @@ const d=value(dealer);
 const info=handInfo();
 const total=info.total;
 const two=cards.length===2;
-advise("DIAGNOSTIC","Cartes="+JSON.stringify(cards)+" | Total="+total+" | Croupier="+d+" | Soft="+info.soft);
-return;
-if(total>21){
-advise("DÉPASSÉ","Ton total est supérieur à 21 : la main est perdue.");
-return;
-}
+
 if(total===21){
 advise("RESTER","Tu as 21. Ne tire plus de carte.");
 return;
