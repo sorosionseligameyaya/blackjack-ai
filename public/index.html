@@ -207,7 +207,10 @@ return;
 advise("RESTER","Ta main souple est suffisamment forte.");
 return;
 }
-
+if(!info.soft && total>=13 && total<=16 && d>=2 && d<=6){
+  advise("RESTER","Total dur de 13 à 16 contre 2 à 6 : rester.");
+  return;
+  }
 if(two && total===10 && d<=9){
 advise("DOUBLER","Total de 10 : doubler contre 2 à 9 si autorisé.");
 return;
