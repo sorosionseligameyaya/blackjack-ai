@@ -146,14 +146,14 @@ const d=value(dealer);
 const info=handInfo();
 const total=info.total;
 const two=cards.length===2;
-
-if(total===21){
-advise("RESTER","Tu as 21. Ne tire plus de carte.");
-return;
-}
 if(two && cards[0]==="A" && value(cards[1])===10 ||
 two && cards[1]==="A" && value(cards[0])===10){
 advise("BLACKJACK NATUREL","Tu as un blackjack naturel.");
+return;
+}
+  
+if(total===21){
+advise("RESTER","Tu as 21. Ne tire plus de carte.");
 return;
 }
 
