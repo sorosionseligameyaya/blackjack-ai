@@ -109,9 +109,10 @@ return {total,soft};
 }
 
 function addCard(){
-if(cards.length>=10)return;
-cards.push(document.getElementById("newCard").value);
+const selectedCard = document.getElementById("newCard").value;
+cards.push(selectedCard);
 render();
+alert("Carte ajoutée : " + selectedCard);
 }
 
 function removeCard(){
