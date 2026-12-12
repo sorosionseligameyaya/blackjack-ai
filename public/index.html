@@ -261,9 +261,9 @@ function analyze() {
     return;
   }
 
-  if (twoCards && total === 11) {
-    advise("DOUBLER", "Avec 11, la stratégie de base recommande de doubler contre toutes les cartes du croupier, si autorisé.");
-    return;
+  if (twoCards && total === 11 && dealerValue !== 11) {
+  advise("DOUBLER", "Avec 11, double contre 2 à 10 si autorisé ; contre un As, tire.");
+  return;
   }
   if (twoCards && total === 10 && dealerValue >= 2 && dealerValue <= 9) {
     advise("DOUBLER", "Avec 10, double contre 2 à 9 si autorisé ; sinon tire.");
