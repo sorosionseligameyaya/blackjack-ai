@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.9.0
+- Contrôle automatique de cohérence des versions entre package, interface, README et changelog.
+
+
 ## v4.8.0
 - Activation des vérifications hebdomadaires de dépendances npm par Dependabot.
 
