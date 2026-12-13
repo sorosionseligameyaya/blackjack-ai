@@ -3,6 +3,7 @@
 ## v4.0.0
 - Runtime Node.js 20 minimum déclaré et documenté.
 - Commande de démarrage et tests HTTP du processus de production vérifiés.
+- 109 tests automatisés réussis ; matrice de 7 982 décisions de stratégie.
 - Ajout des fichiers de configuration de développement (.nvmrc et .gitignore).
 
 
