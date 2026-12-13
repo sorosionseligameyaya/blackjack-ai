@@ -138,7 +138,7 @@ function addCard(){
 function removeCard(){if(cards.length)cards.pop();$("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();}
 function resetGame(){cards=[];$("cardStatus").textContent="Nouvelle main prête.";render();}
 function pairAdvice(rank,dealer,das){
-  if(rank==="A"||rank===8)return true;
+  if(rank===11||rank===8)return true;
   if(rank===10||rank===5)return false;
   if(rank===9)return [2,3,4,5,6,8,9].includes(dealer);
   if(rank===7)return dealer>=2&&dealer<=7;
@@ -161,7 +161,7 @@ function analyze(){
   if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement prévu 3:2 selon les règles annoncées.",21,"Naturelle");return;}
   if(total>21){show("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.",total,kind);return;}
   if(total===21){show("RESTER","Tu as 21. Ne tire plus de carte.",total,kind);return;}
-  if(two&&cards[0]===cards[1]&&pairAdvice(cards[0],dealer,das)){
+  if(two&&cards[0]===cards[1]&&pairAdvice(cardValue(cards[0]),dealer,das)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
     else if(das==="unknown"&&["2","3","4","6"].includes(cards[0]))reason+=" La décision peut dépendre de la règle du doublement après séparation (DAS), qui est inconnue.";
@@ -191,7 +191,11 @@ function analyze(){
     if(total===19&&dealer===6&&rule==="H17"&&two){doubleOr("DOUBLER","RESTER","Avec H17, doubler 19 souple contre 6 est une option de stratégie de base.");return;}
     show("RESTER","Ta main souple vaut 19 ou plus : reste.",total,kind);return;
   }
-  if(two&&total===11){doubleOr("DOUBLER","TIRER","Avec 11, la stratégie de base recommande de doubler contre toutes les cartes du croupier.");return;}
+  if(two&&total===11){
+    if(dealer===11&&rule==="S17"){show("TIRER","Avec 11 contre un As, tire selon la stratégie de base de référence en S17.",total,kind);return;}
+    doubleOr("DOUBLER","TIRER","Avec 11, double contre 2 à 10 ; contre un As, le double est recommandé avec la règle H17.");
+    return;
+  }
   if(two&&total===10&&dealer>=2&&dealer<=9){doubleOr("DOUBLER","TIRER","Avec 10, double contre 2 à 9.");return;}
   if(two&&total===9&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","TIRER","Avec 9, double contre 3 à 6.");return;}
   if(total>=17){show("RESTER","Avec 17 ou plus, reste.",total,kind);return;}
