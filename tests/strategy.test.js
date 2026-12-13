@@ -479,6 +479,27 @@ test("Un import invalide ne modifie pas la session active", () => {
   assert.match(app.elements.get("backupStatus").textContent, /Import impossible/);
 });
 
+test("Les sauvegardes locales antérieures sans schemaVersion restent compatibles", () => {
+  const storage = { value: null, getItem() { return this.value; }, setItem(key, value) { this.value = value; } };
+  createApp(["10", "6"], "6", { storage });
+  const oldFormat = JSON.parse(storage.value);
+  delete oldFormat.schemaVersion;
+  storage.value = JSON.stringify(oldFormat);
+  const restored = createApp([], "2", { storage, restoreOnly: true });
+  assert.equal(restored.elements.get("dealer").value, "6");
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
+});
+
+test("Un schema de sauvegarde inconnu est refusé sans changer la main", () => {
+  const app = createApp(["10", "6"], "6");
+  app.elements.get("backupText").value = JSON.stringify({
+    schemaVersion: 99, activeSpot: 0, spotStates: [null, null, null], dealer: "A"
+  });
+  app.elements.get("importBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+  assert.match(app.elements.get("backupStatus").textContent, /Import impossible/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -497,9 +518,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.1.0", () => {
+test("La version applicative est synchronisée en 2.2.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.1.0");
+  assert.equal(packageInfo.version, "2.2.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
