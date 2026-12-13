@@ -179,6 +179,7 @@ function switchSpot(index){
   saveCurrentSpot();activeSpot=index;loadSpot(index);
   $("cardStatus").textContent="Position "+(index+1)+" sélectionnée.";render();
 }
+// v1.2: every betting position shows its current total and completion state.
 function summarizeSpot(state){
   if(!state)return "vide";
   if(state.splitHands){
