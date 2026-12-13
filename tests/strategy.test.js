@@ -162,6 +162,46 @@ test("Après séparation des As, chaque main reçoit une seule carte et reste", 
   assert.equal(app.elements.get("totalTag").textContent, "Total : 20");
 });
 
+test("Une main séparée peut être terminée et verrouillée", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "9";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("splitStatus").textContent, /Cette main est terminée/);
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 17");
+  assert.match(app.elements.get("cardStatus").textContent, /main est terminée/);
+});
+
+test("Un doublement après séparation se termine après une seule carte", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("cardStatus").textContent, /Doublement confirmé/);
+  app.elements.get("newCard").value = "5";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 15");
+  assert.match(app.elements.get("splitStatus").textContent, /Cette main est terminée/);
+  app.elements.get("newCard").value = "3";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 15");
+});
+
+test("Une main issue d'une séparation ne peut pas être séparée à nouveau", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "8";
+  app.elements.get("addBtn").click();
+  assert.notEqual(app.elements.get("action").textContent, "SÉPARER");
+  assert.equal(app.elements.get("startSplitBtn").hidden, true);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
