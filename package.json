@@ -1,6 +1,6 @@
 {
   "name": "blackjack-ai",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "Assistant intelligent de stratégie Blackjack",
   "main": "serveur.js",
   "scripts": {
