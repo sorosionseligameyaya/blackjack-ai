@@ -501,6 +501,21 @@ test("Les sauvegardes locales antérieures sans schemaVersion restent compatible
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
 });
 
+test("Un export incohérent entre main active et cartes est refusé", () => {
+  const source = createApp(["8", "8"], "6");
+  source.elements.get("startSplitBtn").click();
+  source.elements.get("newCard").value = "2";
+  source.elements.get("addBtn").click();
+  source.elements.get("exportBtn").click();
+  const backup = JSON.parse(source.elements.get("backupText").value);
+  backup.spotStates[0].activeSplitHand = 1;
+  const target = createApp(["10", "6"], "6");
+  target.elements.get("backupText").value = JSON.stringify(backup);
+  target.elements.get("importBtn").click();
+  assert.equal(target.elements.get("totalTag").textContent, "Total : 16");
+  assert.match(target.elements.get("backupStatus").textContent, /Import impossible/);
+});
+
 test("Un schema de sauvegarde inconnu est refusé sans changer la main", () => {
   const app = createApp(["10", "6"], "6");
   app.elements.get("backupText").value = JSON.stringify({
@@ -529,9 +544,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.3.0", () => {
+test("La version applicative est synchronisée en 2.4.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.3.0");
+  assert.equal(packageInfo.version, "2.4.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
