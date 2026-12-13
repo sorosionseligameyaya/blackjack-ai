@@ -823,6 +823,57 @@ test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 
   assert.equal(checked,350);
 });
 
+test("Le doublement d'une main normale exige une confirmation et une seule carte", () => {
+  const app = createApp(["5", "6"], "6");
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  assert.equal(app.elements.get("finishHandBtn").hidden, false);
+  assert.equal(app.elements.get("finishHandBtn").textContent, "Confirmer le doublement");
+  app.elements.get("finishHandBtn").click();
+  assert.equal(app.elements.get("finishHandBtn").disabled, true);
+  assert.match(app.elements.get("cardStatus").textContent, /ajoute exactement une carte/);
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 13");
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  assert.equal(app.elements.get("finishHandBtn").hidden, true);
+  app.elements.get("newCard").value = "4";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 13");
+  assert.match(app.elements.get("cardStatus").textContent, /Doublement terminé/);
+});
+
+test("Le doublement normal peut être annulé avant la carte puis corrigé après", () => {
+  const app = createApp(["5", "6"], "6");
+  app.elements.get("finishHandBtn").click();
+  app.elements.get("removeBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 11");
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  assert.equal(app.elements.get("finishHandBtn").hidden, false);
+  app.elements.get("finishHandBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  app.elements.get("removeBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 11");
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+});
+
+test("Le doublement normal en attente et terminé est sauvegardé puis restauré", () => {
+  const storage = { value: null, getItem() { return this.value; }, setItem(key, value) { this.value = value; } };
+  const app = createApp(["5", "6"], "6", { storage });
+  app.elements.get("finishHandBtn").click();
+  const pending = createApp([], "2", { storage, restoreOnly: true });
+  assert.equal(pending.elements.get("action").textContent, "DOUBLER");
+  assert.equal(pending.elements.get("finishHandBtn").disabled, true);
+  pending.elements.get("newCard").value = "2";
+  pending.elements.get("addBtn").click();
+  const restored = createApp([], "2", { storage, restoreOnly: true });
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 13");
+  assert.equal(restored.elements.get("action").textContent, "RESTER");
+  restored.elements.get("newCard").value = "4";
+  restored.elements.get("addBtn").click();
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 13");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -841,9 +892,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.3.0", () => {
+test("La version applicative est synchronisée en 5.4.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.3.0");
+  assert.equal(packageInfo.version, "5.4.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
