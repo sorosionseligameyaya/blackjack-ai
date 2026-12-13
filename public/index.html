@@ -97,6 +97,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="secondary" type="button" id="splitHand1Btn">Main 2</button>
 </div>
 <div class="info" id="splitStatus" aria-live="polite">Sélectionne une main pour la jouer.</div>
+<button class="primary" type="button" id="finishHandBtn">Terminer cette main</button>
 </section>
 
 <section class="panel">
@@ -114,7 +115,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.7 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.8 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
@@ -123,6 +124,8 @@ let cards = [];
 let splitHands = null;
 let activeSplitHand = 0;
 let splitAceMode = false;
+let splitFinished = [false, false];
+let doublePending = [false, false];
 // v0.7: split hands are tracked independently; split aces receive one card each.
 let currentRuleNote = "";
 const $ = id => document.getElementById(id);
@@ -146,24 +149,46 @@ function render(){
   $("splitManager").hidden=!splitHands;
   $("splitAces").disabled=!!splitHands;
   if(splitHands){
-    $("splitHand0Btn").textContent="Main 1"+(activeSplitHand===0?" · active":"");
-    $("splitHand1Btn").textContent="Main 2"+(activeSplitHand===1?" · active":"");
-    $("splitStatus").textContent=splitAceMode?"Séparation des As : chaque main reçoit une seule carte, puis doit rester.":"Les deux mains sont suivies séparément. Sélectionne une main pour obtenir son conseil.";
+    $("splitHand0Btn").textContent="Main 1"+(activeSplitHand===0?" · active":"")+(handLocked(0)?" · terminée":"");
+    $("splitHand1Btn").textContent="Main 2"+(activeSplitHand===1?" · active":"")+(handLocked(1)?" · terminée":"");
+    $("splitStatus").textContent=splitAceMode?"As séparés : une seule carte supplémentaire par main. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Ajoute la carte manquante."):"Les deux mains sont indépendantes. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Joue cette main, puis termine-la ou confirme son doublement." );
+    $("finishHandBtn").hidden=handLocked(activeSplitHand);
+    $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
+    $("finishHandBtn").textContent=doublePending[activeSplitHand]?"Doublement confirmé — ajoute une carte":$("action").textContent==="DOUBLER"?"Confirmer le doublement":"Terminer cette main";
+  }else{
+    $("finishHandBtn").hidden=true;
   }
   analyze();
+  if(splitHands){
+    $("finishHandBtn").hidden=handLocked(activeSplitHand);
+    $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
+    $("finishHandBtn").textContent=doublePending[activeSplitHand]?"Doublement confirmé — ajoute une carte":$("action").textContent==="DOUBLER"?"Confirmer le doublement":"Terminer cette main";
+  }
+}
+function handLocked(index=activeSplitHand){
+  if(!splitHands)return false;
+  if(splitFinished[index])return true;
+  const hand=splitHands[index],info=handInfo(hand);
+  return info.total>=21||(splitAceMode&&hand.length>=2);
 }
 function addCard(){
+  if(splitHands&&handLocked(activeSplitHand)){$("cardStatus").textContent="Cette main est terminée : aucune carte supplémentaire.";return;}
   if(splitAceMode&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
   if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte. Vérifie ta saisie.";return;}
-  cards.push($("newCard").value);$("cardStatus").textContent="Carte ajoutée.";render();
+  cards.push($("newCard").value);
+  if(splitHands&&doublePending[activeSplitHand]){doublePending[activeSplitHand]=false;splitFinished[activeSplitHand]=true;$("cardStatus").textContent="Carte du doublement ajoutée : cette main est terminée.";}else{$("cardStatus").textContent="Carte ajoutée.";}
+  render();
 }
-function removeCard(){if(cards.length)cards.pop();$("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();}
-function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête.";render();}
+function removeCard(){
+  if(cards.length){cards.pop();if(splitHands){splitFinished[activeSplitHand]=false;doublePending[activeSplitHand]=false;}}
+  $("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();
+}
+function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête.";render();}
 function startSplit(){
   if(splitHands||cards.length!==2||$("action").textContent!=="SÉPARER")return;
   const pair=[...cards];
   splitAceMode=pair[0]==="A"&&pair[1]==="A";
-  splitHands=[[pair[0]],[pair[1]]];activeSplitHand=0;cards=splitHands[0];
+  splitHands=[[pair[0]],[pair[1]]];activeSplitHand=0;splitFinished=[false,false];doublePending=[false,false];cards=splitHands[0];
   $("splitAces").value=splitAceMode?"yes":"no";
   $("cardStatus").textContent="Séparation créée : ajoute une carte à chaque main.";
   render();
@@ -171,6 +196,17 @@ function startSplit(){
 function selectSplitHand(index){
   if(!splitHands||![0,1].includes(index))return;
   activeSplitHand=index;cards=splitHands[index];$("splitAces").value=splitAceMode?"yes":"no";render();
+}
+function finishActiveHand(){
+  if(!splitHands||handLocked(activeSplitHand)||doublePending[activeSplitHand])return;
+  if($("action").textContent==="DOUBLER"){
+    doublePending[activeSplitHand]=true;
+    $("cardStatus").textContent="Doublement confirmé : ajoute exactement une carte.";
+  }else{
+    splitFinished[activeSplitHand]=true;
+    $("cardStatus").textContent="Main "+(activeSplitHand+1)+" terminée.";
+  }
+  render();
 }
 function pairAdvice(rank,dealer){
   if(rank===11||rank===8)return true;
@@ -244,6 +280,7 @@ $("resetBtn").addEventListener("click",resetGame);
 $("startSplitBtn").addEventListener("click",startSplit);
 $("splitHand0Btn").addEventListener("click",()=>selectSplitHand(0));
 $("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
+$("finishHandBtn").addEventListener("click",finishActiveHand);
 ["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",analyze));
 render();
 </script>
