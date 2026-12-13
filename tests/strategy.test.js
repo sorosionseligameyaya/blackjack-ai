@@ -411,6 +411,14 @@ test("La session locale restaure les trois positions après rechargement", () =>
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
 });
 
+test("L'application indique si la sauvegarde locale fonctionne", () => {
+  const storage = { value: null, getItem() { return this.value; }, setItem(key, value) { this.value = value; } };
+  const saved = createApp([], "6", { storage });
+  assert.match(saved.elements.get("storageStatus").textContent, /Sauvegarde locale active/);
+  const unavailable = createApp([], "6");
+  assert.match(unavailable.elements.get("storageStatus").textContent, /Sauvegarde locale indisponible/);
+});
+
 test("Une session locale corrompue ne bloque pas le démarrage", () => {
   const storage = { getItem() { return "{bad json"; }, setItem() {} };
   const app = createApp([], "6", { storage, restoreOnly: true });
@@ -435,9 +443,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 1.6.0", () => {
+test("La version applicative est synchronisée en 1.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.6.0");
+  assert.equal(packageInfo.version, "1.7.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
