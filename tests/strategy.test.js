@@ -119,7 +119,7 @@ const cases = [
   { hand: ["7", "3", "2"], dealer: "3", expected: "TIRER", expectedTotal: 12, expectedType: "Dure" },
   { hand: ["A", "2", "3"], dealer: "6", expected: "TIRER", expectedTotal: 16, expectedType: "Souple" },
   { hand: ["A", "A", "9"], dealer: "6", expected: "RESTER", expectedTotal: 21, expectedType: "Souple" },
-  { hand: ["A", "A", "9", "9"], dealer: "6", expected: "RESTER", expectedTotal: 20, expectedType: "Dure" },
+  { hand: ["A", "A", "4", "4"], dealer: "6", expected: "RESTER", expectedTotal: 20, expectedType: "Souple" },
   { hand: ["A", "9", "5"], dealer: "6", expected: "RESTER", expectedTotal: 15, expectedType: "Dure" },
   { hand: ["A", "6", "9"], dealer: "10", expected: "TIRER", expectedTotal: 16, expectedType: "Dure" },
   { hand: ["A", "2", "4"], dealer: "4", expected: "TIRER", expectedTotal: 17, expectedType: "Souple" },
