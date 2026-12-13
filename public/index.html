@@ -86,6 +86,16 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div id="action" class="action">AJOUTE TES CARTES</div>
 <div id="details" class="details">Sélectionne tes cartes et la carte visible du croupier pour obtenir une recommandation.</div>
 <div class="meta"><span id="totalTag" class="pill">Total : —</span><span id="handTag" class="pill">Type : —</span></div>
+<button class="primary" type="button" id="startSplitBtn" hidden>Suivre les deux mains séparées</button>
+</section>
+
+<section class="panel" id="splitManager" hidden>
+<div class="panel-head"><h2>Suivi des mains séparées</h2><span class="step">V0.7</span></div>
+<div class="grid-two">
+<button class="secondary" type="button" id="splitHand0Btn">Main 1</button>
+<button class="secondary" type="button" id="splitHand1Btn">Main 2</button>
+</div>
+<div class="info" id="splitStatus" aria-live="polite">Sélectionne une main pour la jouer.</div>
 </section>
 
 <section class="panel">
@@ -98,17 +108,20 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <ul class="rule-list">
 <li>Le conseil repose sur une stratégie de base de référence pour 6 jeux ; certaines décisions varient selon les règles exactes de la table.</li>
 <li>« Doubler » signifie doubler si autorisé ; sinon, applique l'alternative indiquée.</li>
-<li>Après « séparer », cette version ne suit pas encore deux mains simultanément : saisis séparément les cartes de la main jouée.</li>
+<li>Après « séparer », active le suivi des deux mains pour les jouer séparément. Les As séparés reçoivent une seule carte chacun.</li>
 <li>Le comptage des cartes restantes et les écarts de stratégie ne sont pas calculés.</li>
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.6 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.7 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
 "use strict";
 let cards = [];
+let splitHands = null;
+let activeSplitHand = 0;
+let splitAceMode = false;
 let currentRuleNote = "";
 const $ = id => document.getElementById(id);
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
@@ -122,19 +135,40 @@ function show(action,reason,total=null,type=null){
   $("action").textContent=action;$("details").textContent=reason+currentRuleNote;
   $("totalTag").textContent="Total : "+(total===null?"—":total);
   $("handTag").textContent="Type : "+(type||"—");
+  $("startSplitBtn").hidden=action!=="SÉPARER"||!!splitHands;
 }
 function render(){
   const area=$("cards");area.replaceChildren();
   if(!cards.length){const span=document.createElement("span");span.className="empty";span.textContent="Aucune carte sélectionnée.";area.appendChild(span);}
   else cards.forEach(card=>{const el=document.createElement("div");el.className="playing-card";el.textContent=card;area.appendChild(el);});
+  $("splitManager").hidden=!splitHands;
+  if(splitHands){
+    $("splitHand0Btn").textContent="Main 1"+(activeSplitHand===0?" · active":"");
+    $("splitHand1Btn").textContent="Main 2"+(activeSplitHand===1?" · active":"");
+    $("splitStatus").textContent=splitAceMode?"Séparation des As : chaque main reçoit une seule carte, puis doit rester.":"Les deux mains sont suivies séparément. Sélectionne une main pour obtenir son conseil.";
+  }
   analyze();
 }
 function addCard(){
+  if(splitAceMode&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
   if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte. Vérifie ta saisie.";return;}
   cards.push($("newCard").value);$("cardStatus").textContent="Carte ajoutée.";render();
 }
 function removeCard(){if(cards.length)cards.pop();$("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();}
-function resetGame(){cards=[];$("cardStatus").textContent="Nouvelle main prête.";render();}
+function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête.";render();}
+function startSplit(){
+  if(splitHands||cards.length!==2||$("action").textContent!=="SÉPARER")return;
+  const pair=[...cards];
+  splitAceMode=pair[0]==="A"&&pair[1]==="A";
+  splitHands=[[pair[0]],[pair[1]]];activeSplitHand=0;cards=splitHands[0];
+  $("splitAces").value=splitAceMode?"yes":"no";
+  $("cardStatus").textContent="Séparation créée : ajoute une carte à chaque main.";
+  render();
+}
+function selectSplitHand(index){
+  if(!splitHands||![0,1].includes(index))return;
+  activeSplitHand=index;cards=splitHands[index];$("splitAces").value=splitAceMode?"yes":"no";render();
+}
 function pairAdvice(rank,dealer){
   if(rank===11||rank===8)return true;
   if(rank===10||rank===5)return false;
@@ -154,10 +188,11 @@ function analyze(){
   const {total,soft}=handInfo(cards),two=cards.length===2;
   const kind=soft?"Souple": "Dure";
   if(total>21){show("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.",total,kind);return;}
+  if($("splitAces").value==="yes"&&cards.length===1){show("AJOUTE LA CARTE","Après séparation des As, cette main attend sa carte supplémentaire unique.",total,kind);return;}
   if($("splitAces").value==="yes"&&cards.length>=2){show("RESTER","Après séparation des As, cette main a reçu sa seule carte supplémentaire. Même si elle totalise 21 avec une carte valant 10, ce n’est pas un blackjack naturel : arrête-toi.",total,kind);return;}
   if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",21,"Naturelle");return;}
   if(total===21){show("RESTER","Tu as 21. Ne tire plus de carte.",total,kind);return;}
-  if(two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
+  if(!splitHands&&two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
     else reason+=" Le doublement après séparation est autorisé par les règles NetEnt, sauf après séparation des As. Après la séparation, joue chaque main indépendamment.";
@@ -203,6 +238,9 @@ function analyze(){
 $("addBtn").addEventListener("click",addCard);
 $("removeBtn").addEventListener("click",removeCard);
 $("resetBtn").addEventListener("click",resetGame);
+$("startSplitBtn").addEventListener("click",startSplit);
+$("splitHand0Btn").addEventListener("click",()=>selectSplitHand(0));
+$("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
 ["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",analyze));
 render();
 </script>
