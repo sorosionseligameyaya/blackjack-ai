@@ -103,7 +103,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.5 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.6 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
@@ -184,6 +184,10 @@ function analyze(){
     }
     
     show("RESTER","Ta main souple vaut 19 ou plus : reste.",total,kind);return;
+  }
+  if(two&&total===9&&dealer>=3&&dealer<=6){
+    doubleOr("DOUBLER","TIRER","Avec 9, double contre 3 à 6.");
+    return;
   }
   if(two&&total===11){
     if(dealer===11){show("TIRER","Avec 11 contre un As, tire selon la stratégie de base de référence S17.",total,kind);return;}
