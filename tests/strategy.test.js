@@ -655,6 +655,17 @@ test("Une main longue de onze As atteint 21 et se verrouille", () => {
   assert.equal((app.elements.get("spot0Btn").textContent.match(/A/g)||[]).length, 11);
 });
 
+test("Tous les identifiants DOM utilisés par le script existent et sont uniques", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size, "Identifiants HTML dupliqués");
+  const references = [...html.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match => match[1]);
+  for (const id of references) assert.ok(ids.includes(id), "Identifiant DOM absent : " + id);
+  for (const id of ["spot0Btn","spot1Btn","spot2Btn","resetAllSpotsBtn","exportBtn","importBtn","copyBackupBtn"]) {
+    assert.ok(ids.includes(id), "Contrôle de position ou de sauvegarde absent : " + id);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -673,9 +684,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.0.0", () => {
+test("La version applicative est synchronisée en 4.1.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.0.0");
+  assert.equal(packageInfo.version, "4.1.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
