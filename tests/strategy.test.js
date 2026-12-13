@@ -579,6 +579,26 @@ test("18 souple sur trois cartes reste contre 3 à 6 sans doublement possible", 
   assert.equal(second.action, "RESTER");
 });
 
+test("Les mains de quatre cartes sont réévaluées sans doublement ni séparation", () => {
+  const scenarios = [
+    { hand: ["A", "2", "2", "3"], dealer: "6", action: "RESTER", total: 18, type: "Souple" },
+    { hand: ["A", "2", "3", "4"], dealer: "10", action: "RESTER", total: 20, type: "Souple" },
+    { hand: ["A", "2", "3", "5"], dealer: "6", action: "RESTER", total: 21, type: "Souple" },
+    { hand: ["10", "2", "2", "2"], dealer: "6", action: "RESTER", total: 16, type: "Dure" },
+    { hand: ["10", "2", "2", "2"], dealer: "10", action: "TIRER", total: 16, type: "Dure" },
+    { hand: ["2", "2", "2", "3"], dealer: "3", action: "TIRER", total: 9, type: "Dure" },
+    { hand: ["5", "3", "2", "2"], dealer: "4", action: "RESTER", total: 12, type: "Dure" },
+    { hand: ["10", "5", "3", "2"], dealer: "6", action: "RESTER", total: 20, type: "Dure" },
+    { hand: ["A", "A", "4", "4"], dealer: "6", action: "RESTER", total: 20, type: "Souple" }
+  ];
+  for (const scenario of scenarios) {
+    const result = createApp(scenario.hand, scenario.dealer);
+    assert.equal(result.action, scenario.action, scenario.hand.join("+"));
+    assert.equal(result.total, "Total : " + scenario.total);
+    assert.equal(result.handType, "Type : " + scenario.type);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -597,9 +617,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.1.0", () => {
+test("La version applicative est synchronisée en 3.2.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.1.0");
+  assert.equal(packageInfo.version, "3.2.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
