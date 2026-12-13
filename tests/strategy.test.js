@@ -312,7 +312,7 @@ test("Les trois positions conservent chacune leur propre main", () => {
   app.elements.get("spot0Btn").click();
   assert.equal(app.elements.get("splitManager").hidden, false);
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
-  assert.match(app.elements.get("spot0Btn").textContent, /8\+2 \/ 8/);
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+2=10/);
   app.elements.get("spot1Btn").click();
   assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
   app.elements.get("spot2Btn").click();
@@ -334,11 +334,11 @@ test("Réinitialiser une position ne supprime pas les autres", () => {
 test("Le résumé des positions affiche les totaux et les mains terminées", () => {
   const app = createApp(["8", "8"], "6");
   app.elements.get("startSplitBtn").click();
-  app.elements.get("newCard").value = "2";
+  app.elements.get("newCard").value = "9";
   app.elements.get("addBtn").click();
-  assert.match(app.elements.get("spot0Btn").textContent, /8\+2=10/);
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+9=17/);
   app.elements.get("finishHandBtn").click();
-  assert.match(app.elements.get("spot0Btn").textContent, /8\+2=10 ✓/);
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+9=17 ✓/);
 });
 
 for (const scenario of cases) {
