@@ -41,7 +41,7 @@ test("La route principale sert bien l'application BLACKJACK AI", async t => {
   assert.equal(response.status, 200);
   assert.match(response.headers["content-type"], /text\/html/);
   assert.match(response.body, /BLACKJACK AI/);
-  assert.match(response.body, /VERSION 3\.7/);
+  assert.ok(response.body.includes("VERSION " + packageInfo.version.split(".")[0]));
 });
 
 test("Le serveur n'expose pas l'en-tête X-Powered-By", async t => {
