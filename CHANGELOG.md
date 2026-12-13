@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.8.0
+- Activation des vérifications hebdomadaires de dépendances npm par Dependabot.
+
+
 ## v4.7.0
 - Vérifications statiques contre l'évaluation dynamique de code et l'injection HTML.
 
