@@ -57,7 +57,7 @@ const cases = [
   { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
   { hand: ["A", "7"], dealer: "2", rule: "H17", expected: "DOUBLER" },
   { hand: ["A", "8"], dealer: "6", rule: "H17", expected: "DOUBLER" },
-  { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL" },
+  { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL", expectedDetailsIncludes: "c'est une égalité" },
   { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
   { hand: ["5", "6"], dealer: "A", rule: "H17", expected: "DOUBLER" },
   { hand: ["10", "6"], dealer: "10", surrender: "yes", expected: "ABANDONNER" },
@@ -80,5 +80,8 @@ for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender });
     assert.equal(result.action, scenario.expected);
+    if (scenario.expectedDetailsIncludes) {
+      assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
+    }
   });
 }
