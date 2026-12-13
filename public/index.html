@@ -232,6 +232,7 @@ function importSession(){
     $("backupStatus").textContent="Import impossible : texte invalide ou incompatible.";
   }
 }
+// v2.1: clipboard copy uses a text-selection fallback for mobile browsers.
 function copyBackup(){
   if(!$("backupText").value)exportSession();
   const field=$("backupText");
