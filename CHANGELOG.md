@@ -1,5 +1,11 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.0.0
+- Runtime Node.js 20 minimum déclaré et documenté.
+- Commande de démarrage et tests HTTP du processus de production vérifiés.
+- Ajout des fichiers de configuration de développement (.nvmrc et .gitignore).
+
+
 ## v3.8.0
 - Ajout du journal des changements et clarification de l'état de publication.
 - 107 tests automatisés réussis sur la branche de travail.
