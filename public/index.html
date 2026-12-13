@@ -134,7 +134,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.7 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 1.8 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -155,7 +155,7 @@ let currentRuleNote = "";
 const STORAGE_KEY = "blackjack-ai-session-v1";
 // v1.6: positions, split hands and dealer card survive a page reload.
 const $ = id => document.getElementById(id);
-// v1.7: the UI explicitly reports whether browser storage is available.
+// v1.8: pending doubles and finished hands are restored from browser storage.
 function saveSession(){
   if(typeof localStorage==="undefined"){
     $("storageStatus").textContent="Sauvegarde locale indisponible dans ce navigateur.";
