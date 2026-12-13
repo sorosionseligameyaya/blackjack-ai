@@ -274,7 +274,8 @@ test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () 
     ["A", "6"], ["A", "7"], ["A", "8"], ["A", "9"],
     ["A", "A"], ["2", "2"], ["3", "3"], ["4", "4"],
     ["5", "5"], ["6", "6"], ["7", "7"], ["8", "8"],
-    ["9", "9"], ["10", "10"]
+    ["9", "9"], ["10", "10"], ["J", "Q"], ["Q", "K"], ["J", "K"],
+    ["J", "9"], ["Q", "8"], ["K", "7"], ["A", "J"], ["A", "Q"], ["A", "K"]
   ];
   const value = card => card === "A" ? 11 : ["J", "Q", "K"].includes(card) ? 10 : Number(card);
   function expected(hand, dealerCard) {
@@ -582,9 +583,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.7.0", () => {
+test("La version applicative est synchronisée en 2.8.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.7.0");
+  assert.equal(packageInfo.version, "2.8.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
