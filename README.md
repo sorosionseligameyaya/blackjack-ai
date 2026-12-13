@@ -8,6 +8,7 @@ Version applicative : **3.6.0**
 ## Environnement requis
 
 - Node.js 20 ou supérieur.
+- Dependabot vérifie les mises à jour des dépendances npm chaque semaine.
 
 ## Démarrer
 
