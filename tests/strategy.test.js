@@ -122,6 +122,12 @@ const cases = [
   { hand: ["10", "6", "2"], dealer: "10", expected: "RESTER", expectedTotal: 18, expectedType: "Dure" },
   { hand: ["10", "8", "5"], dealer: "6", expected: "DÉPASSÉ", expectedTotal: 23, expectedType: "Dure" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER", expectedTotal: 17, expectedType: "Souple" },
+  { hand: ["2", "2"], dealer: "2", das: "unknown", expected: "TIRER", expectedDetailsIncludes: "DAS inconnu" },
+  { hand: ["3", "3"], dealer: "3", das: "unknown", expected: "TIRER", expectedDetailsIncludes: "DAS inconnu" },
+  { hand: ["4", "4"], dealer: "5", das: "unknown", expected: "TIRER", expectedDetailsIncludes: "DAS inconnu" },
+  { hand: ["6", "6"], dealer: "2", das: "unknown", expected: "TIRER", expectedDetailsIncludes: "DAS inconnu" },
+  { hand: ["8", "8"], dealer: "A", rule: "S17", surrender: "yes", expected: "SÉPARER" },
+  { hand: ["8", "8"], dealer: "A", rule: "H17", surrender: "yes", expected: "ABANDONNER" },
 ];
 
 for (const scenario of cases) {
