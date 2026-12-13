@@ -463,6 +463,14 @@ test("Une session peut être exportée puis importée sur un autre appareil", ()
   assert.equal(target.elements.get("totalTag").textContent, "Total : 10");
 });
 
+test("La sauvegarde peut être sélectionnée pour copie sur téléphone", () => {
+  const app = createApp(["10", "6"], "6");
+  app.elements.get("exportBtn").click();
+  assert.ok(app.elements.get("backupText").value.length > 0);
+  app.elements.get("copyBackupBtn").click();
+  assert.match(app.elements.get("backupStatus").textContent, /Texte sélectionné/);
+});
+
 test("Un import invalide ne modifie pas la session active", () => {
   const app = createApp(["10", "6"], "6");
   app.elements.get("backupText").value = "{ceci n'est pas du JSON";
@@ -489,9 +497,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.0.0", () => {
+test("La version applicative est synchronisée en 2.1.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.0.0");
+  assert.equal(packageInfo.version, "2.1.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
