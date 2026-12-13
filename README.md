@@ -18,7 +18,7 @@ npm start
 npm test
 ```
 
-La suite automatisée vérifie notamment **8 112 décisions de stratégie** pour les mains dures, souples et les paires, contre chacune des dix cartes visibles du croupier. Elle teste également les séparations, les doubles, les trois positions et la sauvegarde locale. GitHub Actions exécute les tests à chaque mise à jour de la branche de travail.
+La suite automatisée vérifie notamment **7 982 décisions de stratégie** pour les mains dures, souples et les paires, contre chacune des dix cartes visibles du croupier. Elle teste également les séparations, les doubles, les trois positions et la sauvegarde locale. GitHub Actions exécute les tests à chaque mise à jour de la branche de travail.
 
 ## Fonctionnalités
 
