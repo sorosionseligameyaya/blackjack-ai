@@ -182,7 +182,13 @@ function addCard(){
   render();
 }
 function removeCard(){
-  if(cards.length){cards.pop();if(splitHands){splitFinished[activeSplitHand]=false;doublePending[activeSplitHand]=false;}}
+  if(splitHands&&doublePending[activeSplitHand]){
+    doublePending[activeSplitHand]=false;
+    $("cardStatus").textContent="Doublement annulé : tu peux choisir une autre action.";
+    render();return;
+  }
+  if(splitHands&&cards.length<=1){$("cardStatus").textContent="La carte initiale de cette main séparée ne peut pas être retirée.";return;}
+  if(cards.length){cards.pop();if(splitHands)splitFinished[activeSplitHand]=false;}
   $("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();
 }
 function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête.";render();}
