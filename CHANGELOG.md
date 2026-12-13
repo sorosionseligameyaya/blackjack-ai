@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.4.0
+- Vérification et ajout des libellés accessibles pour les champs de saisie.
+
+
 ## v4.3.0
 - Ajout des annonces de statut et des états accessibles pour les positions et les mains actives.
 
