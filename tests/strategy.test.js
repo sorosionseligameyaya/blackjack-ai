@@ -132,6 +132,7 @@ test("Le suivi des deux mains après séparation fonctionne", () => {
   const app = createApp(["8", "8"], "10");
   app.elements.get("startSplitBtn").click();
   assert.equal(app.elements.get("splitManager").hidden, false);
+  assert.equal(app.elements.get("splitAces").disabled, true);
   assert.equal(app.elements.get("splitStatus").textContent.includes("deux mains"), true);
   app.elements.get("newCard").value = "2";
   app.elements.get("addBtn").click();
