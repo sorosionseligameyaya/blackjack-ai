@@ -204,8 +204,11 @@ test("Le doublement en attente peut être annulé sans supprimer la carte initia
   assert.match(app.elements.get("cardStatus").textContent, /Doublement annulé/);
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
   app.elements.get("removeBtn").click();
+  assert.match(app.elements.get("cardStatus").textContent, /Dernière carte retirée/);
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 8");
+  app.elements.get("removeBtn").click();
   assert.match(app.elements.get("cardStatus").textContent, /carte initiale/);
-  assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 8");
 });
 
 test("Une main issue d'une séparation ne peut pas être séparée à nouveau", () => {
