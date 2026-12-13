@@ -28,7 +28,7 @@ function createApp(hand, dealer, options = {}) {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, "Le script de l'application doit être présent");
-  vm.runInNewContext(match[1], { document, localStorage: options.storage });
+  vm.runInNewContext(match[1], { document, localStorage: options.storage, navigator: options.navigator });
   element("newCard");
   element("backupText");
 
@@ -471,6 +471,17 @@ test("La sauvegarde peut être sélectionnée pour copie sur téléphone", () =>
   assert.match(app.elements.get("backupStatus").textContent, /Texte sélectionné/);
 });
 
+test("Le bouton copie la sauvegarde lorsque le presse-papiers est disponible", async () => {
+  let copied = "";
+  const navigator = { clipboard: { writeText(value) { copied = value; return Promise.resolve(); } } };
+  const app = createApp(["10", "6"], "6", { navigator });
+  app.elements.get("exportBtn").click();
+  app.elements.get("copyBackupBtn").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(copied.length > 0);
+  assert.match(app.elements.get("backupStatus").textContent, /copiée dans le presse-papiers/);
+});
+
 test("Un import invalide ne modifie pas la session active", () => {
   const app = createApp(["10", "6"], "6");
   app.elements.get("backupText").value = "{ceci n'est pas du JSON";
@@ -518,9 +529,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.2.0", () => {
+test("La version applicative est synchronisée en 2.3.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.2.0");
+  assert.equal(packageInfo.version, "2.3.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
