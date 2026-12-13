@@ -158,10 +158,10 @@ function doubleOr(action,alternative,reason){const info=handInfo(cards);show(act
 function analyze(){
   const dealerCard=$("dealer").value,dealer=cardValue(dealerCard),das=$("das").value,rule=$("dealerRule").value;
   $("insurance").textContent=dealerCard==="A"?"ÉVITER L'ASSURANCE : sans comptage fiable des cartes restantes, elle est généralement défavorable à long terme.":"Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
+  currentRuleNote="";
   if(!cards.length){show("AJOUTE TES CARTES","Sélectionne tes cartes et la carte visible du croupier.");return;}
   const {total,soft}=handInfo(cards),two=cards.length===2;
   const kind=soft?"Souple": "Dure";
-  currentRuleNote="";
   if(two&&cards[0]===cards[1]&&das==="unknown"){
     const rank=cardValue(cards[0]);
     if(pairAdvice(rank,dealer,"yes")&&!pairAdvice(rank,dealer,"no")){
