@@ -1,0 +1,25 @@
+name: Blackjack strategy tests
+
+on:
+  push:
+    branches:
+      - main
+      - blackjack-ai-v0-4
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run strategy tests
+        run: npm test
