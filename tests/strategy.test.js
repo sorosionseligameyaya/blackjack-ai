@@ -40,7 +40,9 @@ function createApp(hand, dealer, options = {}) {
   }
   return {
     action: element("action").textContent,
-    details: element("details").textContent
+    details: element("details").textContent,
+    total: element("totalTag").textContent,
+    handType: element("handTag").textContent
   };
 }
 
@@ -106,6 +108,20 @@ const cases = [
   { hand: ["9", "9"], dealer: "8", expected: "SÉPARER" },
   { hand: ["9", "9"], dealer: "A", expected: "RESTER" },
   { hand: ["A", "A"], dealer: "A", expected: "SÉPARER" },
+
+  // Three-card and longer hands: no split, double, or surrender after drawing.
+  { hand: ["10", "2", "2"], dealer: "6", expected: "RESTER", expectedTotal: 14, expectedType: "Dure" },
+  { hand: ["7", "3", "2"], dealer: "3", expected: "TIRER", expectedTotal: 12, expectedType: "Dure" },
+  { hand: ["A", "2", "3"], dealer: "6", expected: "TIRER", expectedTotal: 16, expectedType: "Souple" },
+  { hand: ["A", "6", "2"], dealer: "6", rule: "H17", expected: "RESTER", expectedTotal: 19, expectedType: "Souple" },
+  { hand: ["A", "A", "9"], dealer: "6", expected: "RESTER", expectedTotal: 21, expectedType: "Souple" },
+  { hand: ["A", "A", "9", "9"], dealer: "6", expected: "RESTER", expectedTotal: 20, expectedType: "Dure" },
+  { hand: ["A", "9", "5"], dealer: "6", expected: "RESTER", expectedTotal: 15, expectedType: "Dure" },
+  { hand: ["A", "6", "9"], dealer: "10", expected: "TIRER", expectedTotal: 16, expectedType: "Dure" },
+  { hand: ["A", "2", "4"], dealer: "4", expected: "TIRER", expectedTotal: 17, expectedType: "Souple" },
+  { hand: ["10", "6", "2"], dealer: "10", expected: "RESTER", expectedTotal: 18, expectedType: "Dure" },
+  { hand: ["10", "8", "5"], dealer: "6", expected: "DÉPASSÉ", expectedTotal: 23, expectedType: "Dure" },
+  { hand: ["A", "6"], dealer: "4", expected: "DOUBLER", expectedTotal: 17, expectedType: "Souple" },
 ];
 
 for (const scenario of cases) {
@@ -114,6 +130,10 @@ for (const scenario of cases) {
     assert.equal(result.action, scenario.expected);
     if (scenario.expectedDetailsIncludes) {
       assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
+    }
+    if (scenario.expectedTotal !== undefined) {
+      assert.equal(result.total, "Total : " + scenario.expectedTotal);
+      assert.equal(result.handType, "Type : " + scenario.expectedType);
     }
   });
 }
