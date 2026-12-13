@@ -4,7 +4,8 @@
   "description": "Assistant intelligent de stratégie Blackjack",
   "main": "serveur.js",
   "scripts": {
-    "start": "node serveur.js"
+    "start": "node serveur.js",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^4.21.2"
