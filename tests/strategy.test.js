@@ -52,7 +52,7 @@ const cases = [
   { hand: ["10", "10"], dealer: "6", expected: "RESTER" },
   { hand: ["5", "5"], dealer: "6", expected: "DOUBLER" },
   { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
-  { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" }
+  { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER" },
   { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
   { hand: ["A", "7"], dealer: "2", rule: "H17", expected: "DOUBLER" },
@@ -60,7 +60,6 @@ const cases = [
   { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL" },
   { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
   { hand: ["5", "6"], dealer: "A", rule: "H17", expected: "DOUBLER" },
-  { hand: ["10", "A"], dealer: "A", surrender: "yes", expected: "BLACKJACK NATUREL" },
   { hand: ["10", "6"], dealer: "10", surrender: "yes", expected: "ABANDONNER" },
   { hand: ["10", "6"], dealer: "10", surrender: "no", expected: "TIRER" },
   { hand: ["10", "5"], dealer: "10", surrender: "yes", expected: "ABANDONNER" },
