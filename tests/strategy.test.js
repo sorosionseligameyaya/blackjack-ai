@@ -44,7 +44,8 @@ function createApp(hand, dealer, options = {}) {
     action: element("action").textContent,
     details: element("details").textContent,
     total: element("totalTag").textContent,
-    handType: element("handTag").textContent
+    handType: element("handTag").textContent,
+    elements
   };
 }
 
@@ -126,6 +127,39 @@ const cases = [
   { hand: ["10", "8", "5"], dealer: "6", expected: "DÉPASSÉ", expectedTotal: 23, expectedType: "Dure" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER", expectedTotal: 17, expectedType: "Souple" },
 ];
+
+test("Le suivi des deux mains après séparation fonctionne", () => {
+  const app = createApp(["8", "8"], "10");
+  app.elements.get("startSplitBtn").click();
+  assert.equal(app.elements.get("splitManager").hidden, false);
+  assert.equal(app.elements.get("splitStatus").textContent.includes("deux mains"), true);
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
+  app.elements.get("splitHand1Btn").click();
+  app.elements.get("newCard").value = "3";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 11");
+  assert.equal(app.elements.get("splitHand1Btn").textContent.includes("active"), true);
+});
+
+test("Après séparation des As, chaque main reçoit une seule carte et reste", () => {
+  const app = createApp(["A", "A"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 21");
+  app.elements.get("newCard").value = "5";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 21");
+  assert.match(app.elements.get("cardStatus").textContent, /une seule carte supplémentaire/);
+  app.elements.get("splitHand1Btn").click();
+  app.elements.get("newCard").value = "9";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 20");
+});
 
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
