@@ -213,6 +213,7 @@ function restoreSession(){
     const saved=JSON.parse(raw);if(validSavedSession(saved))applySavedSession(saved);
   }catch(error){}
 }
+// v2.0: JSON backups can move a complete table session between devices.
 function exportSession(){
   saveCurrentSpot();
   const backup={schemaVersion:1,activeSpot,spotStates,dealer:$("dealer").value};
