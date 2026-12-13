@@ -236,6 +236,7 @@ function handLocked(index=activeSplitHand){
 // v1.4: prevent extra draws after a completed or busted hand.
 // Regression: stop at 21 before accepting another card.
 // v1.5: on-screen guidance covers all positions and post-split actions.
+// Regression: the help text matches the actual interface labels.
 function addCard(){
   if(splitHands&&handLocked(activeSplitHand)){$("cardStatus").textContent="Cette main est terminée : aucune carte supplémentaire.";return;}
   if(!splitHands&&cards.length&&handInfo(cards).total>=21){$("cardStatus").textContent="Main terminée : aucun tirage supplémentaire.";return;}
