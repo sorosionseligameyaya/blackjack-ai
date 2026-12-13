@@ -115,7 +115,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.8 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.9 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
@@ -151,8 +151,9 @@ function render(){
   $("splitManager").hidden=!splitHands;
   $("splitAces").disabled=!!splitHands;
   if(splitHands){
-    $("splitHand0Btn").textContent="Main 1"+(activeSplitHand===0?" · active":"")+(handLocked(0)?" · terminée":"");
-    $("splitHand1Btn").textContent="Main 2"+(activeSplitHand===1?" · active":"")+(handLocked(1)?" · terminée":"");
+    const info0=handInfo(splitHands[0]),info1=handInfo(splitHands[1]);
+    $("splitHand0Btn").textContent="Main 1 · "+splitHands[0].join("+")+" ("+info0.total+")"+(activeSplitHand===0?" · active":"")+(handLocked(0)?" · terminée":" · en cours");
+    $("splitHand1Btn").textContent="Main 2 · "+splitHands[1].join("+")+" ("+info1.total+")"+(activeSplitHand===1?" · active":"")+(handLocked(1)?" · terminée":" · en cours");
     $("splitStatus").textContent=splitAceMode?"As séparés : une seule carte supplémentaire par main. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Ajoute la carte manquante."):"Les deux mains sont indépendantes. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Joue cette main, puis termine-la ou confirme son doublement." );
     $("finishHandBtn").hidden=handLocked(activeSplitHand);
     $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
