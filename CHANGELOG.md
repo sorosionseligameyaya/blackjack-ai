@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.3.0
+- Clarification visible du périmètre : stratégie de base uniquement, sans probabilités, mises, gains ni comptage de cartes.
+
+
 ## v5.2.0
 - Correction du texte d'aide sur le suivi des mains séparées.
 - Avertissement visible indiquant que Perfect Pairs et 21+3 ne sont pas analysés.
