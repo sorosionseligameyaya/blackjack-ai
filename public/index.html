@@ -172,6 +172,7 @@ const $ = id => document.getElementById(id);
 // Regression: restored controls remain ready for the next user action.
 // v2.2: legacy local saves remain readable; unknown backup schemas are rejected.
 // v2.4: reject internally inconsistent or impossible imported split-hand states.
+// v2.5: backup validation checks the original pair and split-ace mode.
 function validSavedSession(saved){
   const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
   const validState=state=>{
