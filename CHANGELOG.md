@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.0.0
+- Scénario de bout en bout couvrant trois positions, séparation, doublements, sauvegarde et restauration.
+
+
 ## v4.9.0
 - Contrôle automatique de cohérence des versions entre package, interface, README et changelog.
 
