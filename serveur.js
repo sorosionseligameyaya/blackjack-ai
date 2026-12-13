@@ -32,8 +32,8 @@ app.get('*', (req, res) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`BLACKJACK AI v${packageInfo.version} actif sur le port ${PORT}`);
+  const server = app.listen(PORT, () => {
+    console.log(`BLACKJACK AI v${packageInfo.version} actif sur le port ${server.address().port}`);
   });
 }
 
