@@ -126,3 +126,16 @@ for (const scenario of cases) {
     }
   });
 }
+
+
+test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /6 paquets/);
+  assert.match(html, /tous les 17 \(S17\)/);
+  assert.match(html, /assurance 2:1/);
+  assert.match(html, /une séparation par emplacement/);
+  assert.match(html, /remélangées avant chaque manche/);
+  assert.match(html, /splitAces/);
+  assert.doesNotMatch(html, /id="dealerRule"|id="das"|id="surrender"/);
+  assert.doesNotMatch(html, /H17|DAS inconnu|ABANDONNER/);
+});
