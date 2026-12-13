@@ -396,7 +396,7 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 0.7.0", () => {
+test("La version applicative est synchronisée en 1.5.0", () => {
   const packageInfo = require("../package.json");
   assert.equal(packageInfo.version, "1.5.0");
 });
@@ -404,7 +404,7 @@ test("La version applicative est synchronisée en 0.7.0", () => {
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.match(html, /Choisis une position parmi les trois/);
-  assert.match(html, /Confirme le doublement puis ajoute exactement une carte/);
+  assert.match(html, /confirme le doublement puis ajoute exactement une carte/);
   assert.match(html, /Réinitialiser les 3 positions/);
   assert.match(html, /Terminer cette main/);
 });
