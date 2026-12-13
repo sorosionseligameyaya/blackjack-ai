@@ -34,6 +34,8 @@ button:active{transform:scale(.98)}
 .playing-card{display:grid;place-items:center;width:43px;height:55px;border-radius:8px;background:linear-gradient(150deg,#fff,#e7eee8);color:#17221a;font-weight:850;font-size:18px;box-shadow:0 3px 8px #0005}
 .empty{color:#839489;font-size:13px}
 .grid-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.grid-three button{font-size:12px;padding:10px 5px;overflow-wrap:anywhere}
 .result{border-color:#6c592f;background:linear-gradient(145deg,#1e2a1e,#121b15);padding:20px}
 .result-label{font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
 .action{font-size:clamp(25px,7vw,31px);font-weight:900;color:var(--gold);text-align:center;margin:9px 0 7px}
@@ -56,6 +58,16 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <h1>BLACKJACK AI</h1>
 <div class="subtitle">L'ANALYSE AVANT LE HASARD</div>
 </header>
+
+<section class="panel">
+<div class="panel-head"><h2>Positions de jeu</h2><span class="step">3 MAXIMUM</span></div>
+<div class="grid-three">
+<button class="secondary" type="button" id="spot0Btn">Position 1 · vide</button>
+<button class="secondary" type="button" id="spot1Btn">Position 2 · vide</button>
+<button class="secondary" type="button" id="spot2Btn">Position 3 · vide</button>
+</div>
+<div class="note" style="margin-top:10px">Chaque position garde ses propres cartes et ses éventuelles mains séparées.</div>
+</section>
 
 <section class="panel">
 <div class="panel-head"><h2>1. Tes cartes</h2><span class="step">JOUEUR</span></div>
@@ -115,12 +127,14 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 1.1 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
 "use strict";
 let cards = [];
+let activeSpot = 0;
+let spotStates = [null, null, null];
 let splitHands = null;
 let activeSplitHand = 0;
 let splitAceMode = false;
@@ -144,7 +158,33 @@ function show(action,reason,total=null,type=null){
   $("handTag").textContent="Type : "+(type||"—");
   $("startSplitBtn").hidden=action!=="SÉPARER"||!!splitHands;
 }
+function spotSnapshot(){
+  return {cards:[...cards],splitHands:splitHands?splitHands.map(hand=>[...hand]):null,activeSplitHand,splitAceMode,splitFinished:[...splitFinished],doublePending:[...doublePending]};
+}
+function saveCurrentSpot(){spotStates[activeSpot]=spotSnapshot();}
+function loadSpot(index){
+  const state=spotStates[index];
+  if(!state){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];}
+  else{
+    splitHands=state.splitHands?state.splitHands.map(hand=>[...hand]):null;
+    activeSplitHand=state.activeSplitHand;splitAceMode=state.splitAceMode;
+    splitFinished=[...state.splitFinished];doublePending=[...state.doublePending];
+    cards=splitHands?splitHands[activeSplitHand]:[...state.cards];
+  }
+  $("splitAces").value=splitAceMode?"yes":"no";
+}
+function switchSpot(index){
+  if(!Number.isInteger(index)||index<0||index>2||index===activeSpot)return;
+  saveCurrentSpot();activeSpot=index;loadSpot(index);
+  $("cardStatus").textContent="Position "+(index+1)+" sélectionnée.";render();
+}
 function render(){
+  for(let i=0;i<3;i++){
+    const state=i===activeSpot?spotSnapshot():spotStates[i];
+    let summary="vide";
+    if(state){summary=state.splitHands?state.splitHands.map(hand=>hand.join("+")||"…").join(" / "):(state.cards.join("+")||"vide");}
+    $("spot"+i+"Btn").textContent="Position "+(i+1)+" · "+summary+(i===activeSpot?" · active":"");
+  }
   const area=$("cards");area.replaceChildren();
   if(!cards.length){const span=document.createElement("span");span.className="empty";span.textContent="Aucune carte sélectionnée.";area.appendChild(span);}
   else cards.forEach(card=>{const el=document.createElement("div");el.className="playing-card";el.textContent=card;area.appendChild(el);});
@@ -195,7 +235,7 @@ function removeCard(){
   if(cards.length){cards.pop();if(splitHands)splitFinished[activeSplitHand]=false;}
   $("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();
 }
-function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête.";render();}
+function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];spotStates[activeSpot]=null;$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête sur la position "+(activeSpot+1)+".";render();}
 function startSplit(){
   if(splitHands||cards.length!==2||$("action").textContent!=="SÉPARER")return;
   const pair=[...cards];
@@ -286,6 +326,9 @@ function analyze(){
   if(total===12&&dealer>=4&&dealer<=6){show("RESTER","Avec 12, reste contre 4, 5 ou 6.",total,kind);return;}
   show("TIRER","La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.",total,kind);
 }
+$("spot0Btn").addEventListener("click",()=>switchSpot(0));
+$("spot1Btn").addEventListener("click",()=>switchSpot(1));
+$("spot2Btn").addEventListener("click",()=>switchSpot(2));
 $("addBtn").addEventListener("click",addCard);
 $("removeBtn").addEventListener("click",removeCard);
 $("resetBtn").addEventListener("click",resetGame);
