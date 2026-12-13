@@ -90,7 +90,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 
 <section class="panel">
 <div class="panel-head"><h2>Assurance</h2><span class="step">OPTION</span></div>
-<div id="insurance" class="note">Assurance : coûte la moitié de la mise initiale et paie 2:1 si le croupier a un blackjack. Elle est généralement défavorable sans comptage des cartes ; les cartes sont remélangées à chaque manche. Si tu as un blackjack naturel contre l'As du croupier, l'option « Even Money » paie 1:1 : elle n'est pas recommandée comme stratégie automatique.</div>
+<div id="insurance" class="note">Assurance : coûte la moitié de la mise initiale et paie 2:1 si le croupier a un blackjack. Elle est généralement défavorable sans comptage des cartes ; les cartes sont remélangées à chaque manche. Si tu as un blackjack naturel contre l'As du croupier, l'option « Even Money » paie 1:1 : Conseil de base : refuser Even Money et conserver le blackjack naturel.</div>
 </section>
 
 <section class="panel">
@@ -160,7 +160,7 @@ function analyze(){
   if(two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
-    else if(das==="unknown"&&["2","3","4","6"].includes(cards[0]))reason+=" La décision peut dépendre de la règle du doublement après séparation (DAS), qui est inconnue.";
+    else reason+=" Le doublement après séparation est autorisé par les règles NetEnt, sauf après séparation des As.";
     else reason+=" Après la séparation, joue chaque main indépendamment.";
     show("SÉPARER",reason,total,"Paire");return;
   }
