@@ -360,6 +360,7 @@ function addCard(){
   if(!splitHands&&cards.length&&handInfo(cards).total>=21){$("cardStatus").textContent="Main terminée : aucun tirage supplémentaire.";return;}
   if($("splitAces").value==="yes"&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
   if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte. Vérifie ta saisie.";return;}
+  // A legal blackjack hand reaches 21 before exceeding this safety cap.
   cards.push($("newCard").value);
   if(splitHands&&doublePending[activeSplitHand]){doublePending[activeSplitHand]=false;splitFinished[activeSplitHand]=true;$("cardStatus").textContent="Carte du doublement ajoutée : cette main est terminée.";}else{$("cardStatus").textContent="Carte ajoutée.";}
   render();
