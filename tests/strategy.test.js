@@ -38,6 +38,7 @@ function createApp(hand, dealer, options = {}) {
     element("newCard").value = card;
     element("addBtn").click();
   }
+  if (options.resetAfter) element("resetBtn").click();
   return {
     action: element("action").textContent,
     details: element("details").textContent,
@@ -128,14 +129,18 @@ const cases = [
   { hand: ["6", "6"], dealer: "2", das: "unknown", expected: "TIRER", expectedDetailsIncludes: "DAS inconnu" },
   { hand: ["8", "8"], dealer: "A", rule: "S17", surrender: "yes", expected: "SÉPARER" },
   { hand: ["8", "8"], dealer: "A", rule: "H17", surrender: "yes", expected: "ABANDONNER" },
+  { hand: ["2", "2"], dealer: "2", das: "unknown", resetAfter: true, expected: "AJOUTE TES CARTES", expectedDetailsExcludes: "DAS inconnu" },
 ];
 
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
-    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender });
+    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter });
     assert.equal(result.action, scenario.expected);
     if (scenario.expectedDetailsIncludes) {
       assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
+    }
+    if (scenario.expectedDetailsExcludes) {
+      assert.ok(!result.details.includes(scenario.expectedDetailsExcludes));
     }
     if (scenario.expectedTotal !== undefined) {
       assert.equal(result.total, "Total : " + scenario.expectedTotal);
