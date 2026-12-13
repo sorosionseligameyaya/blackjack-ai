@@ -5,6 +5,10 @@ Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Cla
 
 Version applicative : **3.6.0**
 
+## Environnement requis
+
+- Node.js 20 ou supérieur.
+
 ## Démarrer
 
 ```bash
