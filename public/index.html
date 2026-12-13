@@ -24,6 +24,7 @@ select{width:100%;min-height:47px;padding:11px 13px;border-radius:10px;backgroun
 select:focus,button:focus-visible{border-color:var(--gold);outline:2px solid #e8bd5940;outline-offset:2px}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer;transition:transform .12s,filter .12s}
 button:active{transform:scale(.98)}
+#startSplitBtn{width:100%;margin-top:12px}
 .primary{background:linear-gradient(135deg,#f1d17e,#d9a83b);color:#17170f}
 .secondary{background:#304437;color:#eef5ef;border:1px solid #486451}
 .danger{background:#482b2b;color:#ffd9d5;border:1px solid #754343}
@@ -142,6 +143,7 @@ function render(){
   if(!cards.length){const span=document.createElement("span");span.className="empty";span.textContent="Aucune carte sélectionnée.";area.appendChild(span);}
   else cards.forEach(card=>{const el=document.createElement("div");el.className="playing-card";el.textContent=card;area.appendChild(el);});
   $("splitManager").hidden=!splitHands;
+  $("splitAces").disabled=!!splitHands;
   if(splitHands){
     $("splitHand0Btn").textContent="Main 1"+(activeSplitHand===0?" · active":"");
     $("splitHand1Btn").textContent="Main 2"+(activeSplitHand===1?" · active":"");
