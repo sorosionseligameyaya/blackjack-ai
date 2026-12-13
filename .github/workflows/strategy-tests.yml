@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - blackjack-ai-v0-4
+      - blackjack-ai-v0-6-audit
   pull_request:
     branches:
       - main
