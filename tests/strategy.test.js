@@ -263,7 +263,7 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
 });
 
-test("Matrice exhaustive 2 et 3 cartes : 8112 décisions", () => {
+test("Matrice exhaustive 2 et 3 cartes : 7982 décisions", () => {
   const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
   const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   const hands = [];
@@ -318,6 +318,8 @@ test("Matrice exhaustive 2 et 3 cartes : 8112 décisions", () => {
     for (let b=a;b<ranks.length;b++) {
       for (let d=b;d<ranks.length;d++) {
         const hand=[ranks[a],ranks[b],ranks[d]];
+        // A natural blackjack in the first two cards ends the hand; a third card cannot be dealt.
+        if(hand[0]==="A"&&value(hand[1])===10)continue;
         for (const dealer of dealers) {
           const result=createApp(hand,dealer);
           assert.equal(result.action,expected(hand,dealer),hand.join("+")+" contre "+dealer);
