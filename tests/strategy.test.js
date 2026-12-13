@@ -74,6 +74,38 @@ const cases = [
   { hand: ["8", "8"], dealer: "10", rule: "H17", surrender: "yes", expected: "SÉPARER" },
   { hand: ["8", "8"], dealer: "A", rule: "H17", surrender: "no", expected: "SÉPARER" },
   { hand: ["10", "6"], dealer: "9", surrender: "yes", expected: "ABANDONNER" },
+
+  // Soft totals: boundary checks for the six-deck reference chart.
+  { hand: ["A", "2"], dealer: "5", expected: "DOUBLER" },
+  { hand: ["A", "3"], dealer: "6", expected: "DOUBLER" },
+  { hand: ["A", "4"], dealer: "4", expected: "DOUBLER" },
+  { hand: ["A", "5"], dealer: "6", expected: "DOUBLER" },
+  { hand: ["A", "6"], dealer: "3", expected: "DOUBLER" },
+  { hand: ["A", "6"], dealer: "7", expected: "TIRER" },
+  { hand: ["A", "7"], dealer: "3", rule: "S17", expected: "DOUBLER" },
+  { hand: ["A", "7"], dealer: "8", expected: "RESTER" },
+  { hand: ["A", "7"], dealer: "A", expected: "TIRER" },
+  { hand: ["A", "8"], dealer: "6", rule: "S17", expected: "RESTER" },
+  { hand: ["A", "8"], dealer: "6", rule: "H17", expected: "DOUBLER" },
+  { hand: ["A", "9"], dealer: "A", expected: "RESTER" },
+
+  // Pair decisions: DAS and dealer-upcard boundaries.
+  { hand: ["2", "2"], dealer: "2", das: "yes", expected: "SÉPARER" },
+  { hand: ["2", "2"], dealer: "2", das: "no", expected: "TIRER" },
+  { hand: ["2", "2"], dealer: "4", das: "no", expected: "SÉPARER" },
+  { hand: ["3", "3"], dealer: "3", das: "yes", expected: "SÉPARER" },
+  { hand: ["3", "3"], dealer: "3", das: "no", expected: "TIRER" },
+  { hand: ["4", "4"], dealer: "5", das: "yes", expected: "SÉPARER" },
+  { hand: ["4", "4"], dealer: "5", das: "no", expected: "TIRER" },
+  { hand: ["6", "6"], dealer: "2", das: "yes", expected: "SÉPARER" },
+  { hand: ["6", "6"], dealer: "2", das: "no", expected: "TIRER" },
+  { hand: ["6", "6"], dealer: "7", das: "yes", expected: "TIRER" },
+  { hand: ["7", "7"], dealer: "7", expected: "SÉPARER" },
+  { hand: ["7", "7"], dealer: "8", expected: "TIRER" },
+  { hand: ["9", "9"], dealer: "7", expected: "RESTER" },
+  { hand: ["9", "9"], dealer: "8", expected: "SÉPARER" },
+  { hand: ["9", "9"], dealer: "A", expected: "RESTER" },
+  { hand: ["A", "A"], dealer: "A", expected: "SÉPARER" },
 ];
 
 for (const scenario of cases) {
