@@ -1,6 +1,8 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const http = require("node:http");
+const { spawn } = require("node:child_process");
+const path = require("node:path");
 const app = require("../serveur");
 const packageInfo = require("../package.json");
 
@@ -42,6 +44,33 @@ test("La route principale sert bien l'application BLACKJACK AI", async t => {
   assert.match(response.headers["content-type"], /text\/html/);
   assert.match(response.body, /BLACKJACK AI/);
   assert.ok(response.body.includes("VERSION " + packageInfo.version.split(".")[0]));
+});
+
+test("La commande de production démarre réellement le serveur", async t => {
+  const child = spawn(process.execPath, [path.join(__dirname, "../serveur.js")], {
+    env: { ...process.env, PORT: "0" }
+  });
+  t.after(() => { if (child.exitCode === null) child.kill("SIGTERM"); });
+  const startup = await new Promise((resolve, reject) => {
+    let output = "";
+    const timeout = setTimeout(() => reject(new Error("Délai de démarrage dépassé")), 8000);
+    child.stdout.on("data", chunk => {
+      output += chunk.toString();
+      const match = output.match(/actif sur le port (\d+)/);
+      if (match) { clearTimeout(timeout); resolve({ port: Number(match[1]), output }); }
+    });
+    child.stderr.on("data", chunk => { output += chunk.toString(); });
+    child.on("error", error => { clearTimeout(timeout); reject(error); });
+    child.on("exit", code => {
+      if (code !== null && code !== 0) { clearTimeout(timeout); reject(new Error("Serveur arrêté avec le code " + code + " : " + output)); }
+    });
+  });
+  assert.ok(startup.port > 0);
+  assert.match(startup.output, new RegExp("BLACKJACK AI v" + packageInfo.version.replaceAll(".", "\\.") + " actif"));
+  const health = await request({ address: () => ({ port: startup.port }) }, "/health");
+  assert.equal(health.status, 200);
+  assert.equal(JSON.parse(health.body).version, packageInfo.version);
+  child.kill("SIGTERM");
 });
 
 test("Le serveur n'expose pas l'en-tête X-Powered-By", async t => {
