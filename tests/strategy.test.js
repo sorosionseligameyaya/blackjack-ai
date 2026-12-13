@@ -390,6 +390,9 @@ test("La session locale restaure les trois positions après rechargement", () =>
   first.elements.get("startSplitBtn").click();
   first.elements.get("newCard").value = "2";
   first.elements.get("addBtn").click();
+  assert.equal(first.elements.get("action").textContent, "DOUBLER");
+  first.elements.get("finishHandBtn").click();
+  assert.match(first.elements.get("cardStatus").textContent, /Doublement confirmé/);
   first.elements.get("spot1Btn").click();
   first.elements.get("newCard").value = "10";
   first.elements.get("addBtn").click();
@@ -407,6 +410,12 @@ test("La session locale restaure les trois positions après rechargement", () =>
   restored.elements.get("spot0Btn").click();
   assert.equal(restored.elements.get("splitManager").hidden, false);
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 10");
+  assert.equal(restored.elements.get("finishHandBtn").disabled, true);
+  assert.match(restored.elements.get("finishHandBtn").textContent, /Doublement confirmé/);
+  restored.elements.get("newCard").value = "5";
+  restored.elements.get("addBtn").click();
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 15");
+  assert.match(restored.elements.get("splitStatus").textContent, /Cette main est terminée/);
   restored.elements.get("spot1Btn").click();
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
 });
@@ -443,9 +452,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 1.7.0", () => {
+test("La version applicative est synchronisée en 1.8.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.7.0");
+  assert.equal(packageInfo.version, "1.8.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
