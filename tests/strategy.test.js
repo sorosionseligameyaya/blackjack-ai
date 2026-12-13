@@ -70,7 +70,7 @@ const cases = [
 
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
-    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das });
+    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender });
     assert.equal(result.action, scenario.expected);
   });
 }
