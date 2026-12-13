@@ -123,6 +123,7 @@ let cards = [];
 let splitHands = null;
 let activeSplitHand = 0;
 let splitAceMode = false;
+// v0.7: split hands are tracked independently; split aces receive one card each.
 let currentRuleNote = "";
 const $ = id => document.getElementById(id);
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
