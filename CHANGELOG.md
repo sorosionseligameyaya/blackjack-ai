@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.1.0
+- Contrôles automatiques des identifiants DOM, des références du script et des boutons essentiels.
+
+
 ## v4.0.0
 - Runtime Node.js 20 minimum déclaré et documenté.
 - Commande de démarrage et tests HTTP du processus de production vérifiés.
