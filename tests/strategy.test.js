@@ -28,18 +28,20 @@ function createApp(hand, dealer, options = {}) {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, "Le script de l'application doit être présent");
-  vm.runInNewContext(match[1], { document });
+  vm.runInNewContext(match[1], { document, localStorage: options.storage });
 
-  element("dealer").value = dealer;
-  element("dealerRule").value = options.rule || "S17";
-  element("das").value = "yes";
-  element("surrender").value = "no";
-  element("splitAces").value = options.splitAces || "no";
-  for (const card of hand) {
-    element("newCard").value = card;
-    element("addBtn").click();
+  if (!options.restoreOnly) {
+    element("dealer").value = dealer;
+    element("dealerRule").value = options.rule || "S17";
+    element("das").value = "yes";
+    element("surrender").value = "no";
+    element("splitAces").value = options.splitAces || "no";
+    for (const card of hand) {
+      element("newCard").value = card;
+      element("addBtn").click();
+    }
+    if (options.resetAfter) element("resetBtn").click();
   }
-  if (options.resetAfter) element("resetBtn").click();
   return {
     action: element("action").textContent,
     details: element("details").textContent,
@@ -378,6 +380,43 @@ test("Le mode manuel As séparés bloque toute troisième carte", () => {
   assert.match(app.elements.get("cardStatus").textContent, /une seule carte supplémentaire/);
 });
 
+test("La session locale restaure les trois positions après rechargement", () => {
+  const storage = {
+    value: null,
+    getItem() { return this.value; },
+    setItem(key, value) { this.value = value; }
+  };
+  const first = createApp(["8", "8"], "6", { storage });
+  first.elements.get("startSplitBtn").click();
+  first.elements.get("newCard").value = "2";
+  first.elements.get("addBtn").click();
+  first.elements.get("spot1Btn").click();
+  first.elements.get("newCard").value = "10";
+  first.elements.get("addBtn").click();
+  first.elements.get("newCard").value = "6";
+  first.elements.get("addBtn").click();
+  first.elements.get("spot2Btn").click();
+  first.elements.get("newCard").value = "A";
+  first.elements.get("addBtn").click();
+  first.elements.get("newCard").value = "7";
+  first.elements.get("addBtn").click();
+
+  const restored = createApp([], "2", { storage, restoreOnly: true });
+  assert.equal(restored.elements.get("dealer").value, "6");
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 18");
+  restored.elements.get("spot0Btn").click();
+  assert.equal(restored.elements.get("splitManager").hidden, false);
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 10");
+  restored.elements.get("spot1Btn").click();
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
+});
+
+test("Une session locale corrompue ne bloque pas le démarrage", () => {
+  const storage = { getItem() { return "{bad json"; }, setItem() {} };
+  const app = createApp([], "6", { storage, restoreOnly: true });
+  assert.equal(app.elements.get("action").textContent, "AJOUTE TES CARTES");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -396,9 +435,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 1.5.0", () => {
+test("La version applicative est synchronisée en 1.6.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.5.0");
+  assert.equal(packageInfo.version, "1.6.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
