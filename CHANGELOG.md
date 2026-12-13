@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.2.0
+- Vérification que chaque bouton visible possède un gestionnaire d'action.
+
+
 ## v4.1.0
 - Contrôles automatiques des identifiants DOM, des références du script et des boutons essentiels.
 
