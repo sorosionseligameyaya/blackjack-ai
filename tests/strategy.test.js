@@ -167,6 +167,31 @@ test("Après séparation des As, chaque main reçoit une seule carte et reste", 
   assert.equal(app.elements.get("totalTag").textContent, "Total : 20");
 });
 
+test("Une main séparée ne peut pas être terminée avant sa deuxième carte", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  assert.equal(app.elements.get("finishHandBtn").hidden, true);
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("cardStatus").textContent, /deuxième carte obligatoire/);
+  app.elements.get("newCard").value = "9";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("finishHandBtn").hidden, false);
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("splitStatus").textContent, /Cette main est terminée/);
+});
+
+test("Une main d'As séparés doit recevoir sa carte avant toute fin", () => {
+  const app = createApp(["A", "A"], "6");
+  app.elements.get("startSplitBtn").click();
+  assert.equal(app.elements.get("finishHandBtn").hidden, true);
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("cardStatus").textContent, /deuxième carte obligatoire/);
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  assert.equal(app.elements.get("finishHandBtn").hidden, true);
+});
+
 test("Une main séparée peut être terminée et verrouillée", () => {
   const app = createApp(["8", "8"], "6");
   app.elements.get("startSplitBtn").click();
@@ -557,9 +582,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.5.0", () => {
+test("La version applicative est synchronisée en 2.6.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.5.0");
+  assert.equal(packageInfo.version, "2.6.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
