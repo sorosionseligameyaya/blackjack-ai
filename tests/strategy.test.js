@@ -327,7 +327,15 @@ test("Matrice exhaustive 2 et 3 cartes : 7982 décisions", () => {
   for (const hand of hands) {
     for (const dealer of dealers) {
       const result = createApp(hand, dealer);
-      assert.equal(result.action, expected(hand, dealer), hand.join("+") + " contre " + dealer);
+      const context=hand.join("+")+" contre "+dealer;
+      assert.equal(result.action, expected(hand, dealer), context);
+      assert.ok(result.details.trim().length>0,"Explication absente : "+context);
+      if(result.action==="DOUBLER"){
+        assert.match(result.details,/Si le doublement n'est pas autorisé/,"Alternative de doublement absente : "+context);
+      }
+      if(result.action==="SÉPARER"){
+        assert.match(result.details,/séparer cette paire/,"Explication de séparation absente : "+context);
+      }
     }
   }
   for (let a=0;a<ranks.length;a++) {
@@ -338,7 +346,11 @@ test("Matrice exhaustive 2 et 3 cartes : 7982 décisions", () => {
         if(hand[0]==="A"&&value(hand[1])===10)continue;
         for (const dealer of dealers) {
           const result=createApp(hand,dealer);
-          assert.equal(result.action,expected(hand,dealer),hand.join("+")+" contre "+dealer);
+          const context=hand.join("+")+" contre "+dealer;
+          assert.equal(result.action,expected(hand,dealer),context);
+          assert.ok(result.details.trim().length>0,"Explication absente : "+context);
+          assert.notEqual(result.action,"DOUBLER","Aucun doublement après trois cartes : "+context);
+          assert.notEqual(result.action,"SÉPARER","Aucune séparation après trois cartes : "+context);
         }
       }
     }
@@ -661,9 +673,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.5.0", () => {
+test("La version applicative est synchronisée en 3.6.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.5.0");
+  assert.equal(packageInfo.version, "3.6.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
