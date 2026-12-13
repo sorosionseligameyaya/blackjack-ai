@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.7.0
+- Vérifications statiques contre l'évaluation dynamique de code et l'injection HTML.
+
+
 ## v4.6.0
 - Vérification des règles d'exclusion des secrets et du fichier de version Node.
 
