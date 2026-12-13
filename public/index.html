@@ -392,7 +392,6 @@ function analyze(){
     return;
   }
   if(two&&total===10&&dealer>=2&&dealer<=9){doubleOr("DOUBLER","TIRER","Avec 10, double contre 2 à 9.");return;}
-  if(two&&total===9&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","TIRER","Avec 9, double contre 3 à 6.");return;}
   if(total>=17){show("RESTER","Avec 17 ou plus, reste.",total,kind);return;}
   if(total>=13&&total<=16&&dealer>=2&&dealer<=6){show("RESTER","Avec 13 à 16, reste contre 2 à 6.",total,kind);return;}
   if(total===12&&dealer>=4&&dealer<=6){show("RESTER","Avec 12, reste contre 4, 5 ou 6.",total,kind);return;}
