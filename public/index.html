@@ -250,6 +250,7 @@ function removeCard(){
   $("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();
 }
 function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];spotStates[activeSpot]=null;$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête sur la position "+(activeSpot+1)+".";render();}
+// v1.3: reset one position or clear all three positions independently.
 function resetAllSpots(){
   cards=[];activeSpot=0;spotStates=[null,null,null];splitHands=null;activeSplitHand=0;splitAceMode=false;
   splitFinished=[false,false];doublePending=[false,false];$("splitAces").value="no";
