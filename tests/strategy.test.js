@@ -668,11 +668,10 @@ test("Tous les identifiants DOM utilisés par le script existent et sont uniques
 
 test("Chaque bouton HTML possède un gestionnaire d'événement", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  const buttons = [...html.matchAll(/<button\\b[^>]*\\bid="([^"]+)"/g)].map(match => match[1]);
+  const buttons = [...html.matchAll(/<button[^>]*id="([^"]+)"/g)].map(match => match[1]);
   assert.ok(buttons.length > 0);
   for (const id of buttons) {
-    const listener = new RegExp('\\$\\("' + id + '"\\)\\.addEventListener\\(');
-    assert.match(html, listener, "Bouton sans action : " + id);
+    assert.ok(html.includes('$("' + id + '").addEventListener('), "Bouton sans action : " + id);
   }
 });
 
