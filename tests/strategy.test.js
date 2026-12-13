@@ -841,9 +841,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.1.0", () => {
+test("La version applicative est synchronisée en 5.2.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.1.0");
+  assert.equal(packageInfo.version, "5.2.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
@@ -857,6 +857,11 @@ test("Le guide explique le suivi des positions et les actions après séparation
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.match(html, /6 paquets/);
+  assert.match(html, /blackjack 3:2/);
+  assert.match(html, /jusqu'à trois emplacements de pari/);
+  assert.match(html, /suit les deux mains après séparation/);
+  assert.match(html, /Perfect Pairs et 21\\+3 ne sont pas analysés/);
+
   assert.match(html, /tous les 17 \(S17\)/);
   assert.match(html, /assurance 2:1/);
   assert.match(html, /une séparation par emplacement/);
