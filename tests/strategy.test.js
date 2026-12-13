@@ -29,6 +29,7 @@ function createApp(hand, dealer, options = {}) {
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, "Le script de l'application doit être présent");
   vm.runInNewContext(match[1], { document, localStorage: options.storage });
+  element("newCard");
 
   if (!options.restoreOnly) {
     element("dealer").value = dealer;
