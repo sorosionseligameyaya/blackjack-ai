@@ -18,6 +18,17 @@ function request(server, route) {
   });
 }
 
+test("Les fichiers de configuration protègent les secrets et fixent Node 20", () => {
+  const root = path.join(__dirname, "..");
+  const ignore = require("node:fs").readFileSync(path.join(root, ".gitignore"), "utf8");
+  const nvm = require("node:fs").readFileSync(path.join(root, ".nvmrc"), "utf8").trim();
+  assert.match(ignore, /^node_modules\\//m);
+  assert.match(ignore, /^\\.env$/m);
+  assert.match(ignore, /^\\.env\\.\\*/m);
+  assert.match(ignore, /^!\\.env\\.example$/m);
+  assert.equal(nvm, "20");
+});
+
 test("Le projet déclare Node 20 et les commandes npm attendues", () => {
   assert.match(packageInfo.scripts.check, /node --check serveur\.js/);
   assert.equal(packageInfo.engines.node, ">=20");
