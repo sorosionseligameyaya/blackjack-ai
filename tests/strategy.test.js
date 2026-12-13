@@ -615,6 +615,23 @@ test("Les mains de quatre cartes sont réévaluées sans doublement ni séparati
   }
 });
 
+test("Les mains de cinq cartes gèrent correctement les As et les totaux", () => {
+  const scenarios = [
+    { hand: ["A", "A", "2", "3", "4"], dealer: "6", action: "RESTER", total: 21, type: "Souple" },
+    { hand: ["A", "2", "2", "2", "3"], dealer: "6", action: "RESTER", total: 20, type: "Souple" },
+    { hand: ["A", "2", "3", "4", "2"], dealer: "4", action: "RESTER", total: 12, type: "Dure" },
+    { hand: ["10", "2", "2", "2", "2"], dealer: "10", action: "RESTER", total: 18, type: "Dure" },
+    { hand: ["2", "3", "2", "3", "4"], dealer: "6", action: "RESTER", total: 14, type: "Dure" },
+    { hand: ["10", "2", "3", "4", "2"], dealer: "6", action: "RESTER", total: 21, type: "Dure" }
+  ];
+  for (const scenario of scenarios) {
+    const result = createApp(scenario.hand, scenario.dealer);
+    assert.equal(result.action, scenario.action, scenario.hand.join("+"));
+    assert.equal(result.total, "Total : " + scenario.total);
+    assert.equal(result.handType, "Type : " + scenario.type);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -633,9 +650,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.3.0", () => {
+test("La version applicative est synchronisée en 3.4.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.3.0");
+  assert.equal(packageInfo.version, "3.4.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
