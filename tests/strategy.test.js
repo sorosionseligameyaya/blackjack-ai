@@ -263,7 +263,7 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
 });
 
-test("Matrice exhaustive de stratégie 6 jeux S17 avec DAS : 2197 décisions", () => {
+test("Matrice exhaustive 2 et 3 cartes : 8112 décisions", () => {
   const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
   const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   const hands = [];
@@ -287,15 +287,16 @@ test("Matrice exhaustive de stratégie 6 jeux S17 avec DAS : 2197 décisions", (
     let aces = hand.filter(card => card === "A").length;
     while (total > 21 && aces > 0) { total -= 10; aces--; }
     if (hand.length === 2 && hand.includes("A") && hand.some(card => value(card) === 10)) return "BLACKJACK NATUREL";
+    if (total > 21) return "DÉPASSÉ";
     if (total === 21) return "RESTER";
     const soft = hand.includes("A") && hand.reduce((sum, card) => sum + (card === "A" ? 1 : value(card)), 0) + 10 === total;
     if (soft) {
-      if (total <= 14) return [5,6].includes(dealer) ? "DOUBLER" : "TIRER";
-      if (total === 15 || total === 16) return dealer >= 4 && dealer <= 6 ? "DOUBLER" : "TIRER";
-      if (total === 17) return dealer >= 3 && dealer <= 6 ? "DOUBLER" : "TIRER";
+      if (total <= 14) return hand.length===2 && [5,6].includes(dealer) ? "DOUBLER" : "TIRER";
+      if (total === 15 || total === 16) return hand.length===2 && dealer >= 4 && dealer <= 6 ? "DOUBLER" : "TIRER";
+      if (total === 17) return hand.length===2 && dealer >= 3 && dealer <= 6 ? "DOUBLER" : "TIRER";
       if (total === 18) {
-        if (dealer >= 3 && dealer <= 6) return "DOUBLER";
-        return [2,7,8].includes(dealer) ? "RESTER" : "TIRER";
+        if (hand.length===2 && dealer >= 3 && dealer <= 6) return "DOUBLER";
+        return dealer>=3 && dealer<=6 || [2,7,8].includes(dealer) ? "RESTER" : "TIRER";
       }
       return "RESTER";
     }
@@ -311,6 +312,17 @@ test("Matrice exhaustive de stratégie 6 jeux S17 avec DAS : 2197 décisions", (
     for (const dealer of dealers) {
       const result = createApp(hand, dealer);
       assert.equal(result.action, expected(hand, dealer), hand.join("+") + " contre " + dealer);
+    }
+  }
+  for (let a=0;a<ranks.length;a++) {
+    for (let b=a;b<ranks.length;b++) {
+      for (let d=b;d<ranks.length;d++) {
+        const hand=[ranks[a],ranks[b],ranks[d]];
+        for (const dealer of dealers) {
+          const result=createApp(hand,dealer);
+          assert.equal(result.action,expected(hand,dealer),hand.join("+")+" contre "+dealer);
+        }
+      }
     }
   }
 });
@@ -558,6 +570,13 @@ test("Un schema de sauvegarde inconnu est refusé sans changer la main", () => {
   assert.match(app.elements.get("backupStatus").textContent, /Import impossible/);
 });
 
+test("18 souple sur trois cartes reste contre 3 à 6 sans doublement possible", () => {
+  const app = createApp(["A", "2", "5"], "4");
+  assert.equal(app.action, "RESTER");
+  const second = createApp(["A", "3", "4"], "6");
+  assert.equal(second.action, "RESTER");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -576,9 +595,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.0.0", () => {
+test("La version applicative est synchronisée en 3.1.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.0.0");
+  assert.equal(packageInfo.version, "3.1.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
