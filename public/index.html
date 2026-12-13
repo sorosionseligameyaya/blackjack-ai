@@ -240,6 +240,7 @@ function summarizeSpot(state){
   }
   return state.cards.length?state.cards.join("+")+"="+handInfo(state.cards).total:"vide";
 }
+// v1.9: render updates the active-hand controls after recalculating advice.
 function render(){
   for(let i=0;i<3;i++){
     const state=i===activeSpot?spotSnapshot():spotStates[i];
