@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.5.0
+- Ajout d'une étape de vérification syntaxique JavaScript dans la CI avant les tests fonctionnels.
+
+
 ## v4.4.0
 - Vérification et ajout des libellés accessibles pour les champs de saisie.
 
