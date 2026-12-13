@@ -154,7 +154,7 @@ test("Après séparation des As, chaque main reçoit une seule carte et reste", 
   app.elements.get("newCard").value = "5";
   app.elements.get("addBtn").click();
   assert.equal(app.elements.get("totalTag").textContent, "Total : 21");
-  assert.match(app.elements.get("cardStatus").textContent, /une seule carte supplémentaire/);
+  assert.match(app.elements.get("cardStatus").textContent, /Cette main est terminée/);
   app.elements.get("splitHand1Btn").click();
   app.elements.get("newCard").value = "9";
   app.elements.get("addBtn").click();
