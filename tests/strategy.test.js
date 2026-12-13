@@ -264,7 +264,7 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
 });
 
 test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () => {
-  const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"];
+  const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
   const hands = [
     ["2", "3"], ["2", "4"], ["2", "5"], ["2", "6"],
     ["4", "5"], ["6", "4"], ["5", "6"], ["7", "5"],
@@ -582,9 +582,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.6.0", () => {
+test("La version applicative est synchronisée en 2.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.6.0");
+  assert.equal(packageInfo.version, "2.7.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
