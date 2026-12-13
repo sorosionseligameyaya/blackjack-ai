@@ -234,6 +234,64 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
 });
 
+test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () => {
+  const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "A"];
+  const hands = [
+    ["2", "3"], ["2", "4"], ["2", "5"], ["2", "6"],
+    ["4", "5"], ["6", "4"], ["5", "6"], ["7", "5"],
+    ["8", "5"], ["9", "5"], ["10", "5"], ["10", "6"],
+    ["10", "7"], ["10", "8"], ["10", "9"], ["10", "K"],
+    ["A", "2"], ["A", "3"], ["A", "4"], ["A", "5"],
+    ["A", "6"], ["A", "7"], ["A", "8"], ["A", "9"],
+    ["A", "A"], ["2", "2"], ["3", "3"], ["4", "4"],
+    ["5", "5"], ["6", "6"], ["7", "7"], ["8", "8"],
+    ["9", "9"], ["10", "10"]
+  ];
+  const value = card => card === "A" ? 11 : ["J", "Q", "K"].includes(card) ? 10 : Number(card);
+  function expected(hand, dealerCard) {
+    const dealer = value(dealerCard);
+    if (hand.length === 2 && value(hand[0]) === value(hand[1])) {
+      const rank = value(hand[0]);
+      const split = rank === 11 || rank === 8 ||
+        (rank === 9 && [2,3,4,5,6,8,9].includes(dealer)) ||
+        (rank === 7 && dealer >= 2 && dealer <= 7) ||
+        (rank === 6 && dealer >= 2 && dealer <= 6) ||
+        (rank === 4 && [5,6].includes(dealer)) ||
+        ([2,3].includes(rank) && dealer >= 2 && dealer <= 7);
+      if (split) return "SÉPARER";
+    }
+    let total = hand.reduce((sum, card) => sum + value(card), 0);
+    let aces = hand.filter(card => card === "A").length;
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    if (hand.length === 2 && hand.includes("A") && hand.some(card => value(card) === 10)) return "BLACKJACK NATUREL";
+    if (total === 21) return "RESTER";
+    const soft = hand.includes("A") && hand.reduce((sum, card) => sum + (card === "A" ? 1 : value(card)), 0) + 10 === total;
+    if (soft) {
+      if (total <= 14) return [5,6].includes(dealer) ? "DOUBLER" : "TIRER";
+      if (total === 15 || total === 16) return dealer >= 4 && dealer <= 6 ? "DOUBLER" : "TIRER";
+      if (total === 17) return dealer >= 3 && dealer <= 6 ? "DOUBLER" : "TIRER";
+      if (total === 18) {
+        if (dealer >= 3 && dealer <= 6) return "DOUBLER";
+        return [2,7,8].includes(dealer) ? "RESTER" : "TIRER";
+      }
+      return "RESTER";
+    }
+    if (hand.length === 2 && total === 9 && dealer >= 3 && dealer <= 6) return "DOUBLER";
+    if (hand.length === 2 && total === 10 && dealer >= 2 && dealer <= 9) return "DOUBLER";
+    if (hand.length === 2 && total === 11 && dealer >= 2 && dealer <= 10) return "DOUBLER";
+    if (total >= 17) return "RESTER";
+    if (total >= 13 && total <= 16 && dealer >= 2 && dealer <= 6) return "RESTER";
+    if (total === 12 && dealer >= 4 && dealer <= 6) return "RESTER";
+    return "TIRER";
+  }
+  for (const hand of hands) {
+    for (const dealer of dealers) {
+      const result = createApp(hand, dealer);
+      assert.equal(result.action, expected(hand, dealer), hand.join("+") + " contre " + dealer);
+    }
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
