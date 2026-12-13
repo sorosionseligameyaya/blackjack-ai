@@ -206,6 +206,22 @@ test("Une main séparée peut être terminée et verrouillée", () => {
   assert.match(app.elements.get("cardStatus").textContent, /main est terminée/);
 });
 
+test("Le doublement souple après séparation est accepté et se termine en une carte", () => {
+  const app = createApp(["2", "2"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "A";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  app.elements.get("finishHandBtn").click();
+  app.elements.get("newCard").value = "5";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 18");
+  assert.match(app.elements.get("splitStatus").textContent, /Cette main est terminée/);
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 18");
+});
+
 test("Un doublement après séparation se termine après une seule carte", () => {
   const app = createApp(["8", "8"], "6");
   app.elements.get("startSplitBtn").click();
@@ -617,9 +633,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.2.0", () => {
+test("La version applicative est synchronisée en 3.3.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.2.0");
+  assert.equal(packageInfo.version, "3.3.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
