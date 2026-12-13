@@ -1,11 +1,12 @@
 {
   "name": "blackjack-ai",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "description": "Assistant intelligent de stratégie Blackjack",
   "main": "serveur.js",
   "scripts": {
     "start": "node serveur.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node --check serveur.js && node --check tests/strategy.test.js && node --check tests/server.test.js"
   },
   "dependencies": {
     "express": "^4.21.2"
