@@ -22,10 +22,10 @@ test("Les fichiers de configuration protègent les secrets et fixent Node 20", (
   const root = path.join(__dirname, "..");
   const ignore = require("node:fs").readFileSync(path.join(root, ".gitignore"), "utf8");
   const nvm = require("node:fs").readFileSync(path.join(root, ".nvmrc"), "utf8").trim();
-  assert.match(ignore, /^node_modules\\//m);
-  assert.match(ignore, /^\\.env$/m);
-  assert.match(ignore, /^\\.env\\.\\*/m);
-  assert.match(ignore, /^!\\.env\\.example$/m);
+  const ignored = ignore.split("\n");
+  for (const entry of ["node_modules/", ".env", ".env.*", "!.env.example"]) {
+    assert.ok(ignored.includes(entry), "Règle .gitignore absente : " + entry);
+  }
   assert.equal(nvm, "20");
 });
 
