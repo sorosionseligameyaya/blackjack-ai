@@ -61,3 +61,8 @@ La suite automatisée vérifie notamment **7 982 décisions de stratégie, recou
 - Le comptage des cartes restantes, les mises et les gains financiers ne sont pas calculés.
 - Une seule séparation est gérée par position ; la reséparation n'est pas prise en charge.
 - Les recommandations suivent la stratégie de base du profil indiqué ; elles ne garantissent aucun gain.
+
+## Références de règles et de stratégie
+
+- [Règles du jeu Blackjack Classic de NetEnt (PDF)](https://cdn-sp.kertn.net/assets/cms/App_Data/FM/603/GameRules/Netent/GamerulesEN/blackjackclassic_not_mobile_en.pdf) : trois positions, six paquets, paiement 3:2, le croupier reste sur tous les 17, doublement après séparation sauf après séparation des As, une seule séparation par position.
+- [Tableau de stratégie indépendant — 6 paquets, S17, DAS, sans abandon](https://playcorrect.com/charts/6-deck-s17-das-no-surrender/) : 350 cellules de stratégie recoupées par les tests.
