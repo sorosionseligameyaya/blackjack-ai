@@ -27,7 +27,7 @@ La suite automatisée vérifie notamment **7 982 décisions de stratégie** pour
 - Résumé des totaux et de l'état de chaque main.
 - Confirmation du doublement après séparation ; une seule carte est ensuite acceptée.
 - Après séparation des As, chaque main reçoit une seule carte et s'arrête.
-- Une main peut contenir jusqu'à 21 cartes ; elle est verrouillée après 21 ou dépassement.
+- Une main est verrouillée dès qu'elle atteint 21 ou dépassement ; les As sont recalculés correctement.
 - Réinitialisation de la position active ou des trois positions.
 - Sauvegarde locale dans le navigateur : les positions, les mains séparées, les doublements en attente et la carte du croupier sont restaurés après rechargement.
 - Indicateur visible confirmant si la sauvegarde locale fonctionne.
