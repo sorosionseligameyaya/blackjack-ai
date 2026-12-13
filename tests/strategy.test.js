@@ -341,6 +341,22 @@ test("Le résumé des positions affiche les totaux et les mains terminées", () 
   assert.match(app.elements.get("spot0Btn").textContent, /8\+9=17 ✓/);
 });
 
+test("Réinitialiser toute la table efface les trois positions", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  app.elements.get("spot1Btn").click();
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  app.elements.get("resetAllSpotsBtn").click();
+  assert.equal(app.elements.get("splitManager").hidden, true);
+  assert.match(app.elements.get("spot0Btn").textContent, /Position 1 · vide · active/);
+  assert.match(app.elements.get("spot1Btn").textContent, /Position 2 · vide/);
+  assert.match(app.elements.get("spot2Btn").textContent, /Position 3 · vide/);
+  assert.match(app.elements.get("cardStatus").textContent, /trois positions ont été réinitialisées/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -361,7 +377,7 @@ for (const scenario of cases) {
 
 test("La version applicative est synchronisée en 0.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.2.0");
+  assert.equal(packageInfo.version, "1.3.0");
 });
 
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
