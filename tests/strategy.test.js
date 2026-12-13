@@ -265,18 +265,11 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
 
 test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () => {
   const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
-  const hands = [
-    ["2", "3"], ["2", "4"], ["2", "5"], ["2", "6"],
-    ["4", "5"], ["6", "4"], ["5", "6"], ["7", "5"],
-    ["8", "5"], ["9", "5"], ["10", "5"], ["10", "6"],
-    ["10", "7"], ["10", "8"], ["10", "9"], ["10", "K"],
-    ["A", "2"], ["A", "3"], ["A", "4"], ["A", "5"],
-    ["A", "6"], ["A", "7"], ["A", "8"], ["A", "9"],
-    ["A", "A"], ["2", "2"], ["3", "3"], ["4", "4"],
-    ["5", "5"], ["6", "6"], ["7", "7"], ["8", "8"],
-    ["9", "9"], ["10", "10"], ["J", "Q"], ["Q", "K"], ["J", "K"],
-    ["J", "9"], ["Q", "8"], ["K", "7"], ["A", "J"], ["A", "Q"], ["A", "K"]
-  ];
+  const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const hands = [];
+  for (const first of ranks) {
+    for (const second of ranks) hands.push([first, second]);
+  }
   const value = card => card === "A" ? 11 : ["J", "Q", "K"].includes(card) ? 10 : Number(card);
   function expected(hand, dealerCard) {
     const dealer = value(dealerCard);
@@ -583,9 +576,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 2.8.0", () => {
+test("La version applicative est synchronisée en 3.0.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "2.8.0");
+  assert.equal(packageInfo.version, "3.0.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
