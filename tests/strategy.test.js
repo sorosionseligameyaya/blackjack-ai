@@ -841,9 +841,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.2.0", () => {
+test("La version applicative est synchronisée en 5.3.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.2.0");
+  assert.equal(packageInfo.version, "5.3.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
@@ -861,6 +861,10 @@ test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", 
   assert.match(html, /jusqu'à trois emplacements de pari/);
   assert.match(html, /suit les deux mains après séparation/);
   assert.ok(html.includes("Perfect Pairs et 21+3 ne sont pas analysés"));
+  assert.ok(html.includes("Aide à la stratégie de base uniquement"));
+  assert.ok(html.includes("pas de comptage de cartes"));
+  assert.ok(html.includes("pas de calcul de probabilités, de mises ou de gains"));
+
 
   assert.match(html, /tous les 17 \(S17\)/);
   assert.match(html, /assurance 2:1/);
