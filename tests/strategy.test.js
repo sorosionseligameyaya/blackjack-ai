@@ -860,7 +860,7 @@ test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", 
   assert.match(html, /blackjack 3:2/);
   assert.match(html, /jusqu'à trois emplacements de pari/);
   assert.match(html, /suit les deux mains après séparation/);
-  assert.match(html, /Perfect Pairs et 21\\+3 ne sont pas analysés/);
+  assert.ok(html.includes("Perfect Pairs et 21+3 ne sont pas analysés"));
 
   assert.match(html, /tous les 17 \(S17\)/);
   assert.match(html, /assurance 2:1/);
