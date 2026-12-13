@@ -357,6 +357,27 @@ test("Réinitialiser toute la table efface les trois positions", () => {
   assert.match(app.elements.get("cardStatus").textContent, /trois positions ont été réinitialisées/);
 });
 
+test("Une main normale ne peut plus tirer après 21 ou dépassement", () => {
+  const natural = createApp(["10", "A"], "6");
+  natural.elements.get("newCard").value = "2";
+  natural.elements.get("addBtn").click();
+  assert.equal(natural.elements.get("totalTag").textContent, "Total : 21");
+  assert.match(natural.elements.get("cardStatus").textContent, /Main terminée/);
+  const bust = createApp(["10", "8", "5"], "6");
+  bust.elements.get("newCard").value = "2";
+  bust.elements.get("addBtn").click();
+  assert.equal(bust.elements.get("totalTag").textContent, "Total : 23");
+  assert.match(bust.elements.get("cardStatus").textContent, /Main terminée/);
+});
+
+test("Le mode manuel As séparés bloque toute troisième carte", () => {
+  const app = createApp(["A", "9"], "6", { splitAces: "yes" });
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 20");
+  assert.match(app.elements.get("cardStatus").textContent, /une seule carte supplémentaire/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -377,7 +398,7 @@ for (const scenario of cases) {
 
 test("La version applicative est synchronisée en 0.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.3.0");
+  assert.equal(packageInfo.version, "1.4.0");
 });
 
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
