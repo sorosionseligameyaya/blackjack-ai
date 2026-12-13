@@ -182,6 +182,7 @@ function addCard(){
   render();
 }
 // Guardrails: split hands keep their original card; pending doubles can be cancelled.
+// Regression: removing cards never removes the original split card.
 function removeCard(){
   if(splitHands&&doublePending[activeSplitHand]){
     doublePending[activeSplitHand]=false;
