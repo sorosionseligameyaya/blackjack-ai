@@ -1,5 +1,11 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.2.0
+- Correction du texte d'aide sur le suivi des mains séparées.
+- Avertissement visible indiquant que Perfect Pairs et 21+3 ne sont pas analysés.
+- Tests renforcés des règles de paiement et des trois emplacements.
+
+
 ## v5.1.0
 - Recoupement indépendant de 350 cellules de stratégie avec un tableau 6-deck S17 DAS sans abandon.
 
