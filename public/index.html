@@ -128,7 +128,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.3 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 1.4 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -230,7 +230,8 @@ function handLocked(index=activeSplitHand){
 }
 function addCard(){
   if(splitHands&&handLocked(activeSplitHand)){$("cardStatus").textContent="Cette main est terminée : aucune carte supplémentaire.";return;}
-  if(splitAceMode&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
+  if(!splitHands&&cards.length&&handInfo(cards).total>=21){$("cardStatus").textContent="Main terminée : aucun tirage supplémentaire.";return;}
+  if($("splitAces").value==="yes"&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
   if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte. Vérifie ta saisie.";return;}
   cards.push($("newCard").value);
   if(splitHands&&doublePending[activeSplitHand]){doublePending[activeSplitHand]=false;splitFinished[activeSplitHand]=true;$("cardStatus").textContent="Carte du doublement ajoutée : cette main est terminée.";}else{$("cardStatus").textContent="Carte ajoutée.";}
