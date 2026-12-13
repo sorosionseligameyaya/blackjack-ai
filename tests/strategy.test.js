@@ -179,6 +179,11 @@ for (const scenario of cases) {
 }
 
 
+test("La version applicative est synchronisée en 0.7.0", () => {
+  const packageInfo = require("../package.json");
+  assert.equal(packageInfo.version, "0.7.0");
+});
+
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.match(html, /6 paquets/);
