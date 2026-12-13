@@ -35,6 +35,18 @@ test("Les fichiers de configuration protègent les secrets et fixent Node 20", (
   assert.equal(nvm, "20");
 });
 
+test("README, interface et changelog correspondent à la version du package", () => {
+  const root = path.join(__dirname, "..");
+  const readme = require("node:fs").readFileSync(path.join(root, "README.md"), "utf8");
+  const changelog = require("node:fs").readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
+  const html = require("node:fs").readFileSync(path.join(root, "public/index.html"), "utf8");
+  const majorMinor = packageInfo.version.split(".").slice(0, 2).join(".");
+  assert.ok(readme.includes("Version applicative : **" + packageInfo.version + "**"));
+  assert.ok(changelog.includes("v" + packageInfo.version));
+  assert.ok(html.includes("VERSION " + majorMinor));
+  assert.ok(readme.includes("7 982 décisions de stratégie"));
+});
+
 test("Le projet déclare Node 20 et les commandes npm attendues", () => {
   assert.match(packageInfo.scripts.check, /node --check serveur\.js/);
   assert.equal(packageInfo.engines.node, ">=20");
