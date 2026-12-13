@@ -769,6 +769,60 @@ test("Scénario complet : trois positions, séparation, doubles et transfert", (
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
 });
 
+test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 DAS sans abandon", () => {
+  // Reference: PlayCorrect 6-deck S17, DAS, no surrender chart.
+  const dealers = ["2","3","4","5","6","7","8","9","10","A"];
+  const actions = { H:"TIRER", S:"RESTER", D:"DOUBLER", P:"SÉPARER" };
+  const hardRows = {
+    5:"HHHHHHHHHH", 6:"HHHHHHHHHH", 7:"HHHHHHHHHH", 8:"HHHHHHHHHH",
+    9:"HDDDDHHHHH", 10:"DDDDDDDDHH", 11:"DDDDDDDDDH",
+    12:"HHSSSHHHHH", 13:"SSSSSHHHHH", 14:"SSSSSHHHHH",
+    15:"SSSSSHHHHH", 16:"SSSSSHHHHH",
+    17:"SSSSSSSSSS", 18:"SSSSSSSSSS", 19:"SSSSSSSSSS",
+    20:"SSSSSSSSSS", 21:"SSSSSSSSSS"
+  };
+  const hardHands = {
+    5:["2","3"],6:["2","4"],7:["2","5"],8:["3","5"],9:["4","5"],
+    10:["4","6"],11:["5","6"],12:["5","7"],13:["6","7"],14:["6","8"],
+    15:["7","8"],16:["7","9"],17:["7","10"],18:["8","10"],
+    19:["9","10"],20:["10","J"],21:["10","5","6"]
+  };
+  const softRows = {
+    2:"HHHDDHHHHH",3:"HHHDDHHHHH",4:"HHDDDHHHHH",
+    5:"HHDDDHHHHH",6:"HDDDDHHHHH",7:"SDDDSSSHHH",
+    8:"SSSSSSSSSS",9:"SSSSSSSSSS"
+  };
+  const pairRows = {
+    A:"PPPPPPPPPP",10:"SSSSSSSSSS",9:"PPPPPSPPSS",
+    8:"PPPPPPPPPP",7:"PPPPPPHHHH",6:"PPPPPPHHHH",
+    5:"DDDDDDDDHH",4:"HHHPPHHHHH",3:"PPPPPPHHHH",2:"PPPPPPHHHH"
+  };
+  let checked=0;
+  for(const [total,row] of Object.entries(hardRows)){
+    for(let i=0;i<dealers.length;i++){
+      const result=createApp(hardHands[total],dealers[i]);
+      assert.equal(result.action,actions[row[i]],"Hard "+total+" vs "+dealers[i]);
+      checked++;
+    }
+  }
+  for(const [soft,row] of Object.entries(softRows)){
+    for(let i=0;i<dealers.length;i++){
+      const result=createApp(["A",String(Number(soft))],dealers[i]);
+      assert.equal(result.action,actions[row[i]],"Soft A"+soft+" vs "+dealers[i]);
+      checked++;
+    }
+  }
+  const pairHands={A:["A","A"],10:["10","10"],9:["9","9"],8:["8","8"],7:["7","7"],6:["6","6"],5:["5","5"],4:["4","4"],3:["3","3"],2:["2","2"]};
+  for(const [rank,row] of Object.entries(pairRows)){
+    for(let i=0;i<dealers.length;i++){
+      const result=createApp(pairHands[rank],dealers[i]);
+      assert.equal(result.action,actions[row[i]],"Pair "+rank+" vs "+dealers[i]);
+      checked++;
+    }
+  }
+  assert.equal(checked,350);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -787,9 +841,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.0.0", () => {
+test("La version applicative est synchronisée en 5.1.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.0.0");
+  assert.equal(packageInfo.version, "5.1.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
