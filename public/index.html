@@ -69,7 +69,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 </div>
 <button class="danger" type="button" id="resetAllSpotsBtn" style="width:100%;margin-top:10px">Réinitialiser les 3 positions</button>
 <div class="note" style="margin-top:10px">Chaque position garde ses propres cartes et ses éventuelles mains séparées.</div>
-<div class="status" id="storageStatus" role="status">Vérification de la sauvegarde locale…</div>
+<div class="status" id="storageStatus" role="status" aria-live="polite">Vérification de la sauvegarde locale…</div>
 </section>
 
 <section class="panel">
@@ -84,7 +84,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="secondary" type="button" id="removeBtn">Retirer la dernière</button>
 <button class="danger" type="button" id="resetBtn">Nouvelle main</button>
 </div>
-<div id="cardStatus" class="status" role="status"></div>
+<div id="cardStatus" role="status" aria-live="polite" class="status" role="status"></div>
 </section>
 
 <section class="panel">
@@ -111,7 +111,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="secondary" type="button" id="splitHand0Btn">Main 1</button>
 <button class="secondary" type="button" id="splitHand1Btn">Main 2</button>
 </div>
-<div class="info" id="splitStatus" aria-live="polite">Sélectionne une main pour la jouer.</div>
+<div class="info" id="splitStatus" role="status" aria-live="polite" aria-live="polite">Sélectionne une main pour la jouer.</div>
 <button class="primary" type="button" id="finishHandBtn">Terminer cette main</button>
 </section>
 
@@ -129,7 +129,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="primary" type="button" id="importBtn">Importer la session</button>
 <button class="secondary" type="button" id="copyBackupBtn">Copier la sauvegarde</button>
 </div>
-<div class="status" id="backupStatus" role="status"></div>
+<div class="status" id="backupStatus" role="status" aria-live="polite"></div>
 </section>
 
 <section class="panel">
@@ -147,7 +147,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 4.2 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 4.3 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -324,6 +324,7 @@ function render(){
     const state=i===activeSpot?spotSnapshot():spotStates[i];
     const summary=summarizeSpot(state);
     $("spot"+i+"Btn").textContent="Position "+(i+1)+" · "+summary+(i===activeSpot?" · active":"");
+    $("spot"+i+"Btn").setAttribute("aria-pressed",String(i===activeSpot));
   }
   const area=$("cards");area.replaceChildren();
   if(!cards.length){const span=document.createElement("span");span.className="empty";span.textContent="Aucune carte sélectionnée.";area.appendChild(span);}
@@ -334,6 +335,8 @@ function render(){
     const info0=handInfo(splitHands[0]),info1=handInfo(splitHands[1]);
     $("splitHand0Btn").textContent="Main 1 · "+splitHands[0].join("+")+" ("+info0.total+")"+(activeSplitHand===0?" · active":"")+(handLocked(0)?" · terminée":" · en cours");
     $("splitHand1Btn").textContent="Main 2 · "+splitHands[1].join("+")+" ("+info1.total+")"+(activeSplitHand===1?" · active":"")+(handLocked(1)?" · terminée":" · en cours");
+    $("splitHand0Btn").setAttribute("aria-pressed",String(activeSplitHand===0));
+    $("splitHand1Btn").setAttribute("aria-pressed",String(activeSplitHand===1));
     $("splitStatus").textContent=splitAceMode?"As séparés : une seule carte supplémentaire par main. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Ajoute la carte manquante."):"Les deux mains sont indépendantes. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Joue cette main, puis termine-la ou confirme son doublement." );
   }
   analyze();
