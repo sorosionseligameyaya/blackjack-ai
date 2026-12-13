@@ -1,5 +1,10 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.4.0
+- Confirmation du doublement sur une main normale, avec une seule carte supplémentaire.
+- Annulation et restauration des doublements normaux en attente ou terminés.
+
+
 ## v5.3.0
 - Clarification visible du périmètre : stratégie de base uniquement, sans probabilités, mises, gains ni comptage de cartes.
 
