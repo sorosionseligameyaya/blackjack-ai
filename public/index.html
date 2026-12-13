@@ -127,6 +127,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div class="actions">
 <button class="secondary" type="button" id="exportBtn">Exporter la session</button>
 <button class="primary" type="button" id="importBtn">Importer la session</button>
+<button class="secondary" type="button" id="copyBackupBtn">Copier la sauvegarde</button>
 </div>
 <div class="status" id="backupStatus" role="status"></div>
 </section>
@@ -146,7 +147,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 2.0 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 2.1 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -229,6 +230,21 @@ function importSession(){
     $("cardStatus").textContent="Session importée.";
   }catch(error){
     $("backupStatus").textContent="Import impossible : texte invalide ou incompatible.";
+  }
+}
+function copyBackup(){
+  if(!$("backupText").value)exportSession();
+  const field=$("backupText");
+  if(typeof navigator!=="undefined"&&navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(field.value).then(()=>{
+      $("backupStatus").textContent="Sauvegarde copiée dans le presse-papiers.";
+    }).catch(()=>{
+      field.focus?.();field.select?.();
+      $("backupStatus").textContent="Sélectionne le texte puis choisis Copier dans le menu du téléphone.";
+    });
+  }else{
+    field.focus?.();field.select?.();
+    $("backupStatus").textContent="Texte sélectionné : choisis Copier dans le menu du téléphone.";
   }
 }
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
@@ -446,6 +462,7 @@ $("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
 $("finishHandBtn").addEventListener("click",finishActiveHand);
 $("exportBtn").addEventListener("click",exportSession);
 $("importBtn").addEventListener("click",importSession);
+$("copyBackupBtn").addEventListener("click",copyBackup);
 ["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",()=>{analyze();saveSession();}));
 restoreSession();
 render();
