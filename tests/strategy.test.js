@@ -10,7 +10,8 @@ function createApp(hand, dealer, options = {}) {
     if (!elements.has(id)) {
       elements.set(id, {
         id, value: "", textContent: "", className: "",
-        listeners: {},
+        listeners: {}, attributes: {},
+        setAttribute(name, value) { this.attributes[name] = String(value); },
         addEventListener(type, callback) { this.listeners[type] = callback; },
         replaceChildren() {},
         appendChild() {},
@@ -675,6 +676,29 @@ test("Chaque bouton HTML possède un gestionnaire d'événement", () => {
   }
 });
 
+test("Les positions et les mains actives exposent leur état accessible", () => {
+  const app = createApp(["8", "8"], "6");
+  assert.equal(app.elements.get("spot0Btn").attributes["aria-pressed"], "true");
+  assert.equal(app.elements.get("spot1Btn").attributes["aria-pressed"], "false");
+  app.elements.get("spot1Btn").click();
+  assert.equal(app.elements.get("spot1Btn").attributes["aria-pressed"], "true");
+  app.elements.get("spot0Btn").click();
+  app.elements.get("startSplitBtn").click();
+  assert.equal(app.elements.get("splitHand0Btn").attributes["aria-pressed"], "true");
+  app.elements.get("splitHand1Btn").click();
+  assert.equal(app.elements.get("splitHand1Btn").attributes["aria-pressed"], "true");
+});
+
+test("Les messages de statut sont annoncés aux technologies d'assistance", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  for (const id of ["cardStatus","splitStatus","storageStatus","backupStatus"]) {
+    const tag = html.match(new RegExp('<[^>]*id="' + id + '"[^>]*>'));
+    assert.ok(tag, "Zone de statut absente : " + id);
+    assert.match(tag[0], /role="status"/);
+    assert.match(tag[0], /aria-live="polite"/);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -693,9 +717,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.2.0", () => {
+test("La version applicative est synchronisée en 4.3.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.2.0");
+  assert.equal(packageInfo.version, "4.3.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
