@@ -397,6 +397,7 @@ function selectSplitHand(index){
   if(!splitHands||![0,1].includes(index))return;
   activeSplitHand=index;cards=splitHands[index];$("splitAces").value=splitAceMode?"yes":"no";render();
 }
+// v2.6: a split position cannot be closed before its mandatory second card.
 function finishActiveHand(){
   if(!splitHands||handLocked(activeSplitHand)||doublePending[activeSplitHand])return;
   if(cards.length<2){$("cardStatus").textContent="Ajoute la deuxième carte obligatoire de cette main avant de la terminer.";return;}
