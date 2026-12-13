@@ -22,6 +22,7 @@ h2{font-size:17px;margin:0;font-weight:750}
 label{display:block;color:#d4ded6;font-size:13px;margin:13px 0 6px}
 select{width:100%;min-height:47px;padding:11px 13px;border-radius:10px;background:#0e1712;color:#fff;border:1px solid #3b5444;font-size:16px;outline:none}
 select:focus,button:focus-visible{border-color:var(--gold);outline:2px solid #e8bd5940;outline-offset:2px}
+textarea{width:100%;min-height:110px;margin-top:12px;padding:11px;border-radius:10px;background:#0e1712;color:#fff;border:1px solid #3b5444;font:12px/1.5 ui-monospace,monospace;resize:vertical}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer;transition:transform .12s,filter .12s}
 button:active{transform:scale(.98)}
 #startSplitBtn{width:100%;margin-top:12px}
@@ -120,6 +121,17 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 </section>
 
 <section class="panel">
+<div class="panel-head"><h2>Sauvegarde et transfert</h2><span class="step">V2.0</span></div>
+<div class="note">Exporte la session pour la transférer vers un autre téléphone. Sur l'autre appareil, colle le texte ici puis importe-le.</div>
+<textarea id="backupText" rows="5" placeholder="Le texte de sauvegarde apparaîtra ici ou peut être collé ici."></textarea>
+<div class="actions">
+<button class="secondary" type="button" id="exportBtn">Exporter la session</button>
+<button class="primary" type="button" id="importBtn">Importer la session</button>
+</div>
+<div class="status" id="backupStatus" role="status"></div>
+</section>
+
+<section class="panel">
 <h2 style="margin-bottom:10px">À savoir</h2>
 <ul class="rule-list">
 <li>Le conseil repose sur une stratégie de base de référence pour 6 jeux ; certaines décisions varient selon les règles exactes de la table.</li>
@@ -134,7 +146,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.9 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 2.0 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -157,6 +169,28 @@ const STORAGE_KEY = "blackjack-ai-session-v1";
 const $ = id => document.getElementById(id);
 // v1.8: pending doubles and finished hands are restored from browser storage.
 // Regression: restored controls remain ready for the next user action.
+function validSavedSession(saved){
+  const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
+  const validState=state=>state===null||(state&&validCards(state.cards)&&
+    (state.splitHands===null||(Array.isArray(state.splitHands)&&state.splitHands.length===2&&state.splitHands.every(validCards)))&&
+    Number.isInteger(state.activeSplitHand)&&state.activeSplitHand>=0&&state.activeSplitHand<=1&&
+    typeof state.splitAceMode==="boolean"&&Array.isArray(state.splitFinished)&&state.splitFinished.length===2&&
+    state.splitFinished.every(value=>typeof value==="boolean")&&Array.isArray(state.doublePending)&&
+    state.doublePending.length===2&&state.doublePending.every(value=>typeof value==="boolean")&&
+    ["yes","no"].includes(state.splitAcesValue));
+  return !!saved&&(saved.schemaVersion===undefined||saved.schemaVersion===1)&&
+    Array.isArray(saved.spotStates)&&saved.spotStates.length===3&&saved.spotStates.every(validState)&&
+    Number.isInteger(saved.activeSpot)&&saved.activeSpot>=0&&saved.activeSpot<=2&&
+    ["2","3","4","5","6","7","8","9","10","J","Q","K","A"].includes(saved.dealer);
+}
+function applySavedSession(saved){
+  spotStates=saved.spotStates.map(state=>state===null?null:{
+    cards:[...state.cards],splitHands:state.splitHands?state.splitHands.map(hand=>[...hand]):null,
+    activeSplitHand:state.activeSplitHand,splitAceMode:state.splitAceMode,
+    splitFinished:[...state.splitFinished],doublePending:[...state.doublePending],splitAcesValue:state.splitAcesValue
+  });
+  activeSpot=saved.activeSpot;loadSpot(activeSpot);$("dealer").value=saved.dealer;
+}
 function saveSession(){
   if(typeof localStorage==="undefined"){
     $("storageStatus").textContent="Sauvegarde locale indisponible dans ce navigateur.";
@@ -164,7 +198,7 @@ function saveSession(){
   }
   try{
     spotStates[activeSpot]=spotSnapshot();
-    localStorage.setItem(STORAGE_KEY,JSON.stringify({activeSpot,spotStates,dealer:$("dealer").value}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:1,activeSpot,spotStates,dealer:$("dealer").value}));
     $("storageStatus").textContent="Sauvegarde locale active sur cet appareil.";
     return true;
   }catch(error){
@@ -176,23 +210,25 @@ function restoreSession(){
   if(typeof localStorage==="undefined")return;
   try{
     const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
-    const saved=JSON.parse(raw);
-    const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
-    const validState=state=>state===null||(state&&validCards(state.cards)&&
-      (state.splitHands===null||(Array.isArray(state.splitHands)&&state.splitHands.length===2&&state.splitHands.every(validCards)))&&
-      Number.isInteger(state.activeSplitHand)&&state.activeSplitHand>=0&&state.activeSplitHand<=1&&
-      typeof state.splitAceMode==="boolean"&&Array.isArray(state.splitFinished)&&state.splitFinished.length===2&&
-      state.splitFinished.every(value=>typeof value==="boolean")&&Array.isArray(state.doublePending)&&
-      state.doublePending.length===2&&state.doublePending.every(value=>typeof value==="boolean")&&
-      ["yes","no"].includes(state.splitAcesValue));
-    if(!saved||!Array.isArray(saved.spotStates)||saved.spotStates.length!==3||
-      !saved.spotStates.every(validState)||!Number.isInteger(saved.activeSpot)||
-      saved.activeSpot<0||saved.activeSpot>2)return;
-    spotStates=saved.spotStates;activeSpot=saved.activeSpot;
-    if(!validState(spotStates[activeSpot]))return;
-    loadSpot(activeSpot);
-    if(["2","3","4","5","6","7","8","9","10","J","Q","K","A"].includes(saved.dealer))$("dealer").value=saved.dealer;
+    const saved=JSON.parse(raw);if(validSavedSession(saved))applySavedSession(saved);
   }catch(error){}
+}
+function exportSession(){
+  saveCurrentSpot();
+  const backup={schemaVersion:1,activeSpot,spotStates,dealer:$("dealer").value};
+  $("backupText").value=JSON.stringify(backup);
+  $("backupStatus").textContent="Sauvegarde exportée. Copie le texte pour le conserver ou le transférer.";
+}
+function importSession(){
+  try{
+    const saved=JSON.parse($("backupText").value);
+    if(!validSavedSession(saved))throw new Error("Sauvegarde invalide");
+    applySavedSession(saved);render();
+    $("backupStatus").textContent="Sauvegarde importée avec succès.";
+    $("cardStatus").textContent="Session importée.";
+  }catch(error){
+    $("backupStatus").textContent="Import impossible : texte invalide ou incompatible.";
+  }
 }
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
 function handInfo(hand){
@@ -407,6 +443,8 @@ $("startSplitBtn").addEventListener("click",startSplit);
 $("splitHand0Btn").addEventListener("click",()=>selectSplitHand(0));
 $("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
 $("finishHandBtn").addEventListener("click",finishActiveHand);
+$("exportBtn").addEventListener("click",exportSession);
+$("importBtn").addEventListener("click",importSession);
 ["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",()=>{analyze();saveSession();}));
 restoreSession();
 render();
