@@ -221,6 +221,19 @@ test("Une main issue d'une séparation ne peut pas être séparée à nouveau", 
   assert.equal(app.elements.get("startSplitBtn").hidden, true);
 });
 
+test("Nouvelle main réinitialise le suivi des deux mains", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  assert.equal(app.elements.get("splitManager").hidden, false);
+  app.elements.get("resetBtn").click();
+  assert.equal(app.elements.get("splitManager").hidden, true);
+  assert.equal(app.elements.get("splitAces").disabled, false);
+  assert.equal(app.elements.get("action").textContent, "AJOUTE TES CARTES");
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
