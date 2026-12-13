@@ -30,6 +30,7 @@ function createApp(hand, dealer, options = {}) {
   assert.ok(match, "Le script de l'application doit être présent");
   vm.runInNewContext(match[1], { document, localStorage: options.storage });
   element("newCard");
+  element("backupText");
 
   if (!options.restoreOnly) {
     element("dealer").value = dealer;
@@ -435,6 +436,41 @@ test("Une session locale corrompue ne bloque pas le démarrage", () => {
   assert.equal(app.elements.get("action").textContent, "AJOUTE TES CARTES");
 });
 
+test("Une session peut être exportée puis importée sur un autre appareil", () => {
+  const source = createApp(["8", "8"], "6");
+  source.elements.get("startSplitBtn").click();
+  source.elements.get("newCard").value = "2";
+  source.elements.get("addBtn").click();
+  source.elements.get("spot1Btn").click();
+  source.elements.get("newCard").value = "10";
+  source.elements.get("addBtn").click();
+  source.elements.get("newCard").value = "6";
+  source.elements.get("addBtn").click();
+  source.elements.get("exportBtn").click();
+  const backup = source.elements.get("backupText").value;
+  const parsed = JSON.parse(backup);
+  assert.equal(parsed.schemaVersion, 1);
+  assert.equal(parsed.activeSpot, 1);
+
+  const target = createApp([], "2", { restoreOnly: true });
+  target.elements.get("backupText").value = backup;
+  target.elements.get("importBtn").click();
+  assert.equal(target.elements.get("dealer").value, "6");
+  assert.equal(target.elements.get("totalTag").textContent, "Total : 16");
+  assert.match(target.elements.get("backupStatus").textContent, /importée avec succès/);
+  target.elements.get("spot0Btn").click();
+  assert.equal(target.elements.get("splitManager").hidden, false);
+  assert.equal(target.elements.get("totalTag").textContent, "Total : 10");
+});
+
+test("Un import invalide ne modifie pas la session active", () => {
+  const app = createApp(["10", "6"], "6");
+  app.elements.get("backupText").value = "{ceci n'est pas du JSON";
+  app.elements.get("importBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+  assert.match(app.elements.get("backupStatus").textContent, /Import impossible/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -453,9 +489,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 1.9.0", () => {
+test("La version applicative est synchronisée en 2.0.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.9.0");
+  assert.equal(packageInfo.version, "2.0.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
