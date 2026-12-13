@@ -18,6 +18,12 @@ function request(server, route) {
   });
 }
 
+test("Dependabot vérifie les dépendances npm chaque semaine", () => {
+  const config = require("node:fs").readFileSync(path.join(__dirname, "../.github/dependabot.yml"), "utf8");
+  assert.ok(config.includes('package-ecosystem: "npm"'));
+  assert.ok(config.includes('interval: "weekly"'));
+});
+
 test("Les fichiers de configuration protègent les secrets et fixent Node 20", () => {
   const root = path.join(__dirname, "..");
   const ignore = require("node:fs").readFileSync(path.join(root, ".gitignore"), "utf8");
