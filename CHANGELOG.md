@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.3.0
+- Ajout des annonces de statut et des états accessibles pour les positions et les mains actives.
+
+
 ## v4.2.0
 - Vérification que chaque bouton visible possède un gestionnaire d'action.
 
