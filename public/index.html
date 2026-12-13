@@ -454,6 +454,7 @@ function analyze(){
       show("TIRER","17 souple : tire contre cette carte du croupier.",total,kind);return;
     }
     // v3.1: three-card soft 18 stands against dealer 3 through 6 when doubling is unavailable.
+// Exhaustive matrix excludes impossible extra draws after a natural blackjack.
   if(total===18){
       if(two&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","RESTER","18 souple contre 3 à 6.");return;}
       if(dealer>=3&&dealer<=6){show("RESTER","Sans doublement possible, reste avec 18 souple contre 3 à 6.",total,kind);return;}
