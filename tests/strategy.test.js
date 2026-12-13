@@ -292,6 +292,45 @@ test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () 
   }
 });
 
+test("Les trois positions conservent chacune leur propre main", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  app.elements.get("spot1Btn").click();
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  app.elements.get("newCard").value = "6";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+  app.elements.get("spot2Btn").click();
+  app.elements.get("newCard").value = "A";
+  app.elements.get("addBtn").click();
+  app.elements.get("newCard").value = "7";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 18");
+  app.elements.get("spot0Btn").click();
+  assert.equal(app.elements.get("splitManager").hidden, false);
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+2 \/ 8/);
+  app.elements.get("spot1Btn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+  app.elements.get("spot2Btn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 18");
+});
+
+test("Réinitialiser une position ne supprime pas les autres", () => {
+  const app = createApp(["10", "6"], "6");
+  app.elements.get("spot1Btn").click();
+  app.elements.get("newCard").value = "9";
+  app.elements.get("addBtn").click();
+  app.elements.get("resetBtn").click();
+  app.elements.get("spot0Btn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+  app.elements.get("spot1Btn").click();
+  assert.equal(app.elements.get("action").textContent, "AJOUTE TES CARTES");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
