@@ -3,7 +3,7 @@
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
-Version applicative : **2.7.0**
+Version applicative : **2.8.0**
 
 ## Démarrer
 
@@ -18,7 +18,7 @@ npm start
 npm test
 ```
 
-La suite automatisée vérifie notamment **442 décisions de stratégie** pour les mains dures, souples et les paires, contre chacune des dix cartes visibles du croupier. Elle teste également les séparations, les doubles, les trois positions et la sauvegarde locale. GitHub Actions exécute les tests à chaque mise à jour de la branche de travail.
+La suite automatisée vérifie notamment **559 décisions de stratégie** pour les mains dures, souples et les paires, contre chacune des dix cartes visibles du croupier. Elle teste également les séparations, les doubles, les trois positions et la sauvegarde locale. GitHub Actions exécute les tests à chaque mise à jour de la branche de travail.
 
 ## Fonctionnalités
 
