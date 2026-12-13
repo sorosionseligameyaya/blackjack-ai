@@ -126,6 +126,7 @@ let activeSplitHand = 0;
 let splitAceMode = false;
 let splitFinished = [false, false];
 let doublePending = [false, false];
+// v0.8: a split hand can be finished, or doubled with exactly one final card.
 // v0.7: split hands are tracked independently; split aces receive one card each.
 let currentRuleNote = "";
 const $ = id => document.getElementById(id);
