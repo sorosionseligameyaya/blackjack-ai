@@ -155,6 +155,7 @@ let currentRuleNote = "";
 const STORAGE_KEY = "blackjack-ai-session-v1";
 // v1.6: positions, split hands and dealer card survive a page reload.
 const $ = id => document.getElementById(id);
+// v1.7: the UI explicitly reports whether browser storage is available.
 function saveSession(){
   if(typeof localStorage==="undefined"){
     $("storageStatus").textContent="Sauvegarde locale indisponible dans ce navigateur.";
