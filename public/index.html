@@ -147,9 +147,11 @@ function pairAdvice(rank,dealer,das){
   if(rank===2||rank===3)return das==="yes"?dealer>=2&&dealer<=7:dealer>=4&&dealer<=7;
   return false;
 }
-function surrenderAdvice(total,dealer,soft){
+function surrenderAdvice(total,dealer,soft,rule){
   if(soft)return false;
-  return (total===16&&dealer>=9)||(total===15&&dealer===10);
+  if(total===16&&dealer>=9)return true;
+  if(total===15&&(dealer===10||(dealer===11&&rule==="H17")))return true;
+  return total===17&&dealer===11&&rule==="H17";
 }
 function doubleOr(action,alternative,reason){show(action,reason+" Si le doublement n'est pas autorisé : "+alternative+".");}
 function analyze(){
@@ -161,6 +163,10 @@ function analyze(){
   if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement prévu 3:2 selon les règles annoncées.",21,"Naturelle");return;}
   if(total>21){show("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.",total,kind);return;}
   if(total===21){show("RESTER","Tu as 21. Ne tire plus de carte.",total,kind);return;}
+  if(two&&cards[0]==="8"&&cards[1]==="8"&&$("surrender").value==="yes"&&dealer===11&&rule==="H17"){
+    show("ABANDONNER","Avec 8+8 contre un As en H17, l'abandon tardif est préférable selon la stratégie de base pour six jeux.",total,"Paire");
+    return;
+  }
   if(two&&cards[0]===cards[1]&&pairAdvice(cardValue(cards[0]),dealer,das)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
@@ -168,7 +174,7 @@ function analyze(){
     else reason+=" Après la séparation, joue chaque main indépendamment.";
     show("SÉPARER",reason,total,"Paire");return;
   }
-  if(two&&$("surrender").value==="yes"&&surrenderAdvice(total,dealer,soft)){show("ABANDONNER","L'abandon tardif est recommandé dans cette situation selon la stratégie de base.",total,kind);return;}
+  if(two&&$("surrender").value==="yes"&&surrenderAdvice(total,dealer,soft,rule)){show("ABANDONNER","L'abandon tardif est recommandé dans cette situation selon la stratégie de base.",total,kind);return;}
   if(soft){
     if(total<=14){
       if(two&&total===13||two&&total===14){if(dealer>=5&&dealer<=6){doubleOr("DOUBLER","TIRER","Main souple de 13 ou 14 contre 5 ou 6.");return;}}
