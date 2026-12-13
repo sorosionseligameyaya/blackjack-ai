@@ -699,6 +699,18 @@ test("Les messages de statut sont annoncés aux technologies d'assistance", () =
   }
 });
 
+test("Chaque champ de saisie possède un libellé accessible", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const controls = [...html.matchAll(/<(select|input|textarea)[^>]*id="([^"]+)"/g)];
+  assert.ok(controls.length > 0);
+  for (const control of controls) {
+    const id = control[2];
+    const hasLabel = html.includes('for="' + id + '"');
+    const hasAriaLabel = /aria-label=/.test(control[0]);
+    assert.ok(hasLabel || hasAriaLabel, "Champ sans libellé : " + id);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -717,9 +729,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.3.0", () => {
+test("La version applicative est synchronisée en 4.4.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.3.0");
+  assert.equal(packageInfo.version, "4.4.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
