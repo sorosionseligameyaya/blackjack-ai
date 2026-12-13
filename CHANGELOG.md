@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v4.6.0
+- Vérification des règles d'exclusion des secrets et du fichier de version Node.
+
+
 ## v4.5.0
 - Ajout d'une étape de vérification syntaxique JavaScript dans la CI avant les tests fonctionnels.
 
