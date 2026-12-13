@@ -18,6 +18,13 @@ function request(server, route) {
   });
 }
 
+test("Le projet déclare Node 20 et les commandes npm attendues", () => {
+  assert.equal(packageInfo.engines.node, ">=20");
+  assert.equal(packageInfo.scripts.start, "node serveur.js");
+  assert.equal(packageInfo.scripts.test, "node --test");
+  assert.ok(Number(process.versions.node.split(".")[0]) >= 20);
+});
+
 test("Les routes health et status répondent avec la version du package", async t => {
   const server = app.listen(0);
   t.after(() => new Promise(resolve => server.close(resolve)));
