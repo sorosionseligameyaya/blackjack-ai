@@ -147,7 +147,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 2.3 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 2.4 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -173,13 +173,28 @@ const $ = id => document.getElementById(id);
 // v2.2: legacy local saves remain readable; unknown backup schemas are rejected.
 function validSavedSession(saved){
   const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
-  const validState=state=>state===null||(state&&validCards(state.cards)&&
-    (state.splitHands===null||(Array.isArray(state.splitHands)&&state.splitHands.length===2&&state.splitHands.every(validCards)))&&
-    Number.isInteger(state.activeSplitHand)&&state.activeSplitHand>=0&&state.activeSplitHand<=1&&
-    typeof state.splitAceMode==="boolean"&&Array.isArray(state.splitFinished)&&state.splitFinished.length===2&&
-    state.splitFinished.every(value=>typeof value==="boolean")&&Array.isArray(state.doublePending)&&
-    state.doublePending.length===2&&state.doublePending.every(value=>typeof value==="boolean")&&
-    ["yes","no"].includes(state.splitAcesValue));
+  const validState=state=>{
+    if(state===null)return true;
+    if(!state||!validCards(state.cards)||!Number.isInteger(state.activeSplitHand)||
+      state.activeSplitHand<0||state.activeSplitHand>1||typeof state.splitAceMode!=="boolean"||
+      !Array.isArray(state.splitFinished)||state.splitFinished.length!==2||
+      !state.splitFinished.every(value=>typeof value==="boolean")||!Array.isArray(state.doublePending)||
+      state.doublePending.length!==2||!state.doublePending.every(value=>typeof value==="boolean")||
+      !["yes","no"].includes(state.splitAcesValue))return false;
+    if(state.splitHands===null){
+      return state.activeSplitHand===0&&!state.splitAceMode&&
+        state.splitFinished.every(value=>!value)&&state.doublePending.every(value=>!value);
+    }
+    if(!Array.isArray(state.splitHands)||state.splitHands.length!==2||!state.splitHands.every(hand=>validCards(hand)&&hand.length>=1))return false;
+    if(state.cards.join("|")!==state.splitHands[state.activeSplitHand].join("|"))return false;
+    if(state.splitAceMode){
+      if(state.splitAcesValue!=="yes"||state.splitHands.some(hand=>hand[0]!=="A"||hand.length>2))return false;
+    }else if(state.splitAcesValue!=="no")return false;
+    for(let i=0;i<2;i++){
+      if(state.doublePending[i]&&(state.splitAceMode||state.splitHands[i].length!==2||state.splitFinished[i]))return false;
+    }
+    return true;
+  };
   return !!saved&&(saved.schemaVersion===undefined||saved.schemaVersion===1)&&
     Array.isArray(saved.spotStates)&&saved.spotStates.length===3&&saved.spotStates.every(validState)&&
     Number.isInteger(saved.activeSpot)&&saved.activeSpot>=0&&saved.activeSpot<=2&&
