@@ -3,7 +3,7 @@
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
-Version applicative : **1.6.0**
+Version applicative : **1.8.0**
 
 ## Démarrer
 
@@ -29,7 +29,8 @@ La suite automatisée vérifie notamment **340 décisions de stratégie** pour l
 - Après séparation des As, chaque main reçoit une seule carte et s'arrête.
 - Une main normale est verrouillée après 21 ou dépassement ; une main terminée ne reçoit plus de carte.
 - Réinitialisation de la position active ou des trois positions.
-- Sauvegarde locale dans le navigateur : les positions, les mains séparées et la carte du croupier sont restaurées après rechargement.
+- Sauvegarde locale dans le navigateur : les positions, les mains séparées, les doublements en attente et la carte du croupier sont restaurés après rechargement.
+- Indicateur visible confirmant si la sauvegarde locale fonctionne.
 
 ## Profil de règles NetEnt
 
