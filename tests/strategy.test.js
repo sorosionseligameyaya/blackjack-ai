@@ -26,7 +26,7 @@ function createApp(hand, dealer, options = {}) {
     }
   };
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, "Le script de l'application doit être présent");
   vm.runInNewContext(match[1], { document });
 
