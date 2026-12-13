@@ -1,0 +1,63 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+function createApp(hand, dealer, options = {}) {
+  const elements = new Map();
+  function element(id) {
+    if (!elements.has(id)) {
+      elements.set(id, {
+        id, value: "", textContent: "", className: "",
+        listeners: {},
+        addEventListener(type, callback) { this.listeners[type] = callback; },
+        replaceChildren() {},
+        appendChild() {},
+        click() { this.listeners.click?.(); }
+      });
+    }
+    return elements.get(id);
+  }
+  const document = {
+    getElementById: element,
+    createElement() {
+      return { className: "", textContent: "" };
+    }
+  };
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+  assert.ok(match, "Le script de l'application doit être présent");
+  vm.runInNewContext(match[1], { document });
+
+  element("dealer").value = dealer;
+  element("dealerRule").value = options.rule || "S17";
+  element("das").value = options.das || "unknown";
+  element("surrender").value = options.surrender || "no";
+  for (const card of hand) {
+    element("newCard").value = card;
+    element("addBtn").click();
+  }
+  return {
+    action: element("action").textContent,
+    details: element("details").textContent
+  };
+}
+
+const cases = [
+  { hand: ["9", "9"], dealer: "6", expected: "SÉPARER" },
+  { hand: ["7", "7"], dealer: "5", expected: "SÉPARER" },
+  { hand: ["6", "6"], dealer: "6", das: "yes", expected: "SÉPARER" },
+  { hand: ["8", "8"], dealer: "10", expected: "SÉPARER" },
+  { hand: ["10", "10"], dealer: "6", expected: "RESTER" },
+  { hand: ["5", "5"], dealer: "6", expected: "DOUBLER" },
+  { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
+  { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" }
+];
+
+for (const scenario of cases) {
+  test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
+    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das });
+    assert.equal(result.action, scenario.expected);
+  });
+}
