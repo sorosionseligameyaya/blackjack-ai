@@ -711,6 +711,14 @@ test("Chaque champ de saisie possède un libellé accessible", () => {
   }
 });
 
+test("L'interface n'utilise pas d'évaluation dynamique ni d'injection HTML", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.equal(html.includes("eval("), false);
+  assert.equal(html.includes("new Function"), false);
+  assert.equal(html.includes("innerHTML"), false);
+  assert.equal(html.includes("document.write("), false);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -729,9 +737,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.6.0", () => {
+test("La version applicative est synchronisée en 4.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.6.0");
+  assert.equal(packageInfo.version, "4.7.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
