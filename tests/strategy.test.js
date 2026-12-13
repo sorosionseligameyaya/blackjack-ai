@@ -666,6 +666,16 @@ test("Tous les identifiants DOM utilisés par le script existent et sont uniques
   }
 });
 
+test("Chaque bouton HTML possède un gestionnaire d'événement", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const buttons = [...html.matchAll(/<button\\b[^>]*\\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(buttons.length > 0);
+  for (const id of buttons) {
+    const listener = new RegExp('\\$\\("' + id + '"\\)\\.addEventListener\\(');
+    assert.match(html, listener, "Bouton sans action : " + id);
+  }
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -684,9 +694,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.1.0", () => {
+test("La version applicative est synchronisée en 4.2.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.1.0");
+  assert.equal(packageInfo.version, "4.2.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
