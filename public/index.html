@@ -68,6 +68,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 </div>
 <button class="danger" type="button" id="resetAllSpotsBtn" style="width:100%;margin-top:10px">Réinitialiser les 3 positions</button>
 <div class="note" style="margin-top:10px">Chaque position garde ses propres cartes et ses éventuelles mains séparées.</div>
+<div class="status" id="storageStatus" role="status">Vérification de la sauvegarde locale…</div>
 </section>
 
 <section class="panel">
@@ -133,7 +134,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.6 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 1.7 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -155,11 +156,19 @@ const STORAGE_KEY = "blackjack-ai-session-v1";
 // v1.6: positions, split hands and dealer card survive a page reload.
 const $ = id => document.getElementById(id);
 function saveSession(){
-  if(typeof localStorage==="undefined")return;
+  if(typeof localStorage==="undefined"){
+    $("storageStatus").textContent="Sauvegarde locale indisponible dans ce navigateur.";
+    return false;
+  }
   try{
     spotStates[activeSpot]=spotSnapshot();
     localStorage.setItem(STORAGE_KEY,JSON.stringify({activeSpot,spotStates,dealer:$("dealer").value}));
-  }catch(error){}
+    $("storageStatus").textContent="Sauvegarde locale active sur cet appareil.";
+    return true;
+  }catch(error){
+    $("storageStatus").textContent="Sauvegarde locale indisponible : stockage du navigateur bloqué.";
+    return false;
+  }
 }
 function restoreSession(){
   if(typeof localStorage==="undefined")return;
