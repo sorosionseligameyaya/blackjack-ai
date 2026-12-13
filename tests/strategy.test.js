@@ -66,6 +66,14 @@ const cases = [
   { hand: ["10", "2"], dealer: "3", expected: "TIRER" },
   { hand: ["10", "2"], dealer: "4", expected: "RESTER" },
   { hand: ["10", "3"], dealer: "6", expected: "RESTER" },
+  { hand: ["10", "5"], dealer: "A", rule: "H17", surrender: "yes", expected: "ABANDONNER" },
+  { hand: ["10", "5"], dealer: "A", rule: "S17", surrender: "yes", expected: "TIRER" },
+  { hand: ["10", "7"], dealer: "A", rule: "H17", surrender: "yes", expected: "ABANDONNER" },
+  { hand: ["10", "7"], dealer: "A", rule: "S17", surrender: "yes", expected: "RESTER" },
+  { hand: ["8", "8"], dealer: "A", rule: "H17", surrender: "yes", expected: "ABANDONNER" },
+  { hand: ["8", "8"], dealer: "10", rule: "H17", surrender: "yes", expected: "SÉPARER" },
+  { hand: ["8", "8"], dealer: "A", rule: "H17", surrender: "no", expected: "SÉPARER" },
+  { hand: ["10", "6"], dealer: "9", surrender: "yes", expected: "ABANDONNER" },
 ];
 
 for (const scenario of cases) {
