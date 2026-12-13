@@ -147,7 +147,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 2.2 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 2.3 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -234,6 +234,7 @@ function importSession(){
   }
 }
 // v2.1: clipboard copy uses a text-selection fallback for mobile browsers.
+// v2.3: both clipboard API and manual mobile selection paths are covered.
 function copyBackup(){
   if(!$("backupText").value)exportSession();
   const field=$("backupText");
