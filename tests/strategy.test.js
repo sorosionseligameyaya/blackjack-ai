@@ -632,6 +632,21 @@ test("Les mains de cinq cartes gèrent correctement les As et les totaux", () =>
   }
 });
 
+test("Une main peut dépasser douze cartes sans être bloquée prématurément", () => {
+  const app = createApp(Array(13).fill("A"), "6");
+  assert.equal(app.total, "Total : 13");
+  assert.doesNotMatch(app.details, /Limite de 12 cartes/);
+});
+
+test("La limite de 21 cartes est respectée sans permettre un tirage après 21", () => {
+  const app = createApp(Array(21).fill("A"), "6");
+  assert.equal(app.total, "Total : 21");
+  app.elements.get("newCard").value = "A";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 21");
+  assert.match(app.elements.get("cardStatus").textContent, /Main terminée/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -650,9 +665,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 3.4.0", () => {
+test("La version applicative est synchronisée en 3.5.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "3.4.0");
+  assert.equal(packageInfo.version, "3.5.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
