@@ -180,6 +180,7 @@ function switchSpot(index){
   $("cardStatus").textContent="Position "+(index+1)+" sélectionnée.";render();
 }
 // v1.2: every betting position shows its current total and completion state.
+// Regression: a hand marked as standing receives a completion checkmark.
 function summarizeSpot(state){
   if(!state)return "vide";
   if(state.splitHands){
