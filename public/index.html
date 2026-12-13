@@ -147,7 +147,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 2.5 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 2.6 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -197,6 +197,7 @@ function validSavedSession(saved){
       if(state.splitAcesValue!=="yes"||state.splitHands.some(hand=>hand.length>2))return false;
     }else if(state.splitAcesValue!=="no")return false;
     for(let i=0;i<2;i++){
+      if(state.splitFinished[i]&&state.splitHands[i].length<2)return false;
       if(state.doublePending[i]&&(state.splitAceMode||state.splitHands[i].length!==2||state.splitFinished[i]))return false;
     }
     return true;
@@ -338,7 +339,7 @@ function render(){
   analyze();
   if(!splitHands)$("finishHandBtn").hidden=true;
   if(splitHands){
-    $("finishHandBtn").hidden=handLocked(activeSplitHand);
+    $("finishHandBtn").hidden=handLocked(activeSplitHand)||cards.length<2;
     $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
     $("finishHandBtn").textContent=doublePending[activeSplitHand]?"Doublement confirmé — ajoute une carte":$("action").textContent==="DOUBLER"?"Confirmer le doublement":"Terminer cette main";
   }
@@ -398,6 +399,7 @@ function selectSplitHand(index){
 }
 function finishActiveHand(){
   if(!splitHands||handLocked(activeSplitHand)||doublePending[activeSplitHand])return;
+  if(cards.length<2){$("cardStatus").textContent="Ajoute la deuxième carte obligatoire de cette main avant de la terminer.";return;}
   if($("action").textContent==="DOUBLER"){
     doublePending[activeSplitHand]=true;
     $("cardStatus").textContent="Doublement confirmé : ajoute exactement une carte.";
