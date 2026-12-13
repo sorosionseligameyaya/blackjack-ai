@@ -34,6 +34,7 @@ function createApp(hand, dealer, options = {}) {
   element("dealerRule").value = options.rule || "S17";
   element("das").value = "yes";
   element("surrender").value = "no";
+  element("splitAces").value = options.splitAces || "no";
   for (const card of hand) {
     element("newCard").value = card;
     element("addBtn").click();
@@ -59,6 +60,7 @@ const cases = [
   { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
   { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER" },
+  { hand: ["A", "6"], dealer: "4", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
   { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
   { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL", expectedDetailsIncludes: "c'est une égalité" },
   { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
@@ -110,7 +112,7 @@ const cases = [
 
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
-    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter });
+    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
     assert.equal(result.action, scenario.expected);
     if (scenario.expectedDetailsIncludes) {
       assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
