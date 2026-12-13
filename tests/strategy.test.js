@@ -789,7 +789,7 @@ test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 
   };
   const softRows = {
     2:"HHHDDHHHHH",3:"HHHDDHHHHH",4:"HHDDDHHHHH",
-    5:"HHDDDHHHHH",6:"HDDDDHHHHH",7:"SDDDSSSHHH",
+    5:"HHDDDHHHHH",6:"HDDDDHHHHH",7:"SDDDDSSHHH",
     8:"SSSSSSSSSS",9:"SSSSSSSSSS"
   };
   const pairRows = {
