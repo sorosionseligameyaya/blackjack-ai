@@ -3,6 +3,8 @@
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
+Version applicative : **1.6.0**
+
 ## Démarrer
 
 ```bash
@@ -16,9 +18,20 @@ npm start
 npm test
 ```
 
-Les tests automatisés vérifient les recommandations et sont exécutés par GitHub Actions à chaque mise à jour de la branche de travail et lors d'une pull request vers `main`.
+La suite automatisée vérifie notamment **340 décisions de stratégie** pour les mains dures, souples et les paires, contre chacune des dix cartes visibles du croupier. Elle teste également les séparations, les doubles, les trois positions et la sauvegarde locale. GitHub Actions exécute les tests à chaque mise à jour de la branche de travail.
 
-## Profil de règles NetEnt vérifié
+## Fonctionnalités
+
+- Trois positions de pari indépendantes ; chacune conserve ses propres cartes.
+- Suivi de deux mains après une séparation, avec navigation entre Main 1 et Main 2.
+- Résumé des totaux et de l'état de chaque main.
+- Confirmation du doublement après séparation ; une seule carte est ensuite acceptée.
+- Après séparation des As, chaque main reçoit une seule carte et s'arrête.
+- Une main normale est verrouillée après 21 ou dépassement ; une main terminée ne reçoit plus de carte.
+- Réinitialisation de la position active ou des trois positions.
+- Sauvegarde locale dans le navigateur : les positions, les mains séparées et la carte du croupier sont restaurées après rechargement.
+
+## Profil de règles NetEnt
 
 - 3 emplacements de pari maximum.
 - 6 paquets standard de 52 cartes.
@@ -31,12 +44,12 @@ Les tests automatisés vérifient les recommandations et sont exécutés par Git
 - Séparation possible si les deux premières cartes ont la même valeur, une seule fois par emplacement.
 - Après séparation des As, chaque As reçoit une seule carte et la main s'arrête.
 - Un As et une carte valant 10 après séparation forment 21, pas un blackjack naturel.
-- Aucun abandon n'est décrit dans le règlement NetEnt consulté ; l'application ne propose donc pas cette option.
+- Aucun abandon n'est décrit dans le règlement consulté ; l'application ne propose donc pas cette option.
 
 ## Limites connues
 
-- L'application conseille une seule main à la fois ; après séparation, il faut saisir séparément chaque main.
-- Elle ne suit pas automatiquement les trois emplacements de pari.
+- La sauvegarde est locale au navigateur et à l'appareil ; elle n'est pas synchronisée avec un compte ou un serveur.
 - Les paris secondaires Perfect Pairs et 21+3 ne sont pas analysés.
-- Elle ne compte pas les cartes restantes ; le remélange à chaque manche rend le comptage de sabot inutile.
-- Le conseil est une stratégie de base, pas une garantie de gain.
+- Le comptage des cartes restantes, les mises et les gains financiers ne sont pas calculés.
+- Une seule séparation est gérée par position ; la reséparation n'est pas prise en charge.
+- Les recommandations suivent la stratégie de base du profil indiqué ; elles ne garantissent aucun gain.
