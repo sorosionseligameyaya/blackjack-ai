@@ -19,6 +19,7 @@ npm start
 ## Vérifier les décisions
 
 ```bash
+npm run check
 npm test
 ```
 
