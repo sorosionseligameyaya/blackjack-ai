@@ -1,0 +1,51 @@
+# Journal des versions — BLACKJACK AI
+
+## v3.8.0
+- Ajout du journal des changements et clarification de l'état de publication.
+- 107 tests automatisés réussis sur la branche de travail.
+
+## v3.7.0
+- Tests HTTP réels pour `/health`, `/api/status` et la page d'accueil.
+- Export de l'application Express pour permettre des tests isolés sans ouvrir de port fixe.
+
+## v3.6.0
+- Vérification des explications associées aux décisions de stratégie.
+- Contrôle des alternatives proposées lorsque le doublement n'est pas autorisé.
+
+## v3.5.0
+- Vérification des mains longues et des As multiples.
+- Blocage des tirages après 21 ou dépassement.
+
+## v3.4.0
+- Ajout de scénarios de régression sur les mains de cinq cartes.
+
+## v3.3.0
+- Vérification du doublement sur une main souple après séparation.
+
+## v3.2.0
+- Ajout de scénarios de régression sur les mains de quatre cartes.
+
+## v3.1.0
+- Extension de l'audit à 7 982 décisions sur les mains initiales de deux et trois cartes.
+- Correction du 18 souple sur plusieurs cartes contre 3 à 6 lorsque le doublement n'est plus possible.
+
+## v3.0.0
+- Matrice exhaustive de 2 197 décisions pour toutes les mains initiales ordonnées de deux cartes et les treize cartes du croupier.
+
+## v2.7.0–v2.8.0
+- Vérification des figures Valet, Dame et Roi comme cartes de valeur 10.
+
+## v2.0.0–v2.5.0
+- Export, import et copie des sauvegardes.
+- Compatibilité avec les anciennes sauvegardes.
+- Validation renforcée des données importées et des mains séparées.
+
+## v1.0.0–v1.9.0
+- Audit initial de stratégie.
+- Suivi indépendant des trois positions et des deux mains après séparation.
+- Résumés des mains, réinitialisation ciblée et globale.
+- Sauvegarde locale, restauration et indicateur de disponibilité.
+- Guide d'utilisation intégré.
+
+## Publication
+La branche de travail et la PR restent distinctes de la version en production. Aucune mise à jour Render n'est effectuée tant que la PR n'est pas fusionnée et que le déploiement n'est pas confirmé.
