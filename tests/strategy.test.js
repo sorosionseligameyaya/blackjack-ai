@@ -263,7 +263,7 @@ test("Nouvelle main réinitialise le suivi des deux mains", () => {
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
 });
 
-test("Matrice complète de stratégie 6 jeux S17 avec DAS : 310 décisions", () => {
+test("Matrice exhaustive de stratégie 6 jeux S17 avec DAS : 2197 décisions", () => {
   const dealers = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
   const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   const hands = [];
