@@ -228,6 +228,7 @@ function handLocked(index=activeSplitHand){
   const hand=splitHands[index],info=handInfo(hand);
   return info.total>=21||(splitAceMode&&hand.length>=2);
 }
+// v1.4: prevent extra draws after a completed or busted hand.
 function addCard(){
   if(splitHands&&handLocked(activeSplitHand)){$("cardStatus").textContent="Cette main est terminée : aucune carte supplémentaire.";return;}
   if(!splitHands&&cards.length&&handInfo(cards).total>=21){$("cardStatus").textContent="Main terminée : aucun tirage supplémentaire.";return;}
