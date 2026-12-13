@@ -133,7 +133,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.5 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 1.6 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -151,7 +151,37 @@ let doublePending = [false, false];
 // Regression: a completed hand cannot receive another card.
 // v0.7: split hands are tracked independently; split aces receive one card each.
 let currentRuleNote = "";
+const STORAGE_KEY = "blackjack-ai-session-v1";
 const $ = id => document.getElementById(id);
+function saveSession(){
+  if(typeof localStorage==="undefined")return;
+  try{
+    spotStates[activeSpot]=spotSnapshot();
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({activeSpot,spotStates,dealer:$("dealer").value}));
+  }catch(error){}
+}
+function restoreSession(){
+  if(typeof localStorage==="undefined")return;
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    const saved=JSON.parse(raw);
+    const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
+    const validState=state=>state===null||(state&&validCards(state.cards)&&
+      (state.splitHands===null||(Array.isArray(state.splitHands)&&state.splitHands.length===2&&state.splitHands.every(validCards)))&&
+      Number.isInteger(state.activeSplitHand)&&state.activeSplitHand>=0&&state.activeSplitHand<=1&&
+      typeof state.splitAceMode==="boolean"&&Array.isArray(state.splitFinished)&&state.splitFinished.length===2&&
+      state.splitFinished.every(value=>typeof value==="boolean")&&Array.isArray(state.doublePending)&&
+      state.doublePending.length===2&&state.doublePending.every(value=>typeof value==="boolean")&&
+      ["yes","no"].includes(state.splitAcesValue));
+    if(!saved||!Array.isArray(saved.spotStates)||saved.spotStates.length!==3||
+      !saved.spotStates.every(validState)||!Number.isInteger(saved.activeSpot)||
+      saved.activeSpot<0||saved.activeSpot>2)return;
+    spotStates=saved.spotStates;activeSpot=saved.activeSpot;
+    if(!validState(spotStates[activeSpot]))return;
+    loadSpot(activeSpot);
+    if(["2","3","4","5","6","7","8","9","10","J","Q","K","A"].includes(saved.dealer))$("dealer").value=saved.dealer;
+  }catch(error){}
+}
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
 function handInfo(hand){
   let total=hand.reduce((s,c)=>s+cardValue(c),0), aces=hand.filter(c=>c==="A").length;
@@ -166,7 +196,7 @@ function show(action,reason,total=null,type=null){
   $("startSplitBtn").hidden=action!=="SÉPARER"||!!splitHands;
 }
 function spotSnapshot(){
-  return {cards:[...cards],splitHands:splitHands?splitHands.map(hand=>[...hand]):null,activeSplitHand,splitAceMode,splitFinished:[...splitFinished],doublePending:[...doublePending]};
+  return {cards:[...cards],splitHands:splitHands?splitHands.map(hand=>[...hand]):null,activeSplitHand,splitAceMode,splitFinished:[...splitFinished],doublePending:[...doublePending],splitAcesValue:$("splitAces").value};
 }
 function saveCurrentSpot(){spotStates[activeSpot]=spotSnapshot();}
 function loadSpot(index){
@@ -178,7 +208,7 @@ function loadSpot(index){
     splitFinished=[...state.splitFinished];doublePending=[...state.doublePending];
     cards=splitHands?splitHands[activeSplitHand]:[...state.cards];
   }
-  $("splitAces").value=splitAceMode?"yes":"no";
+  $("splitAces").value=state&&state.splitAcesValue?state.splitAcesValue:(splitAceMode?"yes":"no");
 }
 function switchSpot(index){
   if(!Number.isInteger(index)||index<0||index>2||index===activeSpot)return;
@@ -226,6 +256,7 @@ function render(){
     $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
     $("finishHandBtn").textContent=doublePending[activeSplitHand]?"Doublement confirmé — ajoute une carte":$("action").textContent==="DOUBLER"?"Confirmer le doublement":"Terminer cette main";
   }
+  saveSession();
 }
 function handLocked(index=activeSplitHand){
   if(!splitHands)return false;
@@ -367,9 +398,9 @@ $("startSplitBtn").addEventListener("click",startSplit);
 $("splitHand0Btn").addEventListener("click",()=>selectSplitHand(0));
 $("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
 $("finishHandBtn").addEventListener("click",finishActiveHand);
-["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",analyze));
+["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",()=>{analyze();saveSession();}));
+restoreSession();
 render();
 </script>
 </body>
 </html>
-<!-- v0.8 lifecycle regression suite -->
