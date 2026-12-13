@@ -127,7 +127,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.1 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 1.2 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -179,11 +179,21 @@ function switchSpot(index){
   saveCurrentSpot();activeSpot=index;loadSpot(index);
   $("cardStatus").textContent="Position "+(index+1)+" sélectionnée.";render();
 }
+function summarizeSpot(state){
+  if(!state)return "vide";
+  if(state.splitHands){
+    return state.splitHands.map((hand,index)=>{
+      const total=handInfo(hand).total;
+      const locked=state.splitFinished[index]||total>=21||(state.splitAceMode&&hand.length>=2);
+      return (hand.join("+")||"…")+"="+total+(locked?" ✓":" …");
+    }).join(" / ");
+  }
+  return state.cards.length?state.cards.join("+")+"="+handInfo(state.cards).total:"vide";
+}
 function render(){
   for(let i=0;i<3;i++){
     const state=i===activeSpot?spotSnapshot():spotStates[i];
-    let summary="vide";
-    if(state){summary=state.splitHands?state.splitHands.map(hand=>hand.join("+")||"…").join(" / "):(state.cards.join("+")||"vide");}
+    const summary=summarizeSpot(state);
     $("spot"+i+"Btn").textContent="Position "+(i+1)+" · "+summary+(i===activeSpot?" · active":"");
   }
   const area=$("cards");area.replaceChildren();
