@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.1.0
+- Recoupement indépendant de 350 cellules de stratégie avec un tableau 6-deck S17 DAS sans abandon.
+
+
 ## v5.0.0
 - Scénario de bout en bout couvrant trois positions, séparation, doublements, sauvegarde et restauration.
 
