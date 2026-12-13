@@ -71,6 +71,12 @@ const cases = [
   { hand: ["10", "2"], dealer: "3", expected: "TIRER" },
   { hand: ["10", "2"], dealer: "4", expected: "RESTER" },
   { hand: ["10", "3"], dealer: "6", expected: "RESTER" },
+  { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
+  { hand: ["5", "6"], dealer: "2", expected: "DOUBLER" },
+  { hand: ["A", "7"], dealer: "2", expected: "RESTER" },
+  { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
+  { hand: ["6", "6"], dealer: "A", expected: "SÉPARER" },
+  { hand: ["8", "8"], dealer: "A", expected: "SÉPARER" },
   // Hard 9: double against dealer 3–6; otherwise hit.
   { hand: ["4", "5"], dealer: "2", expected: "TIRER" },
   { hand: ["4", "5"], dealer: "3", expected: "DOUBLER" },
