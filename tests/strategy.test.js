@@ -137,6 +137,7 @@ test("Le suivi des deux mains après séparation fonctionne", () => {
   app.elements.get("newCard").value = "2";
   app.elements.get("addBtn").click();
   assert.equal(app.elements.get("totalTag").textContent, "Total : 10");
+  assert.match(app.elements.get("splitHand0Btn").textContent, /8\+2 \(10\)/);
   app.elements.get("splitHand1Btn").click();
   app.elements.get("newCard").value = "3";
   app.elements.get("addBtn").click();
@@ -240,7 +241,7 @@ for (const scenario of cases) {
 
 test("La version applicative est synchronisée en 0.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "0.8.0");
+  assert.equal(packageInfo.version, "0.9.0");
 });
 
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
