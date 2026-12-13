@@ -719,6 +719,56 @@ test("L'interface n'utilise pas d'évaluation dynamique ni d'injection HTML", ()
   assert.equal(html.includes("document.write("), false);
 });
 
+test("Scénario complet : trois positions, séparation, doubles et transfert", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  app.elements.get("finishHandBtn").click();
+  app.elements.get("newCard").value = "5";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 15");
+  app.elements.get("splitHand1Btn").click();
+  app.elements.get("newCard").value = "9";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "RESTER");
+  app.elements.get("finishHandBtn").click();
+
+  app.elements.get("spot1Btn").click();
+  app.elements.get("newCard").value = "10";
+  app.elements.get("addBtn").click();
+  app.elements.get("newCard").value = "6";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 16");
+
+  app.elements.get("spot2Btn").click();
+  app.elements.get("newCard").value = "A";
+  app.elements.get("addBtn").click();
+  app.elements.get("newCard").value = "7";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("action").textContent, "DOUBLER");
+  app.elements.get("finishHandBtn").click();
+  app.elements.get("newCard").value = "3";
+  app.elements.get("addBtn").click();
+  assert.equal(app.elements.get("totalTag").textContent, "Total : 21");
+
+  app.elements.get("exportBtn").click();
+  const backup = app.elements.get("backupText").value;
+  const restored = createApp([], "2", { restoreOnly: true });
+  restored.elements.get("backupText").value = backup;
+  restored.elements.get("importBtn").click();
+  assert.equal(restored.elements.get("dealer").value, "6");
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 21");
+  restored.elements.get("spot0Btn").click();
+  assert.equal(restored.elements.get("splitManager").hidden, false);
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 17");
+  restored.elements.get("splitHand0Btn").click();
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 15");
+  restored.elements.get("spot1Btn").click();
+  assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -737,9 +787,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 4.9.0", () => {
+test("La version applicative est synchronisée en 5.0.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "4.9.0");
+  assert.equal(packageInfo.version, "5.0.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
