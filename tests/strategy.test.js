@@ -331,6 +331,16 @@ test("Réinitialiser une position ne supprime pas les autres", () => {
   assert.equal(app.elements.get("action").textContent, "AJOUTE TES CARTES");
 });
 
+test("Le résumé des positions affiche les totaux et les mains terminées", () => {
+  const app = createApp(["8", "8"], "6");
+  app.elements.get("startSplitBtn").click();
+  app.elements.get("newCard").value = "2";
+  app.elements.get("addBtn").click();
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+2=10/);
+  app.elements.get("finishHandBtn").click();
+  assert.match(app.elements.get("spot0Btn").textContent, /8\+2=10 ✓/);
+});
+
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
     const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
@@ -351,7 +361,7 @@ for (const scenario of cases) {
 
 test("La version applicative est synchronisée en 0.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "1.1.0");
+  assert.equal(packageInfo.version, "1.2.0");
 });
 
 test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
