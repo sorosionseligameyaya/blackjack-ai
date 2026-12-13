@@ -68,6 +68,14 @@ const cases = [
   { hand: ["10", "2"], dealer: "3", expected: "TIRER" },
   { hand: ["10", "2"], dealer: "4", expected: "RESTER" },
   { hand: ["10", "3"], dealer: "6", expected: "RESTER" },
+  // Hard 9: double against dealer 3–6; otherwise hit.
+  { hand: ["4", "5"], dealer: "2", expected: "TIRER" },
+  { hand: ["4", "5"], dealer: "3", expected: "DOUBLER" },
+  { hand: ["4", "5"], dealer: "4", expected: "DOUBLER" },
+  { hand: ["4", "5"], dealer: "5", expected: "DOUBLER" },
+  { hand: ["4", "5"], dealer: "6", expected: "DOUBLER" },
+  { hand: ["4", "5"], dealer: "7", expected: "TIRER" },
+  { hand: ["4", "5"], dealer: "A", expected: "TIRER" },
 
   // Soft totals: boundary checks for the six-deck reference chart.
   { hand: ["A", "2"], dealer: "5", expected: "DOUBLER" },
