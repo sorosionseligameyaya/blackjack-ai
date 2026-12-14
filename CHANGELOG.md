@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.8.0
+- Tests de régression confirmant qu'une position ne peut pas être séparée une deuxième fois.
+
+
 ## v5.7.0
 - Clarification de la vérification de la carte cachée lorsque le croupier montre un As.
 - Distinction entre 315 cellules directement comparables et 35 comparaisons contre As à titre indicatif.
