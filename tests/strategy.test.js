@@ -781,7 +781,7 @@ test("Scénario complet : trois positions, séparation, doubles et transfert", (
   assert.equal(restored.elements.get("totalTag").textContent, "Total : 16");
 });
 
-test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 DAS sans abandon", () => {
+test("350 cellules sont comparées ; 315 correspondent directement au profil peek", () => {
   // Reference: PlayCorrect 6-deck S17, DAS, no surrender chart.
   const dealers = ["2","3","4","5","6","7","8","9","10","A"];
   const actions = { H:"TIRER", S:"RESTER", D:"DOUBLER", P:"SÉPARER" };
@@ -809,19 +809,19 @@ test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 
     8:"PPPPPPPPPP",7:"PPPPPPHHHH",6:"PPPPPHHHHH",
     5:"DDDDDDDDHH",4:"HHHPPHHHHH",3:"PPPPPPHHHH",2:"PPPPPPHHHH"
   };
-  let checked=0;
+  let checked=0,directlyComparable=0,aceComparisons=0;
   for(const [total,row] of Object.entries(hardRows)){
     for(let i=0;i<dealers.length;i++){
       const result=createApp(hardHands[total],dealers[i]);
       assert.equal(result.action,actions[row[i]],"Hard "+total+" vs "+dealers[i]);
-      checked++;
+      checked++;if(dealers[i]==="A")aceComparisons++;else directlyComparable++;
     }
   }
   for(const [soft,row] of Object.entries(softRows)){
     for(let i=0;i<dealers.length;i++){
       const result=createApp(["A",String(Number(soft))],dealers[i]);
       assert.equal(result.action,actions[row[i]],"Soft A"+soft+" vs "+dealers[i]);
-      checked++;
+      checked++;if(dealers[i]==="A")aceComparisons++;else directlyComparable++;
     }
   }
   const pairHands={A:["A","A"],10:["10","10"],9:["9","9"],8:["8","8"],7:["7","7"],6:["6","6"],5:["5","5"],4:["4","4"],3:["3","3"],2:["2","2"]};
@@ -829,10 +829,12 @@ test("350 cellules de stratégie correspondent à un tableau externe 6-deck S17 
     for(let i=0;i<dealers.length;i++){
       const result=createApp(pairHands[rank],dealers[i]);
       assert.equal(result.action,actions[row[i]],"Pair "+rank+" vs "+dealers[i]);
-      checked++;
+      checked++;if(dealers[i]==="A")aceComparisons++;else directlyComparable++;
     }
   }
   assert.equal(checked,350);
+  assert.equal(directlyComparable,315);
+  assert.equal(aceComparisons,35);
 });
 
 test("Le doublement d'une main normale exige une confirmation et une seule carte", () => {
@@ -957,9 +959,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.6.0", () => {
+test("La version applicative est synchronisée en 5.7.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.6.0");
+  assert.equal(packageInfo.version, "5.7.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
@@ -978,6 +980,7 @@ test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", 
   assert.match(html, /suit les deux mains après séparation/);
   assert.ok(html.includes("Perfect Pairs et 21+3 ne sont pas analysés"));
   assert.ok(html.includes("Aide à la stratégie de base uniquement"));
+  assert.ok(html.includes("le moment du contrôle avec un As n'est pas explicite"));
   assert.ok(html.includes("pas de comptage de cartes"));
   assert.ok(html.includes("de calcul de probabilités, de mises ou de gains"));
 
