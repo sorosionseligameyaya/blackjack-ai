@@ -10,6 +10,10 @@ app.get('/strategy.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'strategy.js'));
 });
 
+app.get('/split-hands.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'split-hands.js'));
+});
+
 app.get('/api/status', (req, res) => {
   res.json({
     success: true,
