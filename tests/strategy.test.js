@@ -35,6 +35,7 @@ function createApp(hand, dealer, options = {}) {
   element("das").value = "yes";
   element("surrender").value = "no";
   element("splitAces").value = options.splitAces || "no";
+  element("afterSplit").value = options.afterSplit || "no";
   for (const card of hand) {
     element("newCard").value = card;
     element("addBtn").click();
@@ -60,7 +61,7 @@ const cases = [
   { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
   { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER" },
-  { hand: ["A", "6"], dealer: "4", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
+  { hand: ["A", "6"], dealer: "4", afterSplit: "yes", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
   { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
   { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL", expectedDetailsIncludes: "c'est une égalité" },
   { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
@@ -112,7 +113,7 @@ const cases = [
 
 for (const scenario of cases) {
   test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
-    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces });
+    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces, afterSplit: scenario.afterSplit });
     assert.equal(result.action, scenario.expected);
     if (scenario.expectedDetailsIncludes) {
       assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
@@ -138,4 +139,21 @@ test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", 
   assert.match(html, /splitAces/);
   assert.doesNotMatch(html, /id="dealerRule"|id="das"|id="surrender"/);
   assert.doesNotMatch(html, /H17|DAS inconnu|ABANDONNER/);
+});
+
+test("Après séparation des As, A + 10 vaut 21 mais pas un blackjack naturel", () => {
+  const result = createApp(["A", "10"], "6", { afterSplit: "yes", splitAces: "yes" });
+  assert.equal(result.action, "RESTER");
+  assert.ok(result.details.includes("pas un blackjack naturel"));
+  assert.equal(result.total, "Total : 21");
+});
+
+test("Une paire ne peut pas être séparée une deuxième fois", () => {
+  const result = createApp(["7", "7"], "5", { afterSplit: "yes" });
+  assert.equal(result.action, "RESTER");
+});
+
+test("Le doublement reste possible après séparation hors As séparés", () => {
+  const result = createApp(["A", "6"], "4", { afterSplit: "yes", splitAces: "no" });
+  assert.equal(result.action, "DOUBLER");
 });

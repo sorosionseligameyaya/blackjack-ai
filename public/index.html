@@ -77,7 +77,9 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <select id="dealer"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option><option value="A">As</option></select>
 <div class="info"><strong>Règles NetEnt Classic Blackjack Touch :</strong> 6 paquets · croupier reste sur tous les 17 (S17) · blackjack 3:2 · assurance 2:1 · doublement sur les deux premières cartes, y compris après séparation, sauf après séparation des As · une séparation par emplacement · As séparés : une carte chacun · cartes remélangées avant chaque manche · aucun abandon indiqué dans le règlement.</div>
 <div class="info">Le jeu permet jusqu'à trois emplacements de pari. BLACKJACK AI conseille une seule main à la fois et ne suit pas automatiquement les mains séparées.</div>
-<label for="splitAces">Cette main vient-elle d'une séparation de deux As ?</label>
+<label for="afterSplit">Cette main vient-elle d'une séparation ?</label>
+<select id="afterSplit"><option value="no" selected>Non</option><option value="yes">Oui</option></select>
+<label for="splitAces">Si oui, s'agit-il d'une séparation de deux As ?</label>
 <select id="splitAces"><option value="no" selected>Non</option><option value="yes">Oui — une seule carte a été distribuée</option></select>
 </section>
 
@@ -103,7 +105,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.5 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.5.1 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
@@ -153,11 +155,11 @@ function analyze(){
   if(!cards.length){show("AJOUTE TES CARTES","Sélectionne tes cartes et la carte visible du croupier.");return;}
   const {total,soft}=handInfo(cards),two=cards.length===2;
   const kind=soft?"Souple": "Dure";
-  if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",21,"Naturelle");return;}
+  if($("afterSplit").value!=="yes"&&two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",21,"Naturelle");return;}
   if(total>21){show("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.",total,kind);return;}
+  if($("afterSplit").value==="yes"&&$("splitAces").value==="yes"&&cards.length>=2){show("RESTER",total===21?"Après séparation des As, tu as 21 mais pas un blackjack naturel. Le règlement distribue une seule carte à chaque As : la main doit ensuite s'arrêter.":"Après séparation des As, le règlement distribue une seule carte supplémentaire à chaque As ; la main doit ensuite s'arrêter.",total,kind);return;}
   if(total===21){show("RESTER","Tu as 21. Ne tire plus de carte.",total,kind);return;}
-  if($("splitAces").value==="yes"&&cards.length>=2){show("RESTER","Après séparation des As, le règlement NetEnt distribue une seule carte supplémentaire à chaque As ; la main doit ensuite s'arrêter.",total,kind);return;}
-  if(two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
+  if($("afterSplit").value!=="yes"&&two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
     else reason+=" Le doublement après séparation est autorisé par les règles NetEnt, sauf après séparation des As. Après la séparation, joue chaque main indépendamment.";
@@ -200,7 +202,7 @@ function analyze(){
 $("addBtn").addEventListener("click",addCard);
 $("removeBtn").addEventListener("click",removeCard);
 $("resetBtn").addEventListener("click",resetGame);
-["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",analyze));
+["dealer","splitAces","afterSplit"].forEach(id=>$(id).addEventListener("change",analyze));
 render();
 </script>
 </body>
