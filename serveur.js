@@ -18,7 +18,7 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '0.8.0'
+    version: '0.9.0'
   });
 });
 
