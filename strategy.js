@@ -133,4 +133,6 @@ function analyzeHand(input = {}) {
   return result("TIRER", "La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.", total, kind);
 }
 
-const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice };\nif (typeof module !== "undefined" && module.exports) module.exports = BlackjackStrategy;\nif (typeof window !== "undefined") window.BlackjackStrategy = BlackjackStrategy;
+const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice };
+if (typeof module !== "undefined" && module.exports) module.exports = BlackjackStrategy;
+if (typeof window !== "undefined") window.BlackjackStrategy = BlackjackStrategy;
