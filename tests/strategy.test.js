@@ -113,13 +113,13 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.4.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.3.0/);
-  assert.match(server, /version: '1.3.0'/);
-  assert.equal(pkg.version, "1.3.0");
+  assert.match(html, /VERSION 1.4.0/);
+  assert.match(server, /version: '1.4.0'/);
+  assert.equal(pkg.version, "1.4.0");
 });
 
 
@@ -315,13 +315,13 @@ test("Les opérations sur une main séparée ne modifient jamais l'état précé
   assert.deepEqual(result.state.hands[1].cards,["8"]);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.4.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.3.0/);
-  assert.match(server, /version: '1.3.0'/);
-  assert.equal(pkg.version, "1.3.0");
+  assert.match(html, /VERSION 1.4.0/);
+  assert.match(server, /version: '1.4.0'/);
+  assert.equal(pkg.version, "1.4.0");
 });
 
 
@@ -403,11 +403,43 @@ test("Les décisions de 11 dur contre As et de 18 souple contre 2 distinguent S1
   assert.equal(advice(["A","7"],"2").action,"RESTER");
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.4.0", () => {
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/VERSION 1.3.0/);
-  assert.match(server,/version: '1.3.0'/);
-  assert.equal(pkg.version,"1.3.0");
+  assert.match(html,/VERSION 1.4.0/);
+  assert.match(server,/version: '1.4.0'/);
+  assert.equal(pkg.version,"1.4.0");
+});
+
+
+test("Le profil de règles est centralisé et expose les hypothèses réellement utilisées", () => {
+  const rules = require("../rules");
+  assert.equal(rules.profile, "NetEnt Classic Blackjack Touch");
+  assert.equal(rules.decks, 6);
+  assert.equal(rules.dealerHitsSoft17, false);
+  assert.equal(rules.blackjackPayout, "3:2");
+  assert.equal(rules.insurancePayout, "2:1");
+  assert.equal(rules.doubleOnFirstTwoCards, true);
+  assert.equal(rules.doubleAfterSplit, true);
+  assert.equal(rules.maxSplitsPerBettingSpot, 1);
+  assert.equal(rules.splitAcesOneCard, true);
+  assert.equal(rules.surrender, false);
+  assert.equal(rules.shuffleBeforeEachRound, true);
+  assert.equal(Object.isFrozen(rules), true);
+});
+
+test("Le serveur expose le même profil de règles que le module central", () => {
+  const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
+  assert.match(server, /const BlackjackRules = require\('\.\/rules'\)/);
+  assert.match(server, /rules: BlackjackRules/);
+  assert.match(server, /version: '1.4.0'/);
+});
+
+test("L'interface affiche le profil centralisé et la version 1.4.0", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /id="rulesSummary"/);
+  assert.match(html, /BlackjackRules\.summary/);
+  assert.match(html, /VERSION 1.4.0/);
+  assert.match(html, /src="\/rules\.js"/);
 });
