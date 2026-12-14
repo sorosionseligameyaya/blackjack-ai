@@ -215,21 +215,23 @@ test("Deux cartes de valeur 10 peuvent former une paire technique sans être con
 
 test("Les deux mains séparées évoluent indépendamment", () => {
   let state = SplitHands.createSplitHands(["8","8"]).state;
-  const first = SplitHands.addCardToSplitHand(state,0,"2");
+  state = SplitHands.addCardToSplitHand(state,0,"10").state;
+  const first = SplitHands.addCardToSplitHand(state,0,"3");
   assert.equal(first.ok,true);
   state = first.state;
   assert.equal(state.hands[0].locked,true);
   assert.deepEqual(state.hands[1].cards,["8"]);
   const second = SplitHands.addCardToSplitHand(state,1,"3");
   assert.equal(second.ok,true);
-  assert.deepEqual(second.state.hands[0].cards,["8","2"]);
+  assert.deepEqual(second.state.hands[0].cards,["8","10","3"]);
   assert.deepEqual(second.state.hands[1].cards,["8","3"]);
   assert.equal(second.state.hands[1].locked,false);
 });
 
 test("Une main séparée qui dépasse 21 est verrouillée", () => {
   let state = SplitHands.createSplitHands(["10","10"]).state;
-  const r = SplitHands.addCardToSplitHand(state,0,"K");
+  state = SplitHands.addCardToSplitHand(state,0,"K").state;
+  const r = SplitHands.addCardToSplitHand(state,0,"5");
   assert.equal(r.ok,true);
   assert.equal(r.state.hands[0].locked,true);
   assert.equal(SplitHands.addCardToSplitHand(r.state,0,"2").ok,false);
