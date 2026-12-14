@@ -323,3 +323,91 @@ test("La version affichée, l'API et package.json sont cohérentes en 1.2.0", ()
   assert.match(server, /version: '1.2.0'/);
   assert.equal(pkg.version, "1.2.0");
 });
+
+
+test("Matrice complète des mains dures 5 à 21 — 6 paquets S17 DAS sans abandon", () => {
+  const dealer = ["2","3","4","5","6","7","8","9","10","A"];
+  const hands = {
+    5:["2","3"], 6:["2","4"], 7:["3","4"], 8:["3","5"],
+    9:["4","5"], 10:["4","6"], 11:["5","6"], 12:["5","7"],
+    13:["6","7"], 14:["6","8"], 15:["7","8"], 16:["7","9"],
+    17:["8","9"], 18:["10","8"], 19:["10","6","3"],
+    20:["10","7","3"], 21:["10","8","3"]
+  };
+  for (const [sumText,cards] of Object.entries(hands)) {
+    const sum=Number(sumText);
+    for (const up of dealer) {
+      const d=up==="A"?11:Number(up);
+      let expected="TIRER";
+      if(sum===9 && d>=3 && d<=6) expected="DOUBLER";
+      if(sum===10 && d>=2 && d<=9) expected="DOUBLER";
+      if(sum===11 && d>=2 && d<=10) expected="DOUBLER";
+      if(sum===12 && d>=4 && d<=6) expected="RESTER";
+      if(sum>=13 && sum<=16 && d>=2 && d<=6) expected="RESTER";
+      if(sum>=17) expected="RESTER";
+      assert.equal(advice(cards,up).action,expected, `Dur ${sum} contre ${up}`);
+    }
+  }
+});
+
+test("Matrice complète des mains souples A,2 à A,9 — 6 paquets S17 DAS", () => {
+  const dealer=["2","3","4","5","6","7","8","9","10","A"];
+  const expectedByAce = {
+    2:["TIRER","TIRER","TIRER","DOUBLER","DOUBLER","TIRER","TIRER","TIRER","TIRER","TIRER"],
+    3:["TIRER","TIRER","TIRER","DOUBLER","DOUBLER","TIRER","TIRER","TIRER","TIRER","TIRER"],
+    4:["TIRER","TIRER","DOUBLER","DOUBLER","DOUBLER","TIRER","TIRER","TIRER","TIRER","TIRER"],
+    5:["TIRER","TIRER","DOUBLER","DOUBLER","DOUBLER","TIRER","TIRER","TIRER","TIRER","TIRER"],
+    6:["TIRER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","TIRER","TIRER","TIRER","TIRER","TIRER"],
+    7:["RESTER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","RESTER","RESTER","TIRER","TIRER","TIRER"],
+    8:["RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER"],
+    9:["RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER","RESTER"]
+  };
+  for (const [k,expected] of Object.entries(expectedByAce)) {
+    const cards=["A",k];
+    dealer.forEach((up,i)=>{
+      assert.equal(advice(cards,up).action,expected[i], `A,${k} contre ${up}`);
+    });
+  }
+});
+
+test("Matrice complète des paires — les décisions non-séparation sont aussi vérifiées", () => {
+  const dealer=["2","3","4","5","6","7","8","9","10","A"];
+  const rows=[
+    {cards:["A","A"],actions:Array(10).fill("SÉPARER")},
+    {cards:["2","2"],actions:["SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","TIRER","TIRER","TIRER","TIRER"]},
+    {cards:["3","3"],actions:["SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","TIRER","TIRER","TIRER","TIRER"]},
+    {cards:["4","4"],actions:["TIRER","TIRER","TIRER","SÉPARER","SÉPARER","TIRER","TIRER","TIRER","TIRER","TIRER"]},
+    {cards:["5","5"],actions:["DOUBLER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","DOUBLER","TIRER","TIRER"]},
+    {cards:["6","6"],actions:["SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","TIRER","TIRER","TIRER","TIRER","TIRER"]},
+    {cards:["7","7"],actions:["SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","TIRER","TIRER","TIRER","TIRER"]},
+    {cards:["8","8"],actions:Array(10).fill("SÉPARER")},
+    {cards:["9","9"],actions:["SÉPARER","SÉPARER","SÉPARER","SÉPARER","SÉPARER","RESTER","SÉPARER","SÉPARER","RESTER","RESTER"]},
+    {cards:["10","K"],actions:Array(10).fill("RESTER")}
+  ];
+  for(const row of rows){
+    dealer.forEach((up,i)=>{
+      assert.equal(advice(row.cards,up).action,row.actions[i],
+        `Paire ${row.cards.join("+")} contre ${up}`);
+    });
+  }
+});
+
+test("Le doublement est réservé aux deux premières cartes, y compris les mains dures", () => {
+  assert.equal(advice(["5","3","3"],"6").action,"TIRER");
+  assert.equal(advice(["4","3","3"],"6").action,"TIRER");
+  assert.equal(advice(["2","3","4"],"4").action,"TIRER");
+});
+
+test("Les décisions de 11 dur contre As et de 18 souple contre 2 distinguent S17 de H17", () => {
+  assert.equal(advice(["5","6"],"A").action,"TIRER");
+  assert.equal(advice(["A","7"],"2").action,"RESTER");
+});
+
+test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
+  const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+  const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
+  const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
+  assert.match(html,/VERSION 1.3.0/);
+  assert.match(server,/version: '1.3.0'/);
+  assert.equal(pkg.version,"1.3.0");
+});
