@@ -43,7 +43,7 @@ button:active{transform:scale(.98)}
 .info strong{color:var(--gold)}
 .note{color:var(--muted);font-size:12px;line-height:1.6}
 .rule-list{margin:0;padding-left:18px;color:#c1cec4;font-size:12px;line-height:1.8}
-.status{font-size:12px;color:var(--green);margin-top:10px;min-height:17px}
+.status{font-size:12px;color:var(--green);margin-top:10px;min-height:17px}.split-hand{border:1px solid #3b5444;background:#101a14;border-radius:12px;padding:12px;margin-top:10px}.split-hand.active{border-color:var(--gold)}.split-hand h3{font-size:14px;margin:0 0 9px}.split-advice{font-size:13px;line-height:1.5;color:#d2ddd4;margin-top:8px}.split-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.split-actions button{flex:1;min-width:110px}
 footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20px 0 4px}
 @media(max-width:390px){body{padding:12px 10px 24px}.panel{padding:15px}.grid-two{grid-template-columns:1fr}.actions{grid-template-columns:1fr}.actions button:first-child{grid-column:auto}}
 </style>
@@ -68,19 +68,18 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="secondary" type="button" id="removeBtn">Retirer la dernière</button>
 <button class="danger" type="button" id="resetBtn">Nouvelle main</button>
 </div>
-<div id="cardStatus" class="status" role="status"></div>
+<div id="cardStatus" class="status" role="status"></div><button class="secondary" type="button" id="splitBtn" hidden>♠ Séparer cette paire</button>
 </section>
+
+<section class="panel" id="splitPanel" hidden><div class="panel-head"><h2>Gestion des deux mains</h2><span class="step">APRÈS SÉPARATION</span></div><p class="note" id="splitInstruction">Choisis la main active avant d’ajouter une carte. Chaque main reçoit son propre conseil.</p><div class="grid-two"><div class="split-hand" id="splitHand0"><h3>Main 1</h3><div class="cards" id="splitCards0"></div><div class="split-advice" id="splitAdvice0"></div><button class="secondary" type="button" id="selectHand0">Jouer cette main</button></div><div class="split-hand" id="splitHand1"><h3>Main 2</h3><div class="cards" id="splitCards1"></div><div class="split-advice" id="splitAdvice1"></div><button class="secondary" type="button" id="selectHand1">Jouer cette main</button></div></div><div class="split-actions"><button class="primary" type="button" id="addSplitCard">＋ Ajouter à la main active</button><button class="secondary" type="button" id="undoSplitCard">Retirer sa dernière carte</button><button class="danger" type="button" id="endSplit">Annuler la séparation</button></div><div id="splitStatus" class="status" role="status"></div></section>
 
 <section class="panel">
 <div class="panel-head"><h2>2. Carte du croupier</h2><span class="step">ADVERSAIRE</span></div>
 <label for="dealer">Carte visible</label>
 <select id="dealer"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option><option value="A">As</option></select>
 <div class="info"><strong>Règles NetEnt Classic Blackjack Touch :</strong> 6 paquets · croupier reste sur tous les 17 (S17) · blackjack 3:2 · assurance 2:1 · doublement sur les deux premières cartes, y compris après séparation, sauf après séparation des As · une séparation par emplacement · As séparés : une carte chacun · cartes remélangées avant chaque manche · aucun abandon indiqué dans le règlement.</div>
-<div class="info">Le jeu permet jusqu'à trois emplacements de pari. BLACKJACK AI conseille une seule main à la fois et ne suit pas automatiquement les mains séparées.</div>
-<label for="afterSplit">Cette main vient-elle d'une séparation ?</label>
-<select id="afterSplit"><option value="no" selected>Non</option><option value="yes">Oui</option></select>
-<label for="splitAces">Si oui, s'agit-il d'une séparation de deux As ?</label>
-<select id="splitAces"><option value="no" selected>Non</option><option value="yes">Oui — une seule carte a été distribuée</option></select>
+<div class="info">Le jeu permet jusqu'à trois emplacements de pari. Le gestionnaire ci-dessus suit désormais les deux mains d'un emplacement séparément.</div>
+
 </section>
 
 <section class="result" aria-live="polite">
@@ -100,18 +99,21 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <ul class="rule-list">
 <li>Le conseil repose sur une stratégie de base de référence pour 6 jeux ; certaines décisions varient selon les règles exactes de la table.</li>
 <li>« Doubler » signifie doubler si autorisé ; sinon, applique l'alternative indiquée.</li>
-<li>Après « séparer », cette version ne suit pas encore deux mains simultanément : saisis séparément les cartes de la main jouée.</li>
+<li>Après « séparer », utilise le gestionnaire des deux mains pour saisir et analyser chaque main indépendamment.</li>
 <li>Le comptage des cartes restantes et les écarts de stratégie ne sont pas calculés.</li>
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.6.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.7.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/strategy.js"></script>
+<script src="/split-hands.js"></script>
 <script>
 "use strict";
 let cards = [];
+let splitState = null;
+let activeSplitHand = 0;
 const $ = id => document.getElementById(id);
 
 function show(result) {
@@ -121,6 +123,10 @@ function show(result) {
   $("handTag").textContent = "Type : " + (result.type || "—");
 }
 function render() {
+  $("splitBtn").hidden = !!splitState || !(cards.length === 2 && BlackjackStrategy.analyzeHand({cards, dealerCard:$("dealer").value}).action === "SÉPARER");
+  $("splitPanel").hidden = !splitState;
+  $("addBtn").disabled = !!splitState;
+  $("removeBtn").disabled = !!splitState;
   const area = $("cards");
   area.replaceChildren();
   if (!cards.length) {
@@ -139,6 +145,7 @@ function render() {
   analyze();
 }
 function addCard() {
+  if (splitState) { addSplitCard(); return; }
   if (cards.length >= 12) {
     $("cardStatus").textContent = "Limite de 12 cartes atteinte. Vérifie ta saisie.";
     return;
@@ -148,18 +155,69 @@ function addCard() {
   render();
 }
 function removeCard() {
+  if (splitState) { $("cardStatus").textContent = "Utilise le retrait de la main active."; return; }
   if (cards.length) cards.pop();
   $("cardStatus").textContent = cards.length ? "Dernière carte retirée." : "La main est vide.";
   render();
 }
 function resetGame() {
   cards = [];
+  splitState = null;
+  activeSplitHand = 0;
   $("afterSplit").value = "no";
   $("splitAces").value = "no";
   $("cardStatus").textContent = "Nouvelle main prête.";
   render();
 }
+
+function startSplit() {
+  const result = SplitHands.createSplitHands(cards);
+  if (!result.ok) { $("cardStatus").textContent = result.error; return; }
+  splitState = result.state;
+  activeSplitHand = 0;
+  $("splitStatus").textContent = splitState.splitAces ? "Séparation des As : une seule carte supplémentaire par main." : "Les deux mains sont indépendantes. Le doublement après séparation est autorisé.";
+  render();
+}
+function renderSplitHands() {
+  if (!splitState) return;
+  for (let i=0;i<2;i++) {
+    const hand=splitState.hands[i], area=$("splitCards"+i);
+    area.replaceChildren();
+    hand.cards.forEach(card=>{const el=document.createElement("div");el.className="playing-card";el.textContent=card;area.appendChild(el);});
+    $("splitHand"+i).classList.toggle("active",activeSplitHand===i);
+    $("selectHand"+i).disabled=activeSplitHand===i || hand.locked;
+    if (splitState.splitAces && hand.cards.length===1) {
+      $("splitAdvice"+i).textContent="En attente de l’unique carte autorisée après séparation des As.";
+    } else {
+      const a=BlackjackStrategy.analyzeHand({cards:hand.cards,dealerCard:$("dealer").value,afterSplit:true,splitAces:splitState.splitAces});
+      $("splitAdvice"+i).textContent=a.action+" — "+a.reason;
+    }
+    if(hand.locked) $("splitAdvice"+i).textContent+=" (Main terminée.)";
+  }
+  $("addSplitCard").disabled=splitState.hands[activeSplitHand].locked;
+  $("undoSplitCard").disabled=splitState.hands[activeSplitHand].cards.length<=1;
+}
+function addSplitCard() {
+  if(!splitState) return;
+  const r=SplitHands.addCardToSplitHand(splitState,activeSplitHand,$("newCard").value);
+  if(!r.ok){$("splitStatus").textContent=r.error;return;}
+  splitState=r.state;$("splitStatus").textContent=r.message;
+  if(splitState.splitAces){const other=1-activeSplitHand;if(!splitState.hands[other].locked)activeSplitHand=other;}
+  renderSplitHands();
+}
+function undoSplitCard() {
+  if(!splitState)return;
+  const r=SplitHands.removeLastCard(splitState,activeSplitHand);
+  if(!r.ok){$("splitStatus").textContent=r.error;return;}
+  splitState=r.state;$("splitStatus").textContent="Dernière carte retirée de la main active.";renderSplitHands();
+}
+function cancelSplit() {
+  if(!splitState)return;
+  cards=splitState.originalCards.slice();splitState=null;activeSplitHand=0;$("splitStatus").textContent="Séparation annulée.";render();
+}
+
 function analyze() {
+  if (splitState) { renderSplitHands(); $("action").textContent = "DEUX MAINS EN COURS"; $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation."; $("totalTag").textContent = "Mode : séparation"; $("handTag").textContent = "2 mains"; return; }
   const dealerCard = $("dealer").value;
   const result = BlackjackStrategy.analyzeHand({
     cards,
@@ -173,9 +231,15 @@ function analyze() {
   show(result);
 }
 $("addBtn").addEventListener("click", addCard);
+$("splitBtn").addEventListener("click", startSplit);
+$("addSplitCard").addEventListener("click", addSplitCard);
+$("undoSplitCard").addEventListener("click", undoSplitCard);
+$("endSplit").addEventListener("click", cancelSplit);
+$("selectHand0").addEventListener("click",()=>{activeSplitHand=0;renderSplitHands();});
+$("selectHand1").addEventListener("click",()=>{activeSplitHand=1;renderSplitHands();});
 $("removeBtn").addEventListener("click", removeCard);
 $("resetBtn").addEventListener("click", resetGame);
-["dealer", "splitAces", "afterSplit"].forEach(id => $(id).addEventListener("change", analyze));
+$("dealer").addEventListener("change", () => { analyze(); render(); });
 render();
 </script>
 </body>
