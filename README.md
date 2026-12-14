@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 1.5.0 — profil de règles centralisé et vérifiable.
+Version 1.6.0 — profil de règles centralisé et vérifiable.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.

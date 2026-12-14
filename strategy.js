@@ -38,11 +38,35 @@ function result(action, reason, total = null, type = null) {
 }
 
 function analyzeHand(input = {}, rules = BlackjackRules) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return result("SAISIE INVALIDE", "Les données de la main sont invalides.");
+  }
+  if (!rules || typeof rules !== "object" ||
+      typeof rules.doubleOnFirstTwoCards !== "boolean" ||
+      typeof rules.doubleAfterSplit !== "boolean" ||
+      typeof rules.dealerHitsSoft17 !== "boolean" ||
+      typeof rules.splitAcesOneCard !== "boolean" ||
+      typeof rules.splitBySameValue !== "boolean" ||
+      !Number.isInteger(rules.maxSplitsPerBettingSpot) ||
+      rules.maxSplitsPerBettingSpot < 0) {
+    return result("RÈGLES INVALIDES", "Le profil de règles est incomplet ou incorrect.");
+  }
   const cards = Array.isArray(input.cards) ? input.cards : [];
   const dealerCard = input.dealerCard;
   const afterSplit = input.afterSplit === true;
+  const splitsUsed = Number.isInteger(input.splitsUsed) ? input.splitsUsed : (afterSplit ? 1 : 0);
+  if (splitsUsed < 0 || (input.splitsUsed !== undefined && !Number.isInteger(input.splitsUsed))) {
+    return result("SAISIE INVALIDE", "Le nombre de séparations indiqué est invalide.");
+  }
+  if ((input.afterSplit !== undefined && typeof input.afterSplit !== "boolean") ||
+      (input.splitAces !== undefined && typeof input.splitAces !== "boolean")) {
+    return result("SAISIE INVALIDE", "Les paramètres de séparation sont invalides.");
+  }
   const splitAces = rules.splitAcesOneCard && afterSplit && input.splitAces === true;
 
+  if (cards.length > 12) {
+    return result("SAISIE INVALIDE", "Une main ne peut pas contenir plus de 12 cartes dans cette application.");
+  }
   if (cards.some(card => !VALID_CARDS.has(card))) {
     return result("SAISIE INVALIDE", "Une ou plusieurs cartes du joueur ne sont pas reconnues.");
   }
@@ -78,7 +102,10 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
 
   if (total === 21) return result("RESTER", "Tu as 21. Ne tire plus de carte.", total, kind);
 
-  if (!afterSplit && two && cardValue(cards[0]) === cardValue(cards[1]) &&
+  const samePair = two && (rules.splitBySameValue
+    ? cardValue(cards[0]) === cardValue(cards[1])
+    : cards[0] === cards[1]);
+  if (samePair && splitsUsed < rules.maxSplitsPerBettingSpot &&
       pairAdvice(cardValue(cards[0]), dealer)) {
     let reason = "La stratégie de base recommande de séparer cette paire.";
     if (cards[0] === "A") {
