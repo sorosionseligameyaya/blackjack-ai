@@ -61,7 +61,7 @@ const cases = [
   { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
   { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" },
   { hand: ["A", "6"], dealer: "4", expected: "DOUBLER" },
-  { hand: ["A", "6"], dealer: "4", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
+  { hand: ["A", "6"], dealer: "4", afterSplit: "yes", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
   { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
   { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL", expectedDetailsIncludes: "c'est une égalité" },
   { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
