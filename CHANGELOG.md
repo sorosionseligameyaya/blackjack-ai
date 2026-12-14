@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.9.0
+- Clarification visible : l'abandon n'est pas disponible dans le profil de règles NetEnt utilisé.
+
+
 ## v5.8.0
 - Tests de régression confirmant qu'une position ne peut pas être séparée une deuxième fois.
 
