@@ -7,6 +7,10 @@ const PORT = process.env.PORT || 10000;
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/rules.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'rules.js'));
+});
+
 app.get('/strategy.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'strategy.js'));
 });
