@@ -975,9 +975,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.9.0", () => {
+test("La version applicative est synchronisée en 6.0.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.9.0");
+  assert.equal(packageInfo.version, "6.0.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
