@@ -35,6 +35,14 @@ test("Les fichiers de configuration protègent les secrets et fixent Node 20", (
   assert.equal(nvm, "20");
 });
 
+test("L'audit des règles documente les limites du contrôle contre As", () => {
+  const rules = require("node:fs").readFileSync(path.join(__dirname, "../RULES.md"), "utf8");
+  assert.ok(rules.includes("315 cellules de comparaison"));
+  assert.ok(rules.includes("35 cellules contre As"));
+  assert.ok(rules.includes("ne précise pas explicitement le moment du contrôle"));
+  assert.ok(rules.includes("Perfect Pairs et 21+3"));
+});
+
 test("README, interface et changelog correspondent à la version du package", () => {
   const root = path.join(__dirname, "..");
   const readme = require("node:fs").readFileSync(path.join(root, "README.md"), "utf8");
