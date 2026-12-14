@@ -837,6 +837,22 @@ test("350 cellules sont comparées ; 315 correspondent directement au profil pee
   assert.equal(aceComparisons,35);
 });
 
+test("Une paire reçue après séparation ne propose jamais une deuxième séparation", () => {
+  const eights = createApp(["8", "8"], "6");
+  eights.elements.get("startSplitBtn").click();
+  eights.elements.get("newCard").value = "8";
+  eights.elements.get("addBtn").click();
+  assert.equal(eights.elements.get("action").textContent, "RESTER");
+  assert.doesNotMatch(eights.elements.get("details").textContent, /recommande de séparer/);
+  assert.equal(eights.elements.get("startSplitBtn").hidden, true);
+
+  const twos = createApp(["2", "2"], "6");
+  twos.elements.get("startSplitBtn").click();
+  twos.elements.get("newCard").value = "2";
+  twos.elements.get("addBtn").click();
+  assert.equal(twos.elements.get("action").textContent, "TIRER");
+});
+
 test("Le doublement d'une main normale exige une confirmation et une seule carte", () => {
   const app = createApp(["5", "6"], "6");
   assert.equal(app.elements.get("action").textContent, "DOUBLER");
@@ -959,9 +975,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.7.0", () => {
+test("La version applicative est synchronisée en 5.8.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.7.0");
+  assert.equal(packageInfo.version, "5.8.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
