@@ -150,7 +150,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 5.4 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 5.5 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -352,6 +352,8 @@ function render(){
     $("splitStatus").textContent=splitAceMode?"As séparés : une seule carte supplémentaire par main. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Ajoute la carte manquante."):"Les deux mains sont indépendantes. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Joue cette main, puis termine-la ou confirme son doublement." );
   }
   analyze();
+  const canCancelDouble=splitHands?!!doublePending[activeSplitHand]:(normalDoublePending||normalDoubleUsed);
+  $("removeBtn").textContent=canCancelDouble?"Annuler le doublement":"Retirer la dernière carte";
   if(!splitHands){
     const canDouble=cards.length===2&&$("action").textContent==="DOUBLER"&&!normalDoubleUsed;
     $("finishHandBtn").hidden=!(canDouble||normalDoublePending);
