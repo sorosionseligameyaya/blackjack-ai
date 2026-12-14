@@ -1,24 +1,122 @@
 "use strict";
+
 const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
-function value(c){return c==="A"?11:["J","Q","K"].includes(c)?10:Number(c);}
-function total(cards){let n=cards.reduce((s,c)=>s+value(c),0),a=cards.filter(c=>c==="A").length;while(n>21&&a>0){n-=10;a--;}return n;}
-function createSplitHands(cards){
- if(!Array.isArray(cards)||cards.length!==2||cards.some(c=>!VALID.has(c))||value(cards[0])!==value(cards[1]))return{ok:false,error:"La séparation exige exactement deux cartes de même valeur."};
- return{ok:true,state:{originalCards:cards.slice(),splitAces:cards[0]==="A"&&cards[1]==="A",hands:[{cards:[cards[0]],locked:false},{cards:[cards[1]],locked:false}]}};
+
+function value(card) {
+  if (card === "A") return 11;
+  if (["J","Q","K"].includes(card)) return 10;
+  return Number(card);
 }
-function addCardToSplitHand(state,index,card){
- if(!state||![0,1].includes(index)||!VALID.has(card))return{ok:false,error:"Carte ou main invalide."};
- const next=JSON.parse(JSON.stringify(state)),hand=next.hands[index];
- if(hand.locked)return{ok:false,error:"Cette main est déjà terminée."};
- if(next.splitAces&&hand.cards.length>=2)return{ok:false,error:"Après séparation des As, une seule carte supplémentaire est autorisée."};
- if(hand.cards.length>=12||total(hand.cards)>=21)return{ok:false,error:"Cette main ne peut plus recevoir de carte."};
- hand.cards.push(card);if(next.splitAces||total(hand.cards)>=21)hand.locked=true;
- return{ok:true,state:next,message:next.splitAces?"Carte reçue : cette main d’As est terminée.":hand.locked?"21 ou plus : cette main est terminée.":"Carte ajoutée à la main sélectionnée."};
+
+function total(cards) {
+  let sum = cards.reduce((acc, card) => acc + value(card), 0);
+  let aces = cards.filter(card => card === "A").length;
+  while (sum > 21 && aces > 0) {
+    sum -= 10;
+    aces--;
+  }
+  return sum;
 }
-function removeLastCard(state,index){
- if(!state||![0,1].includes(index)||state.hands[index].cards.length<=1)return{ok:false,error:"Aucune carte ajoutée à retirer."};
- const next=JSON.parse(JSON.stringify(state));next.hands[index].cards.pop();next.hands[index].locked=false;return{ok:true,state:next};
+
+function isValidState(state) {
+  if (!state || typeof state !== "object" ||
+      !Array.isArray(state.originalCards) || state.originalCards.length !== 2 ||
+      state.originalCards.some(card => !VALID.has(card)) ||
+      !Array.isArray(state.hands) || state.hands.length !== 2 ||
+      typeof state.splitAces !== "boolean") return false;
+
+  if (value(state.originalCards[0]) !== value(state.originalCards[1])) return false;
+  const aces = state.originalCards[0] === "A" && state.originalCards[1] === "A";
+  if (state.splitAces !== aces) return false;
+
+  return state.hands.every((hand, index) =>
+    hand && typeof hand === "object" &&
+    Array.isArray(hand.cards) && hand.cards.length >= 1 && hand.cards.length <= 12 &&
+    hand.cards.every(card => VALID.has(card)) &&
+    hand.cards[0] === state.originalCards[index] &&
+    typeof hand.locked === "boolean"
+  );
 }
-const SplitHands={createSplitHands,addCardToSplitHand,removeLastCard};
-if(typeof module!=="undefined"&&module.exports)module.exports=SplitHands;
-if(typeof window!=="undefined")window.SplitHands=SplitHands;
+
+function invalidState() {
+  return { ok: false, error: "État des mains séparées invalide." };
+}
+
+function createSplitHands(cards) {
+  if (!Array.isArray(cards) || cards.length !== 2 ||
+      cards.some(card => !VALID.has(card)) ||
+      value(cards[0]) !== value(cards[1])) {
+    return { ok: false, error: "La séparation exige exactement deux cartes de même valeur." };
+  }
+
+  return {
+    ok: true,
+    state: {
+      originalCards: cards.slice(),
+      splitAces: cards[0] === "A" && cards[1] === "A",
+      hands: [
+        { cards: [cards[0]], locked: false },
+        { cards: [cards[1]], locked: false }
+      ]
+    }
+  };
+}
+
+function addCardToSplitHand(state, index, card) {
+  if (!isValidState(state) || ![0, 1].includes(index) || !VALID.has(card)) {
+    return !isValidState(state) ? invalidState() :
+      { ok: false, error: "Carte ou main invalide." };
+  }
+
+  const hand = state.hands[index];
+  if (hand.locked) return { ok: false, error: "Cette main est déjà terminée." };
+  if (state.splitAces && hand.cards.length >= 2) {
+    return { ok: false, error: "Après séparation des As, une seule carte supplémentaire est autorisée." };
+  }
+  if (hand.cards.length >= 12 || total(hand.cards) >= 21) {
+    return { ok: false, error: "Cette main ne peut plus recevoir de carte." };
+  }
+
+  const next = {
+    originalCards: state.originalCards.slice(),
+    splitAces: state.splitAces,
+    hands: state.hands.map((item, i) => ({
+      cards: i === index ? item.cards.concat(card) : item.cards.slice(),
+      locked: item.locked
+    }))
+  };
+  const updated = next.hands[index];
+  if (next.splitAces || total(updated.cards) >= 21) updated.locked = true;
+
+  return {
+    ok: true,
+    state: next,
+    message: next.splitAces
+      ? "Carte reçue : cette main d’As est terminée."
+      : updated.locked
+        ? "21 ou plus : cette main est terminée."
+        : "Carte ajoutée à la main sélectionnée."
+  };
+}
+
+function removeLastCard(state, index) {
+  if (!isValidState(state)) return invalidState();
+  if (![0, 1].includes(index)) return { ok: false, error: "Carte ou main invalide." };
+  if (state.hands[index].cards.length <= 1) {
+    return { ok: false, error: "Aucune carte ajoutée à retirer." };
+  }
+
+  const next = {
+    originalCards: state.originalCards.slice(),
+    splitAces: state.splitAces,
+    hands: state.hands.map((hand, i) => ({
+      cards: i === index ? hand.cards.slice(0, -1) : hand.cards.slice(),
+      locked: i === index ? false : hand.locked
+    }))
+  };
+  return { ok: true, state: next };
+}
+
+const SplitHands = { createSplitHands, addCardToSplitHand, removeLastCard };
+if (typeof module !== "undefined" && module.exports) module.exports = SplitHands;
+if (typeof window !== "undefined") window.SplitHands = SplitHands;
