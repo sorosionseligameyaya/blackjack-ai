@@ -1,5 +1,7 @@
 "use strict";
 
+const BlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
+
 const VALID_CARDS = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
 function cardValue(card) {
@@ -35,11 +37,11 @@ function result(action, reason, total = null, type = null) {
   return { action, reason, total, type };
 }
 
-function analyzeHand(input = {}) {
+function analyzeHand(input = {}, rules = BlackjackRules) {
   const cards = Array.isArray(input.cards) ? input.cards : [];
   const dealerCard = input.dealerCard;
   const afterSplit = input.afterSplit === true;
-  const splitAces = afterSplit && input.splitAces === true;
+  const splitAces = rules.splitAcesOneCard && afterSplit && input.splitAces === true;
 
   if (cards.some(card => !VALID_CARDS.has(card))) {
     return result("SAISIE INVALIDE", "Une ou plusieurs cartes du joueur ne sont pas reconnues.");
@@ -60,7 +62,7 @@ function analyzeHand(input = {}) {
       ((cards[0] === "A" && cardValue(cards[1]) === 10) ||
        (cards[1] === "A" && cardValue(cards[0]) === 10))) {
     return result("BLACKJACK NATUREL",
-      "As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",
+      `As + carte valant 10 : blackjack naturel. Paiement ${rules.blackjackPayout} si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.`,
       21, "Naturelle");
   }
 
@@ -87,8 +89,12 @@ function analyzeHand(input = {}) {
     return result("SÉPARER", reason, total, "Paire");
   }
 
-  const doubleOr = (reason, alternative, action = "DOUBLER") =>
-    result(action, reason + " Si le doublement n'est pas autorisé : " + alternative + ".", total, kind);
+  const doubleOr = (reason, alternative, action = "DOUBLER") => {
+    const canDouble = two && rules.doubleOnFirstTwoCards && (!afterSplit || rules.doubleAfterSplit);
+    return result(canDouble ? action : alternative,
+      canDouble ? reason : reason + " Le doublement n'est pas autorisé dans cette situation : " + alternative.toLowerCase() + ".",
+      total, kind);
+  };
 
   if (soft) {
     if (total <= 14) {
@@ -102,10 +108,14 @@ function analyzeHand(input = {}) {
       return result("TIRER", "Avec cette main souple, tire une carte.", total, kind);
     }
     if (total === 17) {
-      if (two && dealer >= 3 && dealer <= 6) return doubleOr("17 souple contre 3 à 6.", "TIRER");
+      if (two && dealer >= (rules.dealerHitsSoft17 ? 2 : 3) && dealer <= 6) return doubleOr("17 souple contre 3 à 6.", "TIRER");
       return result("TIRER", "17 souple : tire contre cette carte du croupier.", total, kind);
     }
     if (total === 18) {
+      if (dealer === 2 && rules.dealerHitsSoft17) {
+        if (two) return doubleOr("18 souple contre 2 en règle H17.", "RESTER");
+        return result("RESTER", "Avec 18 souple après un tirage, reste contre 2.", total, kind);
+      }
       if (dealer === 2 || [7,8].includes(dealer)) {
         return result("RESTER", "Avec 18 souple, reste contre 2, 7 ou 8 en règle S17.", total, kind);
       }
@@ -116,14 +126,15 @@ function analyzeHand(input = {}) {
       return result("TIRER", "Avec 18 souple, tire contre 9, 10 ou As.", total, kind);
     }
     if (total === 19) {
+      if (dealer === 6 && rules.dealerHitsSoft17 && two) return doubleOr("19 souple contre 6 en règle H17.", "RESTER");
       return result("RESTER", "Avec 19 souple, reste : le doublement contre 6 concerne la variante H17, pas S17.", total, kind);
     }
     return result("RESTER", "Ta main souple vaut 19 ou plus : reste.", total, kind);
   }
 
   if (two && total === 11) {
-    if (dealer === 11) return result("TIRER", "Avec 11 contre un As, tire selon la stratégie de base de référence S17.", total, kind);
-    return doubleOr("Avec 11, double contre 2 à 10.", "TIRER");
+    if (dealer === 11 && !rules.dealerHitsSoft17) return result("TIRER", "Avec 11 contre un As, tire selon la stratégie de base de référence S17.", total, kind);
+    return doubleOr("Avec 11, double contre 2 à 10 et contre As en règle H17.", "TIRER");
   }
   if (two && total === 10 && dealer >= 2 && dealer <= 9) {
     return doubleOr("Avec 10, double contre 2 à 9.", "TIRER");
@@ -141,6 +152,6 @@ function analyzeHand(input = {}) {
   return result("TIRER", "La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.", total, kind);
 }
 
-const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice };
+const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice, rules: BlackjackRules };
 if (typeof module !== "undefined" && module.exports) module.exports = BlackjackStrategy;
 if (typeof window !== "undefined") window.BlackjackStrategy = BlackjackStrategy;
