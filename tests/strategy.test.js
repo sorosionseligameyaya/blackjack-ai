@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const { analyzeHand, handInfo } = require("../strategy");
+const SplitHands = require("../split-hands");
 
 function advice(cards, dealerCard, options = {}) {
   return analyzeHand({ cards, dealerCard, ...options });
@@ -77,3 +78,9 @@ test("Le moteur expose la même API dans le navigateur", () => {
   assert.equal(typeof context.window.BlackjackStrategy.analyzeHand, "function");
   assert.equal(context.window.BlackjackStrategy.analyzeHand({cards:["10","7"],dealerCard:"6"}).action,"RESTER");
 });
+
+test("La séparation crée deux mains indépendantes",()=>{const r=SplitHands.createSplitHands(["8","8"]);assert.equal(r.ok,true);assert.deepEqual(r.state.hands.map(h=>h.cards),[["8"],["8"]]);});
+test("La séparation refuse deux valeurs différentes",()=>{assert.equal(SplitHands.createSplitHands(["8","9"]).ok,false);});
+test("Chaque main d'As reçoit une seule carte puis est verrouillée",()=>{let r=SplitHands.createSplitHands(["A","A"]);r=SplitHands.addCardToSplitHand(r.state,0,"K");assert.equal(r.state.hands[0].locked,true);assert.equal(SplitHands.addCardToSplitHand(r.state,0,"2").ok,false);const s=SplitHands.addCardToSplitHand(r.state,1,"5");assert.equal(s.state.hands[1].locked,true);});
+test("Une main séparée qui atteint 21 est verrouillée",()=>{let r=SplitHands.createSplitHands(["10","10"]);r=SplitHands.addCardToSplitHand(r.state,0,"A");assert.equal(r.state.hands[0].locked,true);});
+test("Retirer une carte ajoutée déverrouille la main",()=>{let r=SplitHands.createSplitHands(["8","8"]);r=SplitHands.addCardToSplitHand(r.state,0,"3");r=SplitHands.removeLastCard(r.state,0);assert.deepEqual(r.state.hands[0].cards,["8"]);assert.equal(r.state.hands[0].locked,false);});
