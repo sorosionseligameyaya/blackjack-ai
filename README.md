@@ -1,5 +1,7 @@
 # BLACKJACK AI
 
+Version 0.5.1 — suivi explicite des mains après séparation et correction du 21 après séparation des As.
+
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
