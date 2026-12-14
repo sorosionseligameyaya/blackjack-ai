@@ -11,6 +11,10 @@ app.get('/rules.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'rules.js'));
 });
 
+app.get('/insurance.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'insurance.js'));
+});
+
 app.get('/strategy.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'strategy.js'));
 });
@@ -23,7 +27,7 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '1.6.0',
+    version: '1.7.0',
     rules: BlackjackRules
   });
 });
