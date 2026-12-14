@@ -433,6 +433,7 @@ test("Le serveur expose le même profil de règles que le module central", () =>
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   assert.match(server, /const BlackjackRules = require\('\.\/rules'\)/);
   assert.match(server, /rules: BlackjackRules/);
+  assert.match(server, /app\\.get\\('\\/rules\\.js'/);
   assert.match(server, /version: '1.4.0'/);
 });
 
