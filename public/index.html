@@ -150,7 +150,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 5.6 — NETENT CLASSIC
+<footer>BLACKJACK AI · VERSION 5.7 — NETENT CLASSIC
 <!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
@@ -463,7 +463,7 @@ function pairAdvice(rank,dealer){
 function doubleOr(action,alternative,reason){const info=handInfo(cards);show(action,reason+" Si le doublement n'est pas autorisé : "+alternative+".",info.total,info.soft?"Souple":"Dure");}
 function analyze(){
   const dealerCard=$("dealer").value,dealer=cardValue(dealerCard);
-  $("insurance").textContent=dealerCard==="A"?"ÉVITER L'ASSURANCE : elle est défavorable à long terme dans cette variante. Les cartes sont remélangées avant chaque manche.":"Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
+  $("insurance").textContent=dealerCard==="A"?"ÉVITER L'ASSURANCE : elle est défavorable à long terme. Le règlement consulté décrit le contrôle de la carte cachée pour 10, Valet, Dame et Roi ; le moment du contrôle avec un As n'est pas explicite. Les décisions contre As restent à confirmer selon le comportement exact de la table.":"Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
   currentRuleNote="";
   if(!cards.length){show("AJOUTE TES CARTES","Sélectionne tes cartes et la carte visible du croupier.");return;}
   const {total,soft}=handInfo(cards),two=cards.length===2;
