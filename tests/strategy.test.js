@@ -168,8 +168,8 @@ test("Audit exhaustif des paires selon la stratégie S17 avec DAS", () => {
     { cards:["7","7"], split:[true,true,true,true,true,true,false,false,false,false] },
     { cards:["6","6"], split:[true,true,true,true,true,false,false,false,false,false] },
     { cards:["4","4"], split:[false,false,false,true,true,false,false,false,false,false] },
-    { cards:["3","3"], split:[true,true,true,true,true,true,true,false,false,false] },
-    { cards:["2","2"], split:[true,true,true,true,true,true,true,false,false,false] }
+    { cards:["3","3"], split:[true,true,true,true,true,true,false,false,false,false] },
+    { cards:["2","2"], split:[true,true,true,true,true,true,false,false,false,false] }
   ];
   for (const pair of pairs) {
     dealerCards.forEach((dealerCard, index) => {
