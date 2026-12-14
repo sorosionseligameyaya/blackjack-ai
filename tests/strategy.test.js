@@ -1,6 +1,9 @@
 "use strict";
 const { test } = require("node:test");
-const assert = require("node:assert/strict");\nconst fs = require("node:fs");\nconst path = require("node:path");\nconst vm = require("node:vm");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const { analyzeHand, handInfo } = require("../strategy");
 
 function advice(cards, dealerCard, options = {}) {
