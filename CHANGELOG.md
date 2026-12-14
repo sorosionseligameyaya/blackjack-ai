@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.5.0
+- Le bouton de retrait indique clairement lorsqu'il annule un doublement en attente ou déjà effectué.
+
+
 ## v5.4.0
 - Confirmation du doublement sur une main normale, avec une seule carte supplémentaire.
 - Annulation et restauration des doublements normaux en attente ou terminés.
