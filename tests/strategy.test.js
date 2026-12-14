@@ -93,7 +93,7 @@ test("Après séparation des As, la main s'arrête même si son total est infér
 
 test("Le moteur expose la même API dans le navigateur", () => {
   const source = fs.readFileSync(path.join(__dirname, "../strategy.js"), "utf8");
-  const context = { window: {} };
+  const context = { window: { BlackjackRules: require("../rules") } };
   vm.runInNewContext(source, context);
   assert.equal(typeof context.window.BlackjackStrategy.analyzeHand, "function");
   assert.equal(context.window.BlackjackStrategy.analyzeHand({cards:["10","7"],dealerCard:"6"}).action,"RESTER");
