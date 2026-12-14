@@ -165,7 +165,7 @@ test("Audit exhaustif des paires selon la stratégie S17 avec DAS", () => {
     { cards:["10","K"], split:[false,false,false,false,false,false,false,false,false,false] },
     { cards:["5","5"], split:[false,false,false,false,false,false,false,false,false,false] },
     { cards:["9","9"], split:[true,true,true,true,true,false,true,true,false,false] },
-    { cards:["7","7"], split:[true,true,true,true,true,true,true,false,false,false] },
+    { cards:["7","7"], split:[true,true,true,true,true,true,false,false,false,false] },
     { cards:["6","6"], split:[true,true,true,true,true,false,false,false,false,false] },
     { cards:["4","4"], split:[false,false,false,true,true,false,false,false,false,false] },
     { cards:["3","3"], split:[true,true,true,true,true,true,true,false,false,false] },
