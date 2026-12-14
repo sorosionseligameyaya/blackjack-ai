@@ -842,6 +842,24 @@ test("Le doublement d'une main normale exige une confirmation et une seule carte
   assert.match(app.elements.get("cardStatus").textContent, /Doublement terminé/);
 });
 
+test("Le libellé du bouton distingue le retrait de carte et l'annulation du doublement", () => {
+  const normal = createApp(["5", "6"], "6");
+  assert.equal(normal.elements.get("removeBtn").textContent, "Retirer la dernière carte");
+  normal.elements.get("finishHandBtn").click();
+  assert.equal(normal.elements.get("removeBtn").textContent, "Annuler le doublement");
+  normal.elements.get("removeBtn").click();
+  assert.equal(normal.elements.get("removeBtn").textContent, "Retirer la dernière carte");
+
+  const split = createApp(["2", "2"], "6");
+  split.elements.get("startSplitBtn").click();
+  split.elements.get("newCard").value = "9";
+  split.elements.get("addBtn").click();
+  split.elements.get("finishHandBtn").click();
+  assert.equal(split.elements.get("removeBtn").textContent, "Annuler le doublement");
+  split.elements.get("removeBtn").click();
+  assert.equal(split.elements.get("removeBtn").textContent, "Retirer la dernière carte");
+});
+
 test("Le doublement normal peut être annulé avant la carte puis corrigé après", () => {
   const app = createApp(["5", "6"], "6");
   app.elements.get("finishHandBtn").click();
@@ -927,9 +945,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.4.0", () => {
+test("La version applicative est synchronisée en 5.5.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.4.0");
+  assert.equal(packageInfo.version, "5.5.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
