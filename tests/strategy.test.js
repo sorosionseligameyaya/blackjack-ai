@@ -198,3 +198,57 @@ test("Les totaux durs de 18 à 21 restent contre toutes les cartes du croupier",
     }
   }
 });
+
+
+test("La séparation refuse les entrées mal formées", () => {
+  assert.equal(SplitHands.createSplitHands(["8"]).ok, false);
+  assert.equal(SplitHands.createSplitHands(["8","8","8"]).ok, false);
+  assert.equal(SplitHands.createSplitHands(["8","X"]).ok, false);
+  assert.equal(SplitHands.createSplitHands(null).ok, false);
+});
+
+test("Deux cartes de valeur 10 peuvent former une paire technique sans être conseillées à la séparation", () => {
+  const split = SplitHands.createSplitHands(["10","K"]);
+  assert.equal(split.ok, true);
+  assert.equal(advice(["10","K"],"6").action, "RESTER");
+});
+
+test("Les deux mains séparées évoluent indépendamment", () => {
+  let state = SplitHands.createSplitHands(["8","8"]).state;
+  const first = SplitHands.addCardToSplitHand(state,0,"2");
+  assert.equal(first.ok,true);
+  state = first.state;
+  assert.equal(state.hands[0].locked,true);
+  assert.deepEqual(state.hands[1].cards,["8"]);
+  const second = SplitHands.addCardToSplitHand(state,1,"3");
+  assert.equal(second.ok,true);
+  assert.deepEqual(second.state.hands[0].cards,["8","2"]);
+  assert.deepEqual(second.state.hands[1].cards,["8","3"]);
+  assert.equal(second.state.hands[1].locked,false);
+});
+
+test("Une main séparée qui dépasse 21 est verrouillée", () => {
+  let state = SplitHands.createSplitHands(["10","10"]).state;
+  const r = SplitHands.addCardToSplitHand(state,0,"K");
+  assert.equal(r.ok,true);
+  assert.equal(r.state.hands[0].locked,true);
+  assert.equal(SplitHands.addCardToSplitHand(r.state,0,"2").ok,false);
+});
+
+test("Retirer la carte responsable d'un dépassement réactive uniquement la main concernée", () => {
+  let state = SplitHands.createSplitHands(["10","10"]).state;
+  state = SplitHands.addCardToSplitHand(state,0,"K").state;
+  const r = SplitHands.removeLastCard(state,0);
+  assert.equal(r.ok,true);
+  assert.equal(r.state.hands[0].locked,false);
+  assert.deepEqual(r.state.hands[0].cards,["10"]);
+  assert.equal(r.state.hands[1].locked,false);
+});
+
+test("La séparation des As interdit une deuxième carte, même après un total de 21", () => {
+  let state = SplitHands.createSplitHands(["A","A"]).state;
+  state = SplitHands.addCardToSplitHand(state,0,"K").state;
+  assert.equal(state.hands[0].locked,true);
+  assert.equal(SplitHands.addCardToSplitHand(state,0,"2").ok,false);
+  assert.equal(state.hands[1].locked,false);
+});
