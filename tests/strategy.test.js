@@ -90,7 +90,7 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.equal(html.includes('$("afterSplit")'), false);
   assert.equal(html.includes('$("splitAces")'), false);
-  assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard\s*\}\)/);
+  assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
 test("La version affichée et la version API sont cohérentes en 0.8.0", () => {
