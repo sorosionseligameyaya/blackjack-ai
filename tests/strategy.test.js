@@ -121,3 +121,65 @@ test("La version affichée et la version API sont cohérentes en 1.0.0", () => {
   assert.match(server, /version: '1.0.0'/);
   assert.equal(pkg.version, "1.0.0");
 });
+
+
+test("Audit exhaustif des totaux durs de 5 à 17 contre chaque carte du croupier (S17)", () => {
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const hands = {
+    5: ["2","3"],
+    6: ["2","4"],
+    7: ["3","4"],
+    8: ["3","5"],
+    9: ["4","5"],
+    10: ["4","6"],
+    11: ["5","6"],
+    12: ["5","7"],
+    13: ["6","7"],
+    14: ["6","8"],
+    15: ["7","8"],
+    16: ["7","9"],
+    17: ["8","9"]
+  };
+  for (const [totalText, cards] of Object.entries(hands)) {
+    const total = Number(totalText);
+    for (const dealerCard of dealerCards) {
+      const dealer = dealerCard === "A" ? 11 : Number(dealerCard);
+      let expected = "TIRER";
+      if (total === 9 && dealer >= 3 && dealer <= 6) expected = "DOUBLER";
+      if (total === 10 && dealer >= 2 && dealer <= 9) expected = "DOUBLER";
+      if (total === 11 && dealer >= 2 && dealer <= 10) expected = "DOUBLER";
+      if (total === 12 && dealer >= 4 && dealer <= 6) expected = "RESTER";
+      if (total >= 13 && total <= 17 && dealer >= 2 && dealer <= 6) expected = "RESTER";
+      if (total >= 17) expected = "RESTER";
+      assert.equal(advice(cards, dealerCard).action, expected,
+        `Total dur ${total} contre ${dealerCard}`);
+    }
+  }
+});
+
+test("Audit exhaustif des paires selon la stratégie S17 avec DAS", () => {
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const pairs = [
+    { cards:["A","A"], split:[true,true,true,true,true,true,true,true,true,true] },
+    { cards:["8","8"], split:[true,true,true,true,true,true,true,true,true,true] },
+    { cards:["10","K"], split:[false,false,false,false,false,false,false,false,false,false] },
+    { cards:["5","5"], split:[false,false,false,false,false,false,false,false,false,false] },
+    { cards:["9","9"], split:[true,true,true,true,true,false,true,true,false,false] },
+    { cards:["7","7"], split:[true,true,true,true,true,true,true,false,false,false] },
+    { cards:["6","6"], split:[true,true,true,true,true,false,false,false,false,false] },
+    { cards:["4","4"], split:[false,false,false,true,true,false,false,false,false,false] },
+    { cards:["3","3"], split:[true,true,true,true,true,true,true,false,false,false] },
+    { cards:["2","2"], split:[true,true,true,true,true,true,true,false,false,false] }
+  ];
+  for (const pair of pairs) {
+    dealerCards.forEach((dealerCard, index) => {
+      const expected = pair.split[index] ? "SÉPARER" : null;
+      const actual = advice(pair.cards, dealerCard).action;
+      if (expected) {
+        assert.equal(actual, expected, `Paire ${pair.cards.join("+")} contre ${dealerCard}`);
+      } else {
+        assert.notEqual(actual, "SÉPARER", `Ne pas séparer ${pair.cards.join("+")} contre ${dealerCard}`);
+      }
+    });
+  }
+});
