@@ -62,7 +62,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       ((cards[0] === "A" && cardValue(cards[1]) === 10) ||
        (cards[1] === "A" && cardValue(cards[0]) === 10))) {
     return result("BLACKJACK NATUREL",
-      "As + carte valant 10 : blackjack naturel. Paiement ${rules.blackjackPayout} si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",
+      `As + carte valant 10 : blackjack naturel. Paiement ${rules.blackjackPayout} si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.`,
       21, "Naturelle");
   }
 
