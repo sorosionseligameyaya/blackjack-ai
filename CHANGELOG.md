@@ -1,5 +1,9 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.6.0
+- Test du refus d'accès au presse-papiers et du repli par sélection manuelle.
+
+
 ## v5.5.0
 - Le bouton de retrait indique clairement lorsqu'il annule un doublement en attente ou déjà effectué.
 
