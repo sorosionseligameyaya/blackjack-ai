@@ -857,6 +857,41 @@ test("Le doublement normal peut être annulé avant la carte puis corrigé aprè
   assert.equal(app.elements.get("action").textContent, "DOUBLER");
 });
 
+test("Le transfert JSON conserve un doublement normal en attente puis terminé", () => {
+  const source = createApp(["5", "6"], "6");
+  source.elements.get("finishHandBtn").click();
+  source.elements.get("exportBtn").click();
+  const target = createApp([], "2", { restoreOnly: true });
+  target.elements.get("backupText").value = source.elements.get("backupText").value;
+  target.elements.get("importBtn").click();
+  assert.equal(target.elements.get("finishHandBtn").disabled, true);
+  target.elements.get("newCard").value = "2";
+  target.elements.get("addBtn").click();
+  target.elements.get("exportBtn").click();
+
+  const finalRestore = createApp([], "2", { restoreOnly: true });
+  finalRestore.elements.get("backupText").value = target.elements.get("backupText").value;
+  finalRestore.elements.get("importBtn").click();
+  assert.equal(finalRestore.elements.get("totalTag").textContent, "Total : 13");
+  assert.equal(finalRestore.elements.get("action").textContent, "RESTER");
+  finalRestore.elements.get("newCard").value = "4";
+  finalRestore.elements.get("addBtn").click();
+  assert.equal(finalRestore.elements.get("totalTag").textContent, "Total : 13");
+});
+
+test("Une sauvegarde ne peut pas déclarer un doublement en attente avec une seule carte", () => {
+  const source = createApp(["5", "6"], "6");
+  source.elements.get("exportBtn").click();
+  const backup = JSON.parse(source.elements.get("backupText").value);
+  backup.spotStates[0].cards = ["5"];
+  backup.spotStates[0].normalDoublePending = true;
+  const target = createApp(["10", "6"], "6");
+  target.elements.get("backupText").value = JSON.stringify(backup);
+  target.elements.get("importBtn").click();
+  assert.equal(target.elements.get("totalTag").textContent, "Total : 16");
+  assert.match(target.elements.get("backupStatus").textContent, /Import impossible/);
+});
+
 test("Le doublement normal en attente et terminé est sauvegardé puis restauré", () => {
   const storage = { value: null, getItem() { return this.value; }, setItem(key, value) { this.value = value; } };
   const app = createApp(["5", "6"], "6", { storage });
