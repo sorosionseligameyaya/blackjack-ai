@@ -84,3 +84,20 @@ test("La séparation refuse deux valeurs différentes",()=>{assert.equal(SplitHa
 test("Chaque main d'As reçoit une seule carte puis est verrouillée",()=>{let r=SplitHands.createSplitHands(["A","A"]);r=SplitHands.addCardToSplitHand(r.state,0,"K");assert.equal(r.state.hands[0].locked,true);assert.equal(SplitHands.addCardToSplitHand(r.state,0,"2").ok,false);const s=SplitHands.addCardToSplitHand(r.state,1,"5");assert.equal(s.state.hands[1].locked,true);});
 test("Une main séparée qui atteint 21 est verrouillée",()=>{let r=SplitHands.createSplitHands(["10","10"]);r=SplitHands.addCardToSplitHand(r.state,0,"A");assert.equal(r.state.hands[0].locked,true);});
 test("Retirer une carte ajoutée déverrouille la main",()=>{let r=SplitHands.createSplitHands(["8","8"]);r=SplitHands.addCardToSplitHand(r.state,0,"3");r=SplitHands.removeLastCard(r.state,0);assert.deepEqual(r.state.hands[0].cards,["8"]);assert.equal(r.state.hands[0].locked,false);});
+
+
+test("L'interface n'accède plus aux anciens champs de séparation supprimés", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.equal(html.includes('$("afterSplit")'), false);
+  assert.equal(html.includes('$("splitAces")'), false);
+  assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard\s*\}\)/);
+});
+
+test("La version affichée et la version API sont cohérentes en 0.8.0", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+  assert.match(html, /VERSION 0\.8\.0/);
+  assert.match(server, /version: '0\.8\.0'/);
+  assert.equal(pkg.version, "0.8.0");
+});
