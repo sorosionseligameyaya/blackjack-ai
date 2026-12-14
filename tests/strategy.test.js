@@ -183,3 +183,18 @@ test("Audit exhaustif des paires selon la stratégie S17 avec DAS", () => {
     });
   }
 });
+
+test("Les totaux durs de 18 à 21 restent contre toutes les cartes du croupier", () => {
+  const hands = {
+    18: ["10","5","3"],
+    19: ["10","6","3"],
+    20: ["10","7","3"],
+    21: ["10","8","3"]
+  };
+  for (const [total, cards] of Object.entries(hands)) {
+    for (const dealerCard of ["2","3","4","5","6","7","8","9","10","A"]) {
+      assert.equal(advice(cards,dealerCard).action,"RESTER",
+        `Total dur ${total} contre ${dealerCard}`);
+    }
+  }
+});
