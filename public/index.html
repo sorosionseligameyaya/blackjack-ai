@@ -173,8 +173,10 @@ function removeCard() {
 }
 function resetGame() {
   cards = [];
+  otherVisibleCards = [];
   splitState = null;
   activeSplitHand = 0;
+  renderVisibleCards();
   $("cardStatus").textContent = "Nouvelle main prête.";
   render();
 }
