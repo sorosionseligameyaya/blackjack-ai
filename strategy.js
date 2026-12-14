@@ -106,16 +106,17 @@ function analyzeHand(input = {}) {
       return result("TIRER", "17 souple : tire contre cette carte du croupier.", total, kind);
     }
     if (total === 18) {
-      if (dealer >= 2 && dealer <= 6) {
-        if (two) return doubleOr("18 souple contre 2 à 6.", "RESTER");
-        return result("RESTER", "Avec 18 souple après avoir tiré, reste contre 2 à 6 : le doublement n'est plus possible.", total, kind);
+      if (dealer === 2 || [7,8].includes(dealer)) {
+        return result("RESTER", "Avec 18 souple, reste contre 2, 7 ou 8 en règle S17.", total, kind);
       }
-      if ([7,8].includes(dealer)) return result("RESTER", "Avec 18 souple, reste contre 7 ou 8.", total, kind);
+      if (dealer >= 3 && dealer <= 6) {
+        if (two) return doubleOr("18 souple contre 3 à 6 en règle S17.", "RESTER");
+        return result("RESTER", "Avec 18 souple après un tirage, reste contre 3 à 6 : le doublement n'est plus possible.", total, kind);
+      }
       return result("TIRER", "Avec 18 souple, tire contre 9, 10 ou As.", total, kind);
     }
-    if (total === 19 && dealer === 6) {
-      if (two) return doubleOr("19 souple contre 6.", "RESTER");
-      return result("RESTER", "Avec 19 souple après avoir tiré, reste : le doublement n'est plus possible.", total, kind);
+    if (total === 19) {
+      return result("RESTER", "Avec 19 souple, reste : le doublement contre 6 concerne la variante H17, pas S17.", total, kind);
     }
     return result("RESTER", "Ta main souple vaut 19 ou plus : reste.", total, kind);
   }
