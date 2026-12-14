@@ -113,13 +113,13 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.6.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.7.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.6.0/);
-  assert.match(server, /version: '1.6.0'/);
-  assert.equal(pkg.version, "1.6.0");
+  assert.match(html, /VERSION 1.7.0/);
+  assert.match(server, /version: '1.7.0'/);
+  assert.equal(pkg.version, "1.7.0");
 });
 
 
@@ -315,13 +315,13 @@ test("Les opérations sur une main séparée ne modifient jamais l'état précé
   assert.deepEqual(result.state.hands[1].cards,["8"]);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.6.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.7.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.6.0/);
-  assert.match(server, /version: '1.6.0'/);
-  assert.equal(pkg.version, "1.6.0");
+  assert.match(html, /VERSION 1.7.0/);
+  assert.match(server, /version: '1.7.0'/);
+  assert.equal(pkg.version, "1.7.0");
 });
 
 
@@ -403,13 +403,13 @@ test("Les décisions de 11 dur contre As et de 18 souple contre 2 distinguent S1
   assert.equal(advice(["A","7"],"2").action,"RESTER");
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.6.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.7.0", () => {
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/VERSION 1.6.0/);
-  assert.match(server,/version: '1.6.0'/);
-  assert.equal(pkg.version,"1.6.0");
+  assert.match(html,/VERSION 1.7.0/);
+  assert.match(server,/version: '1.7.0'/);
+  assert.equal(pkg.version,"1.7.0");
 });
 
 
@@ -434,14 +434,14 @@ test("Le serveur expose le même profil de règles que le module central", () =>
   assert.match(server, /const BlackjackRules = require\('\.\/rules'\)/);
   assert.match(server, /rules: BlackjackRules/);
   assert.ok(server.includes("app.get('/rules.js'"));
-  assert.match(server, /version: '1.6.0'/);
+  assert.match(server, /version: '1.7.0'/);
 });
 
-test("L'interface affiche le profil centralisé et la version 1.6.0", () => {
+test("L'interface affiche le profil centralisé et la version 1.7.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.match(html, /id="rulesSummary"/);
   assert.match(html, /BlackjackRules\.summary/);
-  assert.match(html, /VERSION 1.6.0/);
+  assert.match(html, /VERSION 1.7.0/);
   assert.match(html, /src="\/rules\.js"/);
 });
 
@@ -529,7 +529,73 @@ test("V1.6 — les versions affichée, serveur et package sont synchronisées", 
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.6.0/);
-  assert.match(server, /version: '1.6.0'/);
-  assert.equal(pkg.version, "1.6.0");
+  assert.match(html, /VERSION 1.7.0/);
+  assert.match(server, /version: '1.7.0'/);
+  assert.equal(pkg.version, "1.7.0");
+});
+
+
+test("V1.7 — assurance non proposée si le croupier ne montre pas un As", () => {
+  const Insurance = require("../insurance");
+  const r = Insurance.calculateInsurance({playerCards:["10","7"],dealerCard:"6",rules:require("../rules")});
+  assert.equal(r.available,false);
+  assert.match(r.message,/pas proposée/i);
+});
+
+test("V1.7 — assurance négative avec six paquets frais et deux cartes basses", () => {
+  const Insurance = require("../insurance");
+  const r = Insurance.calculateInsurance({playerCards:["2","3"],dealerCard:"A",rules:require("../rules")});
+  assert.equal(r.available,true);
+  assert.equal(r.recommendation,"REFUSER L'ASSURANCE");
+  assert.ok(r.probability < 1/3);
+  assert.ok(r.expectedValue < 0);
+});
+
+test("V1.7 — probabilité recalculée selon les cartes valant dix déjà visibles", () => {
+  const Insurance = require("../insurance");
+  const rules=require("../rules");
+  const none=Insurance.calculateInsurance({playerCards:["2","3"],dealerCard:"A",rules});
+  const one=Insurance.calculateInsurance({playerCards:["K","3"],dealerCard:"A",rules});
+  assert.ok(one.probability < none.probability);
+});
+
+test("V1.7 — un blackjack naturel compare Even Money à la valeur attendue du 3:2", () => {
+  const Insurance = require("../insurance");
+  const r=Insurance.calculateInsurance({playerCards:["A","K"],dealerCard:"A",rules:require("../rules")});
+  assert.equal(r.naturalBlackjack,true);
+  assert.equal(r.recommendation,"REFUSER EVEN MONEY");
+  assert.ok(r.naturalExpectedValue > 1);
+});
+
+test("V1.7 — une main issue d'une séparation n'est pas un blackjack naturel", () => {
+  const Insurance = require("../insurance");
+  const r=Insurance.calculateInsurance({playerCards:["A","K"],dealerCard:"A",afterSplit:true,rules:require("../rules")});
+  assert.equal(r.naturalBlackjack,false);
+  assert.equal(r.recommendation,"REFUSER L'ASSURANCE");
+});
+
+test("V1.7 — profil invalide ou cartes invalides refusés proprement", () => {
+  const Insurance = require("../insurance");
+  assert.equal(Insurance.calculateInsurance({playerCards:["X"],dealerCard:"A",rules:require("../rules")}).available,false);
+  assert.equal(Insurance.calculateInsurance({playerCards:["2"],dealerCard:"A",rules:{}}).available,false);
+});
+
+test("V1.7 — calcul respecte le nombre de paquets et le paiement d'assurance du profil", () => {
+  const Insurance = require("../insurance");
+  const rules={...require("../rules"),decks:1,insurancePayout:"2:1"};
+  const r=Insurance.calculateInsurance({playerCards:["2","3"],dealerCard:"A",rules});
+  assert.equal(r.decks,1);
+  assert.equal(r.available,true);
+});
+
+test("V1.7 — serveur et interface chargent le calculateur d'assurance et synchronisent la version", () => {
+  const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+  const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
+  const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
+  assert.match(html,/src="\/insurance\.js"/);
+  assert.match(html,/BlackjackInsurance\.calculateInsurance/);
+  assert.match(html,/VERSION 1\.7\.0/);
+  assert.match(server,/app\.get\('\/insurance\.js'/);
+  assert.match(server,/version: '1\.7\.0'/);
+  assert.equal(pkg.version,"1.7.0");
 });
