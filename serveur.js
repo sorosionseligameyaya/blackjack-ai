@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const BlackjackRules = require('./rules');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -18,7 +19,8 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '1.3.0'
+    version: '1.4.0',
+    rules: BlackjackRules
   });
 });
 
