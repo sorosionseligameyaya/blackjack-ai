@@ -54,6 +54,16 @@ for (const [cards,dealer,expected,options={}] of cases) {
   });
 }
 
+test("Un 18 souple après un tirage reste contre 3 à 6", () => {
+  assert.equal(advice(["A","2","5"],"3").action,"RESTER");
+  assert.equal(advice(["A","2","5"],"6").action,"RESTER");
+});
+test("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
+  assert.equal(advice(["A","2","5"],"9").action,"TIRER");
+  assert.equal(advice(["A","2","5"],"10").action,"TIRER");
+  assert.equal(advice(["A","2","5"],"A").action,"TIRER");
+});
+
 test("Une main vide demande les cartes", () => {
   assert.equal(advice([],"2").action,"AJOUTE TES CARTES");
 });
@@ -97,7 +107,7 @@ test("La version affichée et la version API sont cohérentes en 0.8.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 0\.8\.0/);
-  assert.match(server, /version: '0\.8\.0'/);
+  assert.match(html, /VERSION 0.9.0/);
+  assert.match(server, /version: '0.9.0'/);
   assert.equal(pkg.version, "0.8.0");
 });
