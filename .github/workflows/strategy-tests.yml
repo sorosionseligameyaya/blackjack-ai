@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - blackjack-ai-v0-4
+      - blackjack-ai-v0-6-audit
   pull_request:
     branches:
       - main
@@ -21,5 +22,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Run syntax checks
+        run: npm run check
       - name: Run strategy tests
         run: npm test

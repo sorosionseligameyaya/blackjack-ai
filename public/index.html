@@ -22,8 +22,10 @@ h2{font-size:17px;margin:0;font-weight:750}
 label{display:block;color:#d4ded6;font-size:13px;margin:13px 0 6px}
 select{width:100%;min-height:47px;padding:11px 13px;border-radius:10px;background:#0e1712;color:#fff;border:1px solid #3b5444;font-size:16px;outline:none}
 select:focus,button:focus-visible{border-color:var(--gold);outline:2px solid #e8bd5940;outline-offset:2px}
+textarea{width:100%;min-height:110px;margin-top:12px;padding:11px;border-radius:10px;background:#0e1712;color:#fff;border:1px solid #3b5444;font:12px/1.5 ui-monospace,monospace;resize:vertical}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer;transition:transform .12s,filter .12s}
 button:active{transform:scale(.98)}
+#startSplitBtn{width:100%;margin-top:12px}
 .primary{background:linear-gradient(135deg,#f1d17e,#d9a83b);color:#17170f}
 .secondary{background:#304437;color:#eef5ef;border:1px solid #486451}
 .danger{background:#482b2b;color:#ffd9d5;border:1px solid #754343}
@@ -33,6 +35,8 @@ button:active{transform:scale(.98)}
 .playing-card{display:grid;place-items:center;width:43px;height:55px;border-radius:8px;background:linear-gradient(150deg,#fff,#e7eee8);color:#17221a;font-weight:850;font-size:18px;box-shadow:0 3px 8px #0005}
 .empty{color:#839489;font-size:13px}
 .grid-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.grid-three button{font-size:12px;padding:10px 5px;overflow-wrap:anywhere}
 .result{border-color:#6c592f;background:linear-gradient(145deg,#1e2a1e,#121b15);padding:20px}
 .result-label{font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center}
 .action{font-size:clamp(25px,7vw,31px);font-weight:900;color:var(--gold);text-align:center;margin:9px 0 7px}
@@ -57,6 +61,18 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 </header>
 
 <section class="panel">
+<div class="panel-head"><h2>Positions de jeu</h2><span class="step">3 MAXIMUM</span></div>
+<div class="grid-three">
+<button class="secondary" type="button" id="spot0Btn">Position 1 · vide</button>
+<button class="secondary" type="button" id="spot1Btn">Position 2 · vide</button>
+<button class="secondary" type="button" id="spot2Btn">Position 3 · vide</button>
+</div>
+<button class="danger" type="button" id="resetAllSpotsBtn" style="width:100%;margin-top:10px">Réinitialiser les 3 positions</button>
+<div class="note" style="margin-top:10px">Chaque position garde ses propres cartes et ses éventuelles mains séparées.</div>
+<div class="status" id="storageStatus" role="status" aria-live="polite">Vérification de la sauvegarde locale…</div>
+</section>
+
+<section class="panel">
 <div class="panel-head"><h2>1. Tes cartes</h2><span class="step">JOUEUR</span></div>
 <div id="cards" class="cards" aria-live="polite"><span class="empty">Aucune carte sélectionnée.</span></div>
 <label for="newCard">Choisir une carte</label>
@@ -68,7 +84,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <button class="secondary" type="button" id="removeBtn">Retirer la dernière</button>
 <button class="danger" type="button" id="resetBtn">Nouvelle main</button>
 </div>
-<div id="cardStatus" class="status" role="status"></div>
+<div id="cardStatus" role="status" aria-live="polite" class="status" role="status"></div>
 </section>
 
 <section class="panel">
@@ -76,7 +92,10 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <label for="dealer">Carte visible</label>
 <select id="dealer"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option><option value="A">As</option></select>
 <div class="info"><strong>Règles NetEnt Classic Blackjack Touch :</strong> 6 paquets · croupier reste sur tous les 17 (S17) · blackjack 3:2 · assurance 2:1 · doublement sur les deux premières cartes, y compris après séparation, sauf après séparation des As · une séparation par emplacement · As séparés : une carte chacun · cartes remélangées avant chaque manche · aucun abandon indiqué dans le règlement.</div>
-<div class="info">Le jeu permet jusqu'à trois emplacements de pari. BLACKJACK AI conseille une seule main à la fois et ne suit pas automatiquement les mains séparées.</div>
+<div class="info">Le jeu permet jusqu'à trois emplacements de pari. BLACKJACK AI suit les deux mains après séparation, une main active à la fois.</div>
+<div class="note">Les paris secondaires Perfect Pairs et 21+3 ne sont pas analysés par BLACKJACK AI.</div>
+<div class="note">L’abandon n’est pas proposé dans le profil de règles utilisé.</div>
+<div class="note">Aide à la stratégie de base uniquement : pas de comptage de cartes, de calcul de probabilités, de mises ou de gains. Aucune recommandation ne garantit un résultat.</div>
 <label for="splitAces">Cette main vient-elle d'une séparation de deux As ?</label>
 <select id="splitAces"><option value="no" selected>Non</option><option value="yes">Oui — une seule carte a été distribuée</option></select>
 </section>
@@ -86,6 +105,17 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div id="action" class="action">AJOUTE TES CARTES</div>
 <div id="details" class="details">Sélectionne tes cartes et la carte visible du croupier pour obtenir une recommandation.</div>
 <div class="meta"><span id="totalTag" class="pill">Total : —</span><span id="handTag" class="pill">Type : —</span></div>
+<button class="primary" type="button" id="startSplitBtn" hidden>Suivre les deux mains séparées</button>
+</section>
+
+<section class="panel" id="splitManager" hidden>
+<div class="panel-head"><h2>Suivi des mains séparées</h2><span class="step">V0.7</span></div>
+<div class="grid-two">
+<button class="secondary" type="button" id="splitHand0Btn">Main 1</button>
+<button class="secondary" type="button" id="splitHand1Btn">Main 2</button>
+</div>
+<div class="info" id="splitStatus" role="status" aria-live="polite" aria-live="polite">Sélectionne une main pour la jouer.</div>
+<button class="primary" type="button" id="finishHandBtn">Terminer cette main</button>
 </section>
 
 <section class="panel">
@@ -94,23 +124,166 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 </section>
 
 <section class="panel">
+<div class="panel-head"><h2>Sauvegarde et transfert</h2><span class="step">V2.0</span></div>
+<div class="note">Exporte la session pour la transférer vers un autre téléphone. Sur l'autre appareil, colle le texte ici puis importe-le.</div>
+<label for="backupText">Texte de sauvegarde à copier ou importer</label>
+<textarea id="backupText" rows="5" placeholder="Le texte de sauvegarde apparaîtra ici ou peut être collé ici."></textarea>
+<div class="actions">
+<button class="secondary" type="button" id="exportBtn">Exporter la session</button>
+<button class="primary" type="button" id="importBtn">Importer la session</button>
+<button class="secondary" type="button" id="copyBackupBtn">Copier la sauvegarde</button>
+</div>
+<div class="status" id="backupStatus" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel">
 <h2 style="margin-bottom:10px">À savoir</h2>
 <ul class="rule-list">
 <li>Le conseil repose sur une stratégie de base de référence pour 6 jeux ; certaines décisions varient selon les règles exactes de la table.</li>
 <li>« Doubler » signifie doubler si autorisé ; sinon, applique l'alternative indiquée.</li>
-<li>Après « séparer », cette version ne suit pas encore deux mains simultanément : saisis séparément les cartes de la main jouée.</li>
+<li>Choisis une position parmi les trois, puis ajoute les cartes de cette main.</li>
+<li>Si le conseil est « SÉPARER », active « Suivre les deux mains séparées », puis passe de Main 1 à Main 2.</li>
+<li>Si le conseil est « DOUBLER », confirme le doublement puis ajoute exactement une carte. Si tu ne doubles pas, ajoute simplement une carte pour continuer.</li>
+<li>Quand tu décides de rester, appuie sur « Terminer cette main ». Une main à 21, dépassée ou après séparation des As est verrouillée automatiquement.</li>
+<li>« Nouvelle main » réinitialise seulement la position active. « Réinitialiser les 3 positions » efface toute la table.</li>
+<li>Après « séparer », chaque main est suivie indépendamment. Les As séparés reçoivent une seule carte chacun.</li>
 <li>Le comptage des cartes restantes et les écarts de stratégie ne sont pas calculés.</li>
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.5 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 6.0 — NETENT CLASSIC
+<!-- Independent state for all three betting positions --><br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script>
 "use strict";
 let cards = [];
+let activeSpot = 0;
+let spotStates = [null, null, null];
+let splitHands = null;
+let activeSplitHand = 0;
+let splitAceMode = false;
+let splitFinished = [false, false];
+let doublePending = [false, false];
+let normalDoublePending = false;
+let normalDoubleUsed = false;
+// v0.8: a split hand can be finished, or doubled with exactly one final card.
+// Regression: a completed hand cannot receive another card.
+// v0.7: split hands are tracked independently; split aces receive one card each.
 let currentRuleNote = "";
+const STORAGE_KEY = "blackjack-ai-session-v1";
+// v1.6: positions, split hands and dealer card survive a page reload.
 const $ = id => document.getElementById(id);
+// v1.8: pending doubles and finished hands are restored from browser storage.
+// Regression: restored controls remain ready for the next user action.
+// v2.2: legacy local saves remain readable; unknown backup schemas are rejected.
+// v2.4: reject internally inconsistent or impossible imported split-hand states.
+// v3.0: every ordered two-card hand is checked against all thirteen dealer ranks.
+function validSavedSession(saved){
+  const validCards=list=>Array.isArray(list)&&list.length<=12&&list.every(card=>["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card));
+  const validState=state=>{
+    if(state===null)return true;
+    if(!state||!validCards(state.cards)||
+      (state.normalDoublePending!==undefined&&typeof state.normalDoublePending!=="boolean")||
+      (state.normalDoubleUsed!==undefined&&typeof state.normalDoubleUsed!=="boolean")||
+      !Number.isInteger(state.activeSplitHand)||
+      state.activeSplitHand<0||state.activeSplitHand>1||typeof state.splitAceMode!=="boolean"||
+      !Array.isArray(state.splitFinished)||state.splitFinished.length!==2||
+      !state.splitFinished.every(value=>typeof value==="boolean")||!Array.isArray(state.doublePending)||
+      state.doublePending.length!==2||!state.doublePending.every(value=>typeof value==="boolean")||
+      !["yes","no"].includes(state.splitAcesValue))return false;
+    if(state.splitHands===null){
+      const pending=state.normalDoublePending===true,used=state.normalDoubleUsed===true;
+      return state.activeSplitHand===0&&!state.splitAceMode&&
+        state.splitFinished.every(value=>!value)&&state.doublePending.every(value=>!value)&&
+        !(pending&&used)&&(!pending||state.cards.length===2)&&(!used||state.cards.length===3);
+    }
+    if(state.normalDoublePending===true||state.normalDoubleUsed===true)return false;
+    if(!Array.isArray(state.splitHands)||state.splitHands.length!==2||!state.splitHands.every(hand=>validCards(hand)&&hand.length>=1))return false;
+    const firstValue=card=>card==="A"?11:["J","Q","K"].includes(card)?10:Number(card);
+    if(firstValue(state.splitHands[0][0])!==firstValue(state.splitHands[1][0]))return false;
+    const areSplitAces=state.splitHands.every(hand=>hand[0]==="A");
+    if(state.splitAceMode!==areSplitAces)return false;
+    if(state.cards.join("|")!==state.splitHands[state.activeSplitHand].join("|"))return false;
+    if(state.splitAceMode){
+      if(state.splitAcesValue!=="yes"||state.splitHands.some(hand=>hand.length>2))return false;
+    }else if(state.splitAcesValue!=="no")return false;
+    for(let i=0;i<2;i++){
+      if(state.splitFinished[i]&&state.splitHands[i].length<2)return false;
+      if(state.doublePending[i]&&(state.splitAceMode||state.splitHands[i].length!==2||state.splitFinished[i]))return false;
+    }
+    return true;
+  };
+  return !!saved&&(saved.schemaVersion===undefined||saved.schemaVersion===1)&&
+    Array.isArray(saved.spotStates)&&saved.spotStates.length===3&&saved.spotStates.every(validState)&&
+    Number.isInteger(saved.activeSpot)&&saved.activeSpot>=0&&saved.activeSpot<=2&&
+    ["2","3","4","5","6","7","8","9","10","J","Q","K","A"].includes(saved.dealer);
+}
+function applySavedSession(saved){
+  spotStates=saved.spotStates.map(state=>state===null?null:{
+    cards:[...state.cards],splitHands:state.splitHands?state.splitHands.map(hand=>[...hand]):null,
+    activeSplitHand:state.activeSplitHand,splitAceMode:state.splitAceMode,
+    splitFinished:[...state.splitFinished],doublePending:[...state.doublePending],normalDoublePending:state.normalDoublePending===true,normalDoubleUsed:state.normalDoubleUsed===true,splitAcesValue:state.splitAcesValue
+  });
+  activeSpot=saved.activeSpot;loadSpot(activeSpot);$("dealer").value=saved.dealer;
+}
+function saveSession(){
+  if(typeof localStorage==="undefined"){
+    $("storageStatus").textContent="Sauvegarde locale indisponible dans ce navigateur.";
+    return false;
+  }
+  try{
+    spotStates[activeSpot]=spotSnapshot();
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:1,activeSpot,spotStates,dealer:$("dealer").value}));
+    $("storageStatus").textContent="Sauvegarde locale active sur cet appareil.";
+    return true;
+  }catch(error){
+    $("storageStatus").textContent="Sauvegarde locale indisponible : stockage du navigateur bloqué.";
+    return false;
+  }
+}
+function restoreSession(){
+  if(typeof localStorage==="undefined")return;
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    const saved=JSON.parse(raw);if(validSavedSession(saved))applySavedSession(saved);
+  }catch(error){}
+}
+// v2.0: JSON backups can move a complete table session between devices.
+function exportSession(){
+  saveCurrentSpot();
+  const backup={schemaVersion:1,activeSpot,spotStates,dealer:$("dealer").value};
+  $("backupText").value=JSON.stringify(backup);
+  $("backupStatus").textContent="Sauvegarde exportée. Copie le texte pour le conserver ou le transférer.";
+}
+function importSession(){
+  try{
+    const saved=JSON.parse($("backupText").value);
+    if(!validSavedSession(saved))throw new Error("Sauvegarde invalide");
+    applySavedSession(saved);render();
+    $("backupStatus").textContent="Sauvegarde importée avec succès.";
+    $("cardStatus").textContent="Session importée.";
+  }catch(error){
+    $("backupStatus").textContent="Import impossible : texte invalide ou incompatible.";
+  }
+}
+// v2.1: clipboard copy uses a text-selection fallback for mobile browsers.
+// v2.3: both clipboard API and manual mobile selection paths are covered.
+function copyBackup(){
+  if(!$("backupText").value)exportSession();
+  const field=$("backupText");
+  if(typeof navigator!=="undefined"&&navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(field.value).then(()=>{
+      $("backupStatus").textContent="Sauvegarde copiée dans le presse-papiers.";
+    }).catch(()=>{
+      field.focus?.();field.select?.();
+      $("backupStatus").textContent="Sélectionne le texte puis choisis Copier dans le menu du téléphone.";
+    });
+  }else{
+    field.focus?.();field.select?.();
+    $("backupStatus").textContent="Texte sélectionné : choisis Copier dans le menu du téléphone.";
+  }
+}
 function cardValue(card){if(card==="A")return 11;if(["K","Q","J"].includes(card))return 10;return Number(card);}
 function handInfo(hand){
   let total=hand.reduce((s,c)=>s+cardValue(c),0), aces=hand.filter(c=>c==="A").length;
@@ -122,19 +295,162 @@ function show(action,reason,total=null,type=null){
   $("action").textContent=action;$("details").textContent=reason+currentRuleNote;
   $("totalTag").textContent="Total : "+(total===null?"—":total);
   $("handTag").textContent="Type : "+(type||"—");
+  $("startSplitBtn").hidden=action!=="SÉPARER"||!!splitHands;
 }
+function spotSnapshot(){
+  return {cards:[...cards],splitHands:splitHands?splitHands.map(hand=>[...hand]):null,activeSplitHand,splitAceMode,splitFinished:[...splitFinished],doublePending:[...doublePending],normalDoublePending,normalDoubleUsed,splitAcesValue:$("splitAces").value};
+}
+function saveCurrentSpot(){spotStates[activeSpot]=spotSnapshot();}
+function loadSpot(index){
+  const state=spotStates[index];
+  if(!state){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];normalDoublePending=false;normalDoubleUsed=false;}
+  else{
+    splitHands=state.splitHands?state.splitHands.map(hand=>[...hand]):null;
+    activeSplitHand=state.activeSplitHand;splitAceMode=state.splitAceMode;
+    splitFinished=[...state.splitFinished];doublePending=[...state.doublePending];
+    normalDoublePending=state.normalDoublePending===true;normalDoubleUsed=state.normalDoubleUsed===true;
+    cards=splitHands?splitHands[activeSplitHand]:[...state.cards];
+  }
+  $("splitAces").value=state&&state.splitAcesValue?state.splitAcesValue:(splitAceMode?"yes":"no");
+}
+function switchSpot(index){
+  if(!Number.isInteger(index)||index<0||index>2||index===activeSpot)return;
+  saveCurrentSpot();activeSpot=index;loadSpot(index);
+  $("cardStatus").textContent="Position "+(index+1)+" sélectionnée.";render();
+}
+// v1.2: every betting position shows its current total and completion state.
+// Regression: a hand marked as standing receives a completion checkmark.
+function summarizeSpot(state){
+  if(!state)return "vide";
+  if(state.splitHands){
+    return state.splitHands.map((hand,index)=>{
+      const total=handInfo(hand).total;
+      const locked=state.splitFinished[index]||total>=21||(state.splitAceMode&&hand.length>=2);
+      return (hand.join("+")||"…")+"="+total+(locked?" ✓":" …");
+    }).join(" / ");
+  }
+  return state.cards.length?state.cards.join("+")+"="+handInfo(state.cards).total+((state.normalDoubleUsed||handInfo(state.cards).total>=21)?" ✓":" …"):"vide";
+}
+// v1.9: render updates the active-hand controls after recalculating advice.
 function render(){
+  for(let i=0;i<3;i++){
+    const state=i===activeSpot?spotSnapshot():spotStates[i];
+    const summary=summarizeSpot(state);
+    $("spot"+i+"Btn").textContent="Position "+(i+1)+" · "+summary+(i===activeSpot?" · active":"");
+    $("spot"+i+"Btn").setAttribute("aria-pressed",String(i===activeSpot));
+  }
   const area=$("cards");area.replaceChildren();
   if(!cards.length){const span=document.createElement("span");span.className="empty";span.textContent="Aucune carte sélectionnée.";area.appendChild(span);}
   else cards.forEach(card=>{const el=document.createElement("div");el.className="playing-card";el.textContent=card;area.appendChild(el);});
+  $("splitManager").hidden=!splitHands;
+  $("splitAces").disabled=!!splitHands;
+  if(splitHands){
+    const info0=handInfo(splitHands[0]),info1=handInfo(splitHands[1]);
+    $("splitHand0Btn").textContent="Main 1 · "+splitHands[0].join("+")+" ("+info0.total+")"+(activeSplitHand===0?" · active":"")+(handLocked(0)?" · terminée":" · en cours");
+    $("splitHand1Btn").textContent="Main 2 · "+splitHands[1].join("+")+" ("+info1.total+")"+(activeSplitHand===1?" · active":"")+(handLocked(1)?" · terminée":" · en cours");
+    $("splitHand0Btn").setAttribute("aria-pressed",String(activeSplitHand===0));
+    $("splitHand1Btn").setAttribute("aria-pressed",String(activeSplitHand===1));
+    $("splitStatus").textContent=splitAceMode?"As séparés : une seule carte supplémentaire par main. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Ajoute la carte manquante."):"Les deux mains sont indépendantes. "+(handLocked(activeSplitHand)?"Cette main est terminée.":"Joue cette main, puis termine-la ou confirme son doublement." );
+  }
   analyze();
+  const canCancelDouble=splitHands?!!doublePending[activeSplitHand]:(normalDoublePending||normalDoubleUsed);
+  $("removeBtn").textContent=canCancelDouble?"Annuler le doublement":"Retirer la dernière carte";
+  if(!splitHands){
+    const canDouble=cards.length===2&&$("action").textContent==="DOUBLER"&&!normalDoubleUsed;
+    $("finishHandBtn").hidden=!(canDouble||normalDoublePending);
+    $("finishHandBtn").disabled=normalDoublePending;
+    $("finishHandBtn").textContent=normalDoublePending?"Doublement confirmé — ajoute une carte":"Confirmer le doublement";
+  }
+  if(splitHands){
+    $("finishHandBtn").hidden=handLocked(activeSplitHand)||cards.length<2;
+    $("finishHandBtn").disabled=!!doublePending[activeSplitHand];
+    $("finishHandBtn").textContent=doublePending[activeSplitHand]?"Doublement confirmé — ajoute une carte":$("action").textContent==="DOUBLER"?"Confirmer le doublement":"Terminer cette main";
+  }
+  saveSession();
 }
+function handLocked(index=activeSplitHand){
+  if(!splitHands)return normalDoubleUsed||(!cards.length?false:handInfo(cards).total>=21);
+  if(splitFinished[index])return true;
+  const hand=splitHands[index],info=handInfo(hand);
+  return info.total>=21||(splitAceMode&&hand.length>=2);
+}
+// v1.4: prevent extra draws after a completed or busted hand.
+// Regression: stop at 21 before accepting another card.
+// v1.5: on-screen guidance covers all positions and post-split actions.
+// Regression: the help text matches the actual interface labels.
 function addCard(){
+  if(!splitHands&&normalDoubleUsed){$("cardStatus").textContent="Doublement terminé : aucune carte supplémentaire.";return;}
+  if(!splitHands&&normalDoublePending){
+    if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte.";return;}
+    cards.push($("newCard").value);normalDoublePending=false;normalDoubleUsed=true;
+    $("cardStatus").textContent="Carte du doublement ajoutée : cette main est terminée.";render();return;
+  }
+  if(splitHands&&handLocked(activeSplitHand)){$("cardStatus").textContent="Cette main est terminée : aucune carte supplémentaire.";return;}
+  if(!splitHands&&cards.length&&handInfo(cards).total>=21){$("cardStatus").textContent="Main terminée : aucun tirage supplémentaire.";return;}
+  if($("splitAces").value==="yes"&&cards.length>=2){$("cardStatus").textContent="Après séparation des As, une seule carte supplémentaire est autorisée.";return;}
   if(cards.length>=12){$("cardStatus").textContent="Limite de 12 cartes atteinte. Vérifie ta saisie.";return;}
-  cards.push($("newCard").value);$("cardStatus").textContent="Carte ajoutée.";render();
+  // A legal blackjack hand reaches 21 before exceeding this safety cap.
+  cards.push($("newCard").value);
+  if(splitHands&&doublePending[activeSplitHand]){doublePending[activeSplitHand]=false;splitFinished[activeSplitHand]=true;$("cardStatus").textContent="Carte du doublement ajoutée : cette main est terminée.";}else{$("cardStatus").textContent="Carte ajoutée.";}
+  render();
 }
-function removeCard(){if(cards.length)cards.pop();$("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();}
-function resetGame(){cards=[];$("cardStatus").textContent="Nouvelle main prête.";render();}
+// Guardrails: split hands keep their original card; pending doubles can be cancelled.
+// Regression: removing cards never removes the original split card.
+// v1.0: the 6-deck S17 strategy is checked across all hard, soft and pair rows.
+function removeCard(){
+  if(!splitHands&&normalDoublePending){
+    normalDoublePending=false;$("cardStatus").textContent="Doublement annulé : tu peux choisir une autre action.";render();return;
+  }
+  if(!splitHands&&normalDoubleUsed){
+    if(cards.length>2)cards.pop();normalDoubleUsed=false;
+    $("cardStatus").textContent="Doublement annulé : tu peux rejouer cette main.";render();return;
+  }
+  if(splitHands&&doublePending[activeSplitHand]){
+    doublePending[activeSplitHand]=false;
+    $("cardStatus").textContent="Doublement annulé : tu peux choisir une autre action.";
+    render();return;
+  }
+  if(splitHands&&cards.length<=1){$("cardStatus").textContent="La carte initiale de cette main séparée ne peut pas être retirée.";return;}
+  if(cards.length){cards.pop();if(splitHands)splitFinished[activeSplitHand]=false;}
+  $("cardStatus").textContent=cards.length?"Dernière carte retirée.":"La main est vide.";render();
+}
+function resetGame(){cards=[];splitHands=null;activeSplitHand=0;splitAceMode=false;splitFinished=[false,false];doublePending=[false,false];normalDoublePending=false;normalDoubleUsed=false;spotStates[activeSpot]=null;$("splitAces").value="no";$("cardStatus").textContent="Nouvelle main prête sur la position "+(activeSpot+1)+".";render();}
+// v1.3: reset one position or clear all three positions independently.
+function resetAllSpots(){
+  cards=[];activeSpot=0;spotStates=[null,null,null];splitHands=null;activeSplitHand=0;splitAceMode=false;
+  splitFinished=[false,false];doublePending=[false,false];normalDoublePending=false;normalDoubleUsed=false;$("splitAces").value="no";
+  $("cardStatus").textContent="Les trois positions ont été réinitialisées.";render();
+}
+function startSplit(){
+  if(splitHands||cards.length!==2||$("action").textContent!=="SÉPARER")return;
+  const pair=[...cards];
+  splitAceMode=pair[0]==="A"&&pair[1]==="A";
+  splitHands=[[pair[0]],[pair[1]]];activeSplitHand=0;splitFinished=[false,false];doublePending=[false,false];normalDoublePending=false;normalDoubleUsed=false;cards=splitHands[0];
+  $("splitAces").value=splitAceMode?"yes":"no";
+  $("cardStatus").textContent="Séparation créée : ajoute une carte à chaque main.";
+  render();
+}
+function selectSplitHand(index){
+  if(!splitHands||![0,1].includes(index))return;
+  activeSplitHand=index;cards=splitHands[index];$("splitAces").value=splitAceMode?"yes":"no";render();
+}
+// v2.6: a split position cannot be closed before its mandatory second card.
+function finishActiveHand(){
+  if(!splitHands){
+    if(normalDoubleUsed||normalDoublePending||cards.length!==2||$("action").textContent!=="DOUBLER")return;
+    normalDoublePending=true;$("cardStatus").textContent="Doublement confirmé : ajoute exactement une carte.";render();return;
+  }
+  if(handLocked(activeSplitHand)||doublePending[activeSplitHand])return;
+  if(cards.length<2){$("cardStatus").textContent="Ajoute la deuxième carte obligatoire de cette main avant de la terminer.";return;}
+  if($("action").textContent==="DOUBLER"){
+    doublePending[activeSplitHand]=true;
+    $("cardStatus").textContent="Doublement confirmé : ajoute exactement une carte.";
+  }else{
+    splitFinished[activeSplitHand]=true;
+    $("cardStatus").textContent="Main "+(activeSplitHand+1)+" terminée.";
+  }
+  render();
+}
 function pairAdvice(rank,dealer){
   if(rank===11||rank===8)return true;
   if(rank===10||rank===5)return false;
@@ -148,16 +464,18 @@ function pairAdvice(rank,dealer){
 function doubleOr(action,alternative,reason){const info=handInfo(cards);show(action,reason+" Si le doublement n'est pas autorisé : "+alternative+".",info.total,info.soft?"Souple":"Dure");}
 function analyze(){
   const dealerCard=$("dealer").value,dealer=cardValue(dealerCard);
-  $("insurance").textContent=dealerCard==="A"?"ÉVITER L'ASSURANCE : elle est défavorable à long terme dans cette variante. Les cartes sont remélangées avant chaque manche.":"Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
+  $("insurance").textContent=dealerCard==="A"?"ÉVITER L'ASSURANCE : elle est défavorable à long terme. Le règlement consulté décrit le contrôle de la carte cachée pour 10, Valet, Dame et Roi ; le moment du contrôle avec un As n'est pas explicite. Les décisions contre As restent à confirmer selon le comportement exact de la table.":"Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
   currentRuleNote="";
   if(!cards.length){show("AJOUTE TES CARTES","Sélectionne tes cartes et la carte visible du croupier.");return;}
   const {total,soft}=handInfo(cards),two=cards.length===2;
   const kind=soft?"Souple": "Dure";
-  if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",21,"Naturelle");return;}
   if(total>21){show("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.",total,kind);return;}
+  if(normalDoubleUsed){show("RESTER","Après un doublement, une seule carte supplémentaire a été reçue : la main est terminée.",total,kind);return;}
+  if($("splitAces").value==="yes"&&cards.length===1){show("AJOUTE LA CARTE","Après séparation des As, cette main attend sa carte supplémentaire unique.",total,kind);return;}
+  if($("splitAces").value==="yes"&&cards.length>=2){show("RESTER","Après séparation des As, cette main a reçu sa seule carte supplémentaire. Même si elle totalise 21 avec une carte valant 10, ce n’est pas un blackjack naturel : arrête-toi.",total,kind);return;}
+  if(two&&((cards[0]==="A"&&cardValue(cards[1])===10)||(cards[1]==="A"&&cardValue(cards[0])===10))){show("BLACKJACK NATUREL","As + carte valant 10 : blackjack naturel. Paiement 3:2 si le croupier n'a pas aussi un blackjack ; sinon, c'est une égalité.",21,"Naturelle");return;}
   if(total===21){show("RESTER","Tu as 21. Ne tire plus de carte.",total,kind);return;}
-  if($("splitAces").value==="yes"&&cards.length>=2){show("RESTER","Après séparation des As, le règlement NetEnt distribue une seule carte supplémentaire à chaque As ; la main doit ensuite s'arrêter.",total,kind);return;}
-  if(two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
+  if(!splitHands&&two&&cardValue(cards[0])===cardValue(cards[1])&&pairAdvice(cardValue(cards[0]),dealer)){
     let reason="La stratégie de base recommande de séparer cette paire.";
     if(cards[0]==="A")reason+=" Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
     else reason+=" Le doublement après séparation est autorisé par les règles NetEnt, sauf après séparation des As. Après la séparation, joue chaque main indépendamment.";
@@ -177,13 +495,20 @@ function analyze(){
       if(two&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","TIRER","17 souple contre 3 à 6.");return;}
       show("TIRER","17 souple : tire contre cette carte du croupier.",total,kind);return;
     }
-    if(total===18){
+    // v3.1: three-card soft 18 stands against dealer 3 through 6 when doubling is unavailable.
+// Exhaustive matrix excludes impossible extra draws after a natural blackjack.
+  if(total===18){
       if(two&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","RESTER","18 souple contre 3 à 6.");return;}
+      if(dealer>=3&&dealer<=6){show("RESTER","Sans doublement possible, reste avec 18 souple contre 3 à 6.",total,kind);return;}
       if([2,7,8].includes(dealer)){show("RESTER","Avec 18 souple, reste contre 2, 7 ou 8.",total,kind);return;}
       show("TIRER","Avec 18 souple, tire contre 9, 10 ou As.",total,kind);return;
     }
     
     show("RESTER","Ta main souple vaut 19 ou plus : reste.",total,kind);return;
+  }
+  if(two&&total===9&&dealer>=3&&dealer<=6){
+    doubleOr("DOUBLER","TIRER","Avec 9, double contre 3 à 6.");
+    return;
   }
   if(two&&total===11){
     if(dealer===11){show("TIRER","Avec 11 contre un As, tire selon la stratégie de base de référence S17.",total,kind);return;}
@@ -191,16 +516,27 @@ function analyze(){
     return;
   }
   if(two&&total===10&&dealer>=2&&dealer<=9){doubleOr("DOUBLER","TIRER","Avec 10, double contre 2 à 9.");return;}
-  if(two&&total===9&&dealer>=3&&dealer<=6){doubleOr("DOUBLER","TIRER","Avec 9, double contre 3 à 6.");return;}
   if(total>=17){show("RESTER","Avec 17 ou plus, reste.",total,kind);return;}
   if(total>=13&&total<=16&&dealer>=2&&dealer<=6){show("RESTER","Avec 13 à 16, reste contre 2 à 6.",total,kind);return;}
   if(total===12&&dealer>=4&&dealer<=6){show("RESTER","Avec 12, reste contre 4, 5 ou 6.",total,kind);return;}
   show("TIRER","La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.",total,kind);
 }
+$("spot0Btn").addEventListener("click",()=>switchSpot(0));
+$("spot1Btn").addEventListener("click",()=>switchSpot(1));
+$("spot2Btn").addEventListener("click",()=>switchSpot(2));
+$("resetAllSpotsBtn").addEventListener("click",resetAllSpots);
 $("addBtn").addEventListener("click",addCard);
 $("removeBtn").addEventListener("click",removeCard);
 $("resetBtn").addEventListener("click",resetGame);
-["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",analyze));
+$("startSplitBtn").addEventListener("click",startSplit);
+$("splitHand0Btn").addEventListener("click",()=>selectSplitHand(0));
+$("splitHand1Btn").addEventListener("click",()=>selectSplitHand(1));
+$("finishHandBtn").addEventListener("click",finishActiveHand);
+$("exportBtn").addEventListener("click",exportSession);
+$("importBtn").addEventListener("click",importSession);
+$("copyBackupBtn").addEventListener("click",copyBackup);
+["dealer","splitAces"].forEach(id=>$(id).addEventListener("change",()=>{analyze();saveSession();}));
+restoreSession();
 render();
 </script>
 </body>
