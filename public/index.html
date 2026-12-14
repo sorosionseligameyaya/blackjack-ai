@@ -79,10 +79,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <select id="dealer"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option><option value="A">As</option></select>
 <div class="info"><strong>Règles NetEnt Classic Blackjack Touch :</strong> 6 paquets · croupier reste sur tous les 17 (S17) · blackjack 3:2 · assurance 2:1 · doublement sur les deux premières cartes, y compris après séparation, sauf après séparation des As · une séparation par emplacement · As séparés : une carte chacun · cartes remélangées avant chaque manche · aucun abandon indiqué dans le règlement.</div>
 <div class="info">Le jeu permet jusqu'à trois emplacements de pari. Le gestionnaire ci-dessus suit désormais les deux mains d'un emplacement séparément.</div>
-<label for="afterSplit">Cette main vient-elle d'une séparation ?</label>
-<select id="afterSplit"><option value="no" selected>Non</option><option value="yes">Oui</option></select>
-<label for="splitAces">Si oui, s'agit-il d'une séparation de deux As ?</label>
-<select id="splitAces"><option value="no" selected>Non</option><option value="yes">Oui — une seule carte a été distribuée</option></select>
+
 </section>
 
 <section class="result" aria-live="polite">
@@ -242,7 +239,7 @@ $("selectHand0").addEventListener("click",()=>{activeSplitHand=0;renderSplitHand
 $("selectHand1").addEventListener("click",()=>{activeSplitHand=1;renderSplitHands();});
 $("removeBtn").addEventListener("click", removeCard);
 $("resetBtn").addEventListener("click", resetGame);
-["dealer", "splitAces", "afterSplit"].forEach(id => $(id).addEventListener("change", () => { analyze(); render(); }));
+$("dealer").addEventListener("change", () => { analyze(); render(); });
 render();
 </script>
 </body>
