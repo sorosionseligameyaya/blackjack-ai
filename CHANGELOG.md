@@ -1,5 +1,10 @@
 # Journal des versions — BLACKJACK AI
 
+## v5.7.0
+- Clarification de la vérification de la carte cachée lorsque le croupier montre un As.
+- Distinction entre 315 cellules directement comparables et 35 comparaisons contre As à titre indicatif.
+
+
 ## v5.6.0
 - Test du refus d'accès au presse-papiers et du repli par sélection manuelle.
 
