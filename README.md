@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 0.6.0 — moteur de stratégie isolé et testé indépendamment de l'interface.
+Version 0.8.0 — stabilisation de l'interface et contrôles automatisés du moteur.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -37,8 +37,8 @@ Le moteur de décision se trouve dans `strategy.js`. Il est indépendant de l'in
 
 ## Limites connues
 
-- L'application conseille une main à la fois ; le suivi simultané de plusieurs mains séparées reste une amélioration à venir.
-- Elle ne suit pas automatiquement les trois emplacements de pari.
+- Le gestionnaire suit deux mains issues d'une séparation pour un emplacement de pari.
+- Les trois emplacements de pari ne sont pas suivis automatiquement.
 - Les paris secondaires Perfect Pairs et 21+3 ne sont pas analysés.
 - Elle ne compte pas les cartes restantes ; le remélange à chaque manche rend le comptage de sabot inutile.
 - Le conseil est une stratégie de base, pas une garantie de gain.
