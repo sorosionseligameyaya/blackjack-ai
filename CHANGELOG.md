@@ -1,5 +1,10 @@
 # Journal des versions — BLACKJACK AI
 
+## v6.0.0
+- Ajout d'un audit détaillé des règles NetEnt, des sources et des points non confirmés.
+- Distinction explicite entre les cellules de stratégie directement comparables et celles contre As.
+
+
 ## v5.9.0
 - Clarification visible : l'abandon n'est pas disponible dans le profil de règles NetEnt utilisé.
 
