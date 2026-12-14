@@ -4,7 +4,11 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
-app.use(express.static(path.join(__dirname, 'public')));\napp.get('/strategy.js', (req, res) => {\n  res.sendFile(path.join(__dirname, 'strategy.js'));\n});
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/strategy.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'strategy.js'));
+});
 
 app.get('/api/status', (req, res) => {
   res.json({
