@@ -119,7 +119,7 @@ test("La version affichée, l'API et package.json sont cohérentes en 1.1.0", ()
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
   assert.match(html, /VERSION 1.1.0/);
   assert.match(server, /version: '1.1.0'/);
-  assert.equal(pkg.version, "1.1.0");
+  assert.equal(pkg.version, "1.2.0");
 });
 
 
@@ -253,4 +253,73 @@ test("La séparation des As interdit une deuxième carte, même après un total 
   assert.equal(state.hands[0].locked,true);
   assert.equal(SplitHands.addCardToSplitHand(state,0,"2").ok,false);
   assert.equal(state.hands[1].locked,false);
+});
+
+
+test("Audit complet des mains souples S17 sur les cartes du croupier", () => {
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const rows = [
+    { cards:["A","2"], total:13, doubles:[5,6], stands:[] },
+    { cards:["A","3"], total:14, doubles:[5,6], stands:[] },
+    { cards:["A","4"], total:15, doubles:[4,5,6], stands:[] },
+    { cards:["A","5"], total:16, doubles:[4,5,6], stands:[] },
+    { cards:["A","6"], total:17, doubles:[3,4,5,6], stands:[] },
+    { cards:["A","7"], total:18, doubles:[3,4,5,6], stands:[2,7,8] },
+    { cards:["A","8"], total:19, doubles:[], stands:[2,3,4,5,6,7,8,9,10,11] },
+    { cards:["A","9"], total:20, doubles:[], stands:[2,3,4,5,6,7,8,9,10,11] }
+  ];
+  for (const row of rows) {
+    for (const dealerCard of dealerCards) {
+      const dealer = dealerCard === "A" ? 11 : Number(dealerCard);
+      const actual = advice(row.cards, dealerCard).action;
+      const expected = row.doubles.includes(dealer) ? "DOUBLER" :
+        row.stands.includes(dealer) || row.total >= 19 ? "RESTER" :
+        row.total === 18 && dealer >= 9 ? "TIRER" : "TIRER";
+      assert.equal(actual, expected,
+        `Main souple ${row.total} contre ${dealerCard}`);
+    }
+  }
+});
+
+test("Après un tirage, une main souple ne peut plus être doublée", () => {
+  const cases = [
+    { cards:["A","2","2"], dealer:"5", action:"TIRER" },
+    { cards:["A","2","3"], dealer:"4", action:"TIRER" },
+    { cards:["A","2","4"], dealer:"3", action:"TIRER" },
+    { cards:["A","2","5"], dealer:"4", action:"RESTER" }
+  ];
+  for (const item of cases) {
+    assert.equal(advice(item.cards,item.dealer).action,item.action);
+  }
+});
+
+test("Avec 11 dur contre As, tirer selon la stratégie six jeux S17", () => {
+  assert.equal(advice(["5","6"],"A").action,"TIRER");
+});
+
+test("Le gestionnaire de séparation refuse les états corrompus sans planter", () => {
+  assert.equal(SplitHands.addCardToSplitHand(null,0,"5").ok,false);
+  assert.equal(SplitHands.removeLastCard({hands:[]},0).ok,false);
+  const state = SplitHands.createSplitHands(["8","8"]).state;
+  const corrupted = { ...state, hands: [{ cards: null, locked: false }, state.hands[1]] };
+  assert.equal(SplitHands.addCardToSplitHand(corrupted,0,"5").ok,false);
+  assert.equal(SplitHands.removeLastCard(corrupted,0).ok,false);
+});
+
+test("Les opérations sur une main séparée ne modifient jamais l'état précédent", () => {
+  const original = SplitHands.createSplitHands(["8","8"]).state;
+  const result = SplitHands.addCardToSplitHand(original,0,"3");
+  assert.equal(result.ok,true);
+  assert.deepEqual(original.hands[0].cards,["8"]);
+  assert.deepEqual(result.state.hands[0].cards,["8","3"]);
+  assert.deepEqual(result.state.hands[1].cards,["8"]);
+});
+
+test("La version affichée, l'API et package.json sont cohérentes en 1.2.0", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+  assert.match(html, /VERSION 1.2.0/);
+  assert.match(server, /version: '1.2.0'/);
+  assert.equal(pkg.version, "1.2.0");
 });
