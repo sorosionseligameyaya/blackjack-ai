@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 1.4.0 — profil de règles centralisé et vérifiable.
+Version 1.5.0 — profil de règles centralisé et vérifiable.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -18,7 +18,7 @@ npm start
 npm test
 ```
 
-Le profil de règles unique se trouve dans `rules.js` et est exposé par l'API `/api/status`. L'interface et le serveur lisent le même profil. Le moteur de décision se trouve dans `strategy.js`. Il est indépendant de l'interface web et peut être testé directement avec Node.js. Les tests automatisés sont exécutés par GitHub Actions à chaque mise à jour de la branche de travail et lors d'une pull request vers `main`.
+Le profil de règles unique se trouve dans `rules.js` et est exposé par l'API `/api/status`. L'interface et le serveur lisent le même profil. Le moteur de décision de `strategy.js` consomme directement le profil `rules.js`. Les décisions sensibles à S17/H17, au doublement après séparation et au paiement du blackjack sont calculées à partir de ce profil. Le moteur accepte également un profil explicite pour tester des variantes. Il est indépendant de l'interface web et peut être testé directement avec Node.js. Les tests automatisés sont exécutés par GitHub Actions à chaque mise à jour de la branche de travail et lors d'une pull request vers `main`.
 
 ## Profil de règles NetEnt vérifié
 
