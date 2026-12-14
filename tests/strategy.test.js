@@ -113,13 +113,13 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.2.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.2.0/);
-  assert.match(server, /version: '1.2.0'/);
-  assert.equal(pkg.version, "1.2.0");
+  assert.match(html, /VERSION 1.3.0/);
+  assert.match(server, /version: '1.3.0'/);
+  assert.equal(pkg.version, "1.3.0");
 });
 
 
@@ -315,13 +315,13 @@ test("Les opérations sur une main séparée ne modifient jamais l'état précé
   assert.deepEqual(result.state.hands[1].cards,["8"]);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 1.2.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 1.3.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 1.2.0/);
-  assert.match(server, /version: '1.2.0'/);
-  assert.equal(pkg.version, "1.2.0");
+  assert.match(html, /VERSION 1.3.0/);
+  assert.match(server, /version: '1.3.0'/);
+  assert.equal(pkg.version, "1.3.0");
 });
 
 
