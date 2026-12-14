@@ -260,14 +260,6 @@ function analyze() {
     cards,
     dealerCard,
   });
-  const insurance = BlackjackInsurance.calculateInsurance({
-    playerCards: cards,
-    otherVisibleCards,
-    dealerCard,
-    afterSplit: !!splitState,
-    rules: BlackjackRules
-  });
-  $("insurance").textContent = insurance.message;
   show(result);
 }
 $("addBtn").addEventListener("click", addCard);
