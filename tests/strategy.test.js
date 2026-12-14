@@ -15,9 +15,9 @@ const cases = [
   [["A","2"],"5","DOUBLER"], [["A","3"],"6","DOUBLER"],
   [["A","4"],"4","DOUBLER"], [["A","5"],"6","DOUBLER"],
   [["A","6"],"3","DOUBLER"], [["A","6"],"7","TIRER"],
-  [["A","7"],"2","RESTER"], [["A","7"],"3","DOUBLER"],
+  [["A","7"],"2","DOUBLER"], [["A","7"],"3","DOUBLER"],
   [["A","7"],"8","RESTER"], [["A","7"],"9","TIRER"],
-  [["A","8"],"6","RESTER"], [["A","9"],"A","RESTER"],
+  [["A","8"],"6","DOUBLER"], [["A","9"],"A","RESTER"],
   [["9","0"],"5","SAISIE INVALIDE"],
   [["2","7"],"3","DOUBLER"],
   [["5","4"],"3","DOUBLER"],
@@ -54,11 +54,11 @@ for (const [cards,dealer,expected,options={}] of cases) {
   });
 }
 
-test("Un 18 souple après un tirage reste contre 3 à 6", () => {
+test("Un 18 souple double contre 2 à 6 sur deux cartes", () => {\n  assert.equal(advice(["A","7"],"2").action,"DOUBLER");\n  assert.equal(advice(["A","7"],"6").action,"DOUBLER");\n});\ntest("Un 18 souple après un tirage reste contre 2 à 6", () => {\n  assert.equal(advice(["A","2","5"],"2").action,"RESTER");
   assert.equal(advice(["A","2","5"],"3").action,"RESTER");
   assert.equal(advice(["A","2","5"],"6").action,"RESTER");
 });
-test("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
+test("Un 19 souple double contre 6 sur deux cartes", () => {\n  assert.equal(advice(["A","8"],"6").action,"DOUBLER");\n  assert.equal(advice(["A","8","2"],"6").action,"RESTER");\n});\ntest("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
   assert.equal(advice(["A","2","5"],"9").action,"TIRER");
   assert.equal(advice(["A","2","5"],"10").action,"TIRER");
   assert.equal(advice(["A","2","5"],"A").action,"TIRER");
