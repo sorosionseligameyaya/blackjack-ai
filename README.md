@@ -3,7 +3,7 @@
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
-Version applicative : **5.6.0**
+Version applicative : **5.7.0**
 
 ## Environnement requis
 
@@ -66,3 +66,5 @@ La suite automatisée vérifie notamment **7 982 décisions de stratégie, recou
 
 - [Règles du jeu Blackjack Classic de NetEnt (PDF)](https://cdn-sp.kertn.net/assets/cms/App_Data/FM/603/GameRules/Netent/GamerulesEN/blackjackclassic_not_mobile_en.pdf) : trois positions, six paquets, paiement 3:2, le croupier reste sur tous les 17, doublement après séparation sauf après séparation des As, une seule séparation par position.
 - [Tableau de stratégie indépendant — 6 paquets, S17, DAS, sans abandon](https://playcorrect.com/charts/6-deck-s17-das-no-surrender/) : 350 cellules de stratégie recoupées par les tests.
+
+- [Aide détaillée NetEnt Blackjack Classic Standard Limit](https://help.danskespil.dk/en/casino-help/blackjack/netentbjclassicstandardlimit) : décrit le contrôle de la carte cachée lorsque le croupier montre une carte de valeur 10, Valet, Dame ou Roi.
