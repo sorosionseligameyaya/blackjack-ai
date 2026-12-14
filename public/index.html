@@ -104,7 +104,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 0.7.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 0.8.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/strategy.js"></script>
@@ -164,8 +164,6 @@ function resetGame() {
   cards = [];
   splitState = null;
   activeSplitHand = 0;
-  $("afterSplit").value = "no";
-  $("splitAces").value = "no";
   $("cardStatus").textContent = "Nouvelle main prête.";
   render();
 }
@@ -222,8 +220,6 @@ function analyze() {
   const result = BlackjackStrategy.analyzeHand({
     cards,
     dealerCard,
-    afterSplit: $("afterSplit").value === "yes",
-    splitAces: $("splitAces").value === "yes"
   });
   $("insurance").textContent = dealerCard === "A"
     ? "ÉVITER L'ASSURANCE : elle est défavorable à long terme dans cette variante. Les cartes sont remélangées avant chaque manche."
