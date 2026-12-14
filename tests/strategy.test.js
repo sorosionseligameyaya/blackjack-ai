@@ -54,9 +54,19 @@ for (const [cards,dealer,expected,options={}] of cases) {
   });
 }
 
-test("Un 18 souple après un tirage reste contre 3 à 6", () => {
+test("Un 18 souple reste contre 2 et double contre 3 à 6 sur deux cartes en S17", () => {
+  assert.equal(advice(["A","7"],"2").action,"RESTER");
+  assert.equal(advice(["A","7"],"3").action,"DOUBLER");
+  assert.equal(advice(["A","7"],"6").action,"DOUBLER");
+});
+test("Un 18 souple après un tirage reste contre 2 à 6", () => {
+  assert.equal(advice(["A","2","5"],"2").action,"RESTER");
   assert.equal(advice(["A","2","5"],"3").action,"RESTER");
   assert.equal(advice(["A","2","5"],"6").action,"RESTER");
+});
+test("Un 19 souple reste contre 6 en S17, même après un tirage", () => {
+  assert.equal(advice(["A","8"],"6").action,"RESTER");
+  assert.equal(advice(["A","2","6"],"6").action,"RESTER");
 });
 test("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
   assert.equal(advice(["A","2","5"],"9").action,"TIRER");
@@ -103,11 +113,88 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée et la version API sont cohérentes en 0.9.0", () => {
+test("La version affichée et la version API sont cohérentes en 1.0.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 0.9.0/);
-  assert.match(server, /version: '0.9.0'/);
-  assert.equal(pkg.version, "0.9.0");
+  assert.match(html, /VERSION 1.0.0/);
+  assert.match(server, /version: '1.0.0'/);
+  assert.equal(pkg.version, "1.0.0");
+});
+
+
+test("Audit exhaustif des totaux durs de 5 à 17 contre chaque carte du croupier (S17)", () => {
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const hands = {
+    5: ["2","3"],
+    6: ["2","4"],
+    7: ["3","4"],
+    8: ["3","5"],
+    9: ["4","5"],
+    10: ["4","6"],
+    11: ["5","6"],
+    12: ["5","7"],
+    13: ["6","7"],
+    14: ["6","8"],
+    15: ["7","8"],
+    16: ["7","9"],
+    17: ["8","9"]
+  };
+  for (const [totalText, cards] of Object.entries(hands)) {
+    const total = Number(totalText);
+    for (const dealerCard of dealerCards) {
+      const dealer = dealerCard === "A" ? 11 : Number(dealerCard);
+      let expected = "TIRER";
+      if (total === 9 && dealer >= 3 && dealer <= 6) expected = "DOUBLER";
+      if (total === 10 && dealer >= 2 && dealer <= 9) expected = "DOUBLER";
+      if (total === 11 && dealer >= 2 && dealer <= 10) expected = "DOUBLER";
+      if (total === 12 && dealer >= 4 && dealer <= 6) expected = "RESTER";
+      if (total >= 13 && total <= 17 && dealer >= 2 && dealer <= 6) expected = "RESTER";
+      if (total >= 17) expected = "RESTER";
+      assert.equal(advice(cards, dealerCard).action, expected,
+        `Total dur ${total} contre ${dealerCard}`);
+    }
+  }
+});
+
+test("Audit exhaustif des paires selon la stratégie S17 avec DAS", () => {
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const pairs = [
+    { cards:["A","A"], split:[true,true,true,true,true,true,true,true,true,true] },
+    { cards:["8","8"], split:[true,true,true,true,true,true,true,true,true,true] },
+    { cards:["10","K"], split:[false,false,false,false,false,false,false,false,false,false] },
+    { cards:["5","5"], split:[false,false,false,false,false,false,false,false,false,false] },
+    { cards:["9","9"], split:[true,true,true,true,true,false,true,true,false,false] },
+    { cards:["7","7"], split:[true,true,true,true,true,true,false,false,false,false] },
+    { cards:["6","6"], split:[true,true,true,true,true,false,false,false,false,false] },
+    { cards:["4","4"], split:[false,false,false,true,true,false,false,false,false,false] },
+    { cards:["3","3"], split:[true,true,true,true,true,true,false,false,false,false] },
+    { cards:["2","2"], split:[true,true,true,true,true,true,false,false,false,false] }
+  ];
+  for (const pair of pairs) {
+    dealerCards.forEach((dealerCard, index) => {
+      const expected = pair.split[index] ? "SÉPARER" : null;
+      const actual = advice(pair.cards, dealerCard).action;
+      if (expected) {
+        assert.equal(actual, expected, `Paire ${pair.cards.join("+")} contre ${dealerCard}`);
+      } else {
+        assert.notEqual(actual, "SÉPARER", `Ne pas séparer ${pair.cards.join("+")} contre ${dealerCard}`);
+      }
+    });
+  }
+});
+
+test("Les totaux durs de 18 à 21 restent contre toutes les cartes du croupier", () => {
+  const hands = {
+    18: ["10","5","3"],
+    19: ["10","6","3"],
+    20: ["10","7","3"],
+    21: ["10","8","3"]
+  };
+  for (const [total, cards] of Object.entries(hands)) {
+    for (const dealerCard of ["2","3","4","5","6","7","8","9","10","A"]) {
+      assert.equal(advice(cards,dealerCard).action,"RESTER",
+        `Total dur ${total} contre ${dealerCard}`);
+    }
+  }
 });
