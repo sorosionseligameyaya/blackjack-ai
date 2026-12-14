@@ -12,6 +12,7 @@ function createApp(hand, dealer, options = {}) {
         id, value: "", textContent: "", className: "",
         listeners: {}, attributes: {},
         setAttribute(name, value) { this.attributes[name] = String(value); },
+        focus() { this.focused = true; }, select() { this.selected = true; },
         addEventListener(type, callback) { this.listeners[type] = callback; },
         replaceChildren() {},
         appendChild() {},
@@ -525,6 +526,17 @@ test("Une session peut être exportée puis importée sur un autre appareil", ()
   assert.equal(target.elements.get("totalTag").textContent, "Total : 10");
 });
 
+test("Un refus du presse-papiers déclenche la sélection manuelle sur téléphone", async () => {
+  const navigator = { clipboard: { writeText() { return Promise.reject(new Error("Accès refusé")); } } };
+  const app = createApp(["10", "6"], "6", { navigator });
+  app.elements.get("exportBtn").click();
+  app.elements.get("copyBackupBtn").click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(app.elements.get("backupText").focused, true);
+  assert.equal(app.elements.get("backupText").selected, true);
+  assert.match(app.elements.get("backupStatus").textContent, /choisis Copier/);
+});
+
 test("La sauvegarde peut être sélectionnée pour copie sur téléphone", () => {
   const app = createApp(["10", "6"], "6");
   app.elements.get("exportBtn").click();
@@ -945,9 +957,9 @@ for (const scenario of cases) {
 }
 
 
-test("La version applicative est synchronisée en 5.5.0", () => {
+test("La version applicative est synchronisée en 5.6.0", () => {
   const packageInfo = require("../package.json");
-  assert.equal(packageInfo.version, "5.5.0");
+  assert.equal(packageInfo.version, "5.6.0");
 });
 
 test("Le guide explique le suivi des positions et les actions après séparation", () => {
