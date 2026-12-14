@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 1.6.0 — profil de règles centralisé et vérifiable.
+Version 1.7.0 — profil de règles centralisé et vérifiable.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -34,6 +34,10 @@ Le profil de règles unique se trouve dans `rules.js` et est exposé par l'API `
 - Après séparation des As, chaque As reçoit une seule carte et la main s'arrête.
 - Un As et une carte valant 10 après séparation forment 21, pas un blackjack naturel.
 - Aucun abandon n'est décrit dans le règlement NetEnt consulté ; l'application ne propose donc pas cette option.
+
+## Assurance et Even Money
+
+L'outil estime la probabilité que la carte cachée du croupier vaille 10 à partir des six paquets et des cartes du joueur saisies. Il calcule la valeur théorique de l'assurance (paiement 2:1) et compare le blackjack naturel à l'option Even Money. Le calcul suppose que les seules cartes déjà connues sont celles du joueur et la carte visible du croupier ; les cartes visibles des autres joueurs ne sont pas prises en compte.
 
 ## Limites connues
 

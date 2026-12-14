@@ -91,7 +91,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 
 <section class="panel">
 <div class="panel-head"><h2>Assurance</h2><span class="step">OPTION</span></div>
-<div id="insurance" class="note">Assurance : coûte la moitié de la mise initiale et paie 2:1 si le croupier a un blackjack. Elle est généralement défavorable sans comptage des cartes ; les cartes sont remélangées à chaque manche. Si tu as un blackjack naturel contre l'As du croupier, l'option « Even Money » paie 1:1 : Conseil de base : refuser Even Money et conserver le blackjack naturel.</div>
+<div id="insurance" class="note">Le calcul de l'assurance s'affichera ici lorsque la carte du croupier sera sélectionnée.</div>
 </section>
 
 <section class="panel">
@@ -104,11 +104,12 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 1.6.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 1.7.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/rules.js"></script>
 <script src="/strategy.js"></script>
+<script src="/insurance.js"></script>
 <script src="/split-hands.js"></script>
 <script>
 "use strict";
@@ -223,9 +224,13 @@ function analyze() {
     cards,
     dealerCard,
   });
-  $("insurance").textContent = dealerCard === "A"
-    ? "ÉVITER L'ASSURANCE : elle est défavorable à long terme dans cette variante. Les cartes sont remélangées avant chaque manche."
-    : "Le croupier ne montre pas d'As : l'assurance n'est pas proposée.";
+  const insurance = BlackjackInsurance.calculateInsurance({
+    playerCards: cards,
+    dealerCard,
+    afterSplit: !!splitState,
+    rules: BlackjackRules
+  });
+  $("insurance").textContent = insurance.message;
   show(result);
 }
 $("addBtn").addEventListener("click", addCard);
