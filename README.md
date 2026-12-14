@@ -3,7 +3,7 @@
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
 
-Version applicative : **5.9.0**
+Version applicative : **6.0.0**
 
 ## Environnement requis
 
