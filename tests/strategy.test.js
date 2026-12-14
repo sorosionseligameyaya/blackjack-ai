@@ -54,11 +54,20 @@ for (const [cards,dealer,expected,options={}] of cases) {
   });
 }
 
-test("Un 18 souple double contre 2 à 6 sur deux cartes", () => {\n  assert.equal(advice(["A","7"],"2").action,"DOUBLER");\n  assert.equal(advice(["A","7"],"6").action,"DOUBLER");\n});\ntest("Un 18 souple après un tirage reste contre 2 à 6", () => {\n  assert.equal(advice(["A","2","5"],"2").action,"RESTER");
+test("Un 18 souple double contre 2 à 6 sur deux cartes", () => {
+  assert.equal(advice(["A","7"],"2").action,"DOUBLER");
+  assert.equal(advice(["A","7"],"6").action,"DOUBLER");
+});
+test("Un 18 souple après un tirage reste contre 2 à 6", () => {
+  assert.equal(advice(["A","2","5"],"2").action,"RESTER");
   assert.equal(advice(["A","2","5"],"3").action,"RESTER");
   assert.equal(advice(["A","2","5"],"6").action,"RESTER");
 });
-test("Un 19 souple double contre 6 sur deux cartes", () => {\n  assert.equal(advice(["A","8"],"6").action,"DOUBLER");\n  assert.equal(advice(["A","8","2"],"6").action,"RESTER");\n});\ntest("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
+test("Un 19 souple double contre 6 sur deux cartes", () => {
+  assert.equal(advice(["A","8"],"6").action,"DOUBLER");
+  assert.equal(advice(["A","8","2"],"6").action,"RESTER");
+});
+test("Un 18 souple après un tirage tire contre 9, 10 et As", () => {
   assert.equal(advice(["A","2","5"],"9").action,"TIRER");
   assert.equal(advice(["A","2","5"],"10").action,"TIRER");
   assert.equal(advice(["A","2","5"],"A").action,"TIRER");
@@ -103,11 +112,11 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée et la version API sont cohérentes en 0.9.0", () => {
+test("La version affichée et la version API sont cohérentes en 1.0.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 0.9.0/);
-  assert.match(server, /version: '0.9.0'/);
-  assert.equal(pkg.version, "0.9.0");
+  assert.match(html, /VERSION 1.0.0/);
+  assert.match(server, /version: '1.0.0'/);
+  assert.equal(pkg.version, "1.0.0");
 });
