@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 0.5.1 — suivi explicite des mains après séparation et correction du 21 après séparation des As.
+Version 0.6.0 — moteur de stratégie isolé et testé indépendamment de l'interface.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -18,7 +18,7 @@ npm start
 npm test
 ```
 
-Les tests automatisés vérifient les recommandations et sont exécutés par GitHub Actions à chaque mise à jour de la branche de travail et lors d'une pull request vers `main`.
+Le moteur de décision se trouve dans `strategy.js`. Il est indépendant de l'interface web et peut être testé directement avec Node.js. Les tests automatisés sont exécutés par GitHub Actions à chaque mise à jour de la branche de travail et lors d'une pull request vers `main`.
 
 ## Profil de règles NetEnt vérifié
 
@@ -37,7 +37,7 @@ Les tests automatisés vérifient les recommandations et sont exécutés par Git
 
 ## Limites connues
 
-- L'application conseille une seule main à la fois ; après séparation, il faut saisir séparément chaque main.
+- L'application conseille une main à la fois ; le suivi simultané de plusieurs mains séparées reste une amélioration à venir.
 - Elle ne suit pas automatiquement les trois emplacements de pari.
 - Les paris secondaires Perfect Pairs et 21+3 ne sont pas analysés.
 - Elle ne compte pas les cartes restantes ; le remélange à chaque manche rend le comptage de sabot inutile.
