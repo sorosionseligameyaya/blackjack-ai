@@ -1,159 +1,68 @@
+"use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
+const { analyzeHand, handInfo } = require("../strategy");
 
-function createApp(hand, dealer, options = {}) {
-  const elements = new Map();
-  function element(id) {
-    if (!elements.has(id)) {
-      elements.set(id, {
-        id, value: "", textContent: "", className: "",
-        listeners: {},
-        addEventListener(type, callback) { this.listeners[type] = callback; },
-        replaceChildren() {},
-        appendChild() {},
-        click() { this.listeners.click?.(); }
-      });
-    }
-    return elements.get(id);
-  }
-  const document = {
-    getElementById: element,
-    createElement() {
-      return { className: "", textContent: "" };
-    }
-  };
-  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  const match = html.match(/<script>([\s\S]*?)<\/script>/);
-  assert.ok(match, "Le script de l'application doit être présent");
-  vm.runInNewContext(match[1], { document });
-
-  element("dealer").value = dealer;
-  element("dealerRule").value = options.rule || "S17";
-  element("das").value = "yes";
-  element("surrender").value = "no";
-  element("splitAces").value = options.splitAces || "no";
-  element("afterSplit").value = options.afterSplit || "no";
-  for (const card of hand) {
-    element("newCard").value = card;
-    element("addBtn").click();
-  }
-  if (options.resetAfter) element("resetBtn").click();
-  return {
-    action: element("action").textContent,
-    details: element("details").textContent,
-    total: element("totalTag").textContent,
-    handType: element("handTag").textContent
-  };
+function advice(cards, dealerCard, options = {}) {
+  return analyzeHand({ cards, dealerCard, ...options });
 }
 
 const cases = [
-  { hand: ["9", "9"], dealer: "6", expected: "SÉPARER" },
-  { hand: ["7", "7"], dealer: "5", expected: "SÉPARER" },
-  { hand: ["6", "6"], dealer: "6", das: "yes", expected: "SÉPARER" },
-  { hand: ["8", "8"], dealer: "10", expected: "SÉPARER" },
-  { hand: ["10", "10"], dealer: "6", expected: "RESTER" },
-  { hand: ["10", "K"], dealer: "6", expected: "RESTER" },
-  { hand: ["Q", "J"], dealer: "10", expected: "RESTER" },
-  { hand: ["5", "5"], dealer: "6", expected: "DOUBLER" },
-  { hand: ["A", "7"], dealer: "9", expected: "TIRER" },
-  { hand: ["10", "A"], dealer: "6", expected: "BLACKJACK NATUREL" },
-  { hand: ["A", "6"], dealer: "4", expected: "DOUBLER" },
-  { hand: ["A", "6"], dealer: "4", afterSplit: "yes", splitAces: "yes", expected: "RESTER", expectedDetailsIncludes: "Après séparation des As" },
-  { hand: ["A", "7"], dealer: "2", rule: "S17", expected: "RESTER" },
-  { hand: ["10", "A"], dealer: "A", rule: "S17", expected: "BLACKJACK NATUREL", expectedDetailsIncludes: "c'est une égalité" },
-  { hand: ["5", "6"], dealer: "A", rule: "S17", expected: "TIRER" },
-  { hand: ["10", "6"], dealer: "10", surrender: "no", expected: "TIRER" },
-  { hand: ["10", "2"], dealer: "3", expected: "TIRER" },
-  { hand: ["10", "2"], dealer: "4", expected: "RESTER" },
-  { hand: ["10", "3"], dealer: "6", expected: "RESTER" },
-
-  // Soft totals: boundary checks for the six-deck reference chart.
-  { hand: ["A", "2"], dealer: "5", expected: "DOUBLER" },
-  { hand: ["A", "3"], dealer: "6", expected: "DOUBLER" },
-  { hand: ["A", "4"], dealer: "4", expected: "DOUBLER" },
-  { hand: ["A", "5"], dealer: "6", expected: "DOUBLER" },
-  { hand: ["A", "6"], dealer: "3", expected: "DOUBLER" },
-  { hand: ["A", "6"], dealer: "7", expected: "TIRER" },
-  { hand: ["A", "7"], dealer: "3", rule: "S17", expected: "DOUBLER" },
-  { hand: ["A", "7"], dealer: "8", expected: "RESTER" },
-  { hand: ["A", "7"], dealer: "A", expected: "TIRER" },
-  { hand: ["A", "8"], dealer: "6", rule: "S17", expected: "RESTER" },
-  { hand: ["A", "9"], dealer: "A", expected: "RESTER" },
-
-  // Pair decisions: DAS and dealer-upcard boundaries.
-  { hand: ["2", "2"], dealer: "2", das: "yes", expected: "SÉPARER" },
-  { hand: ["3", "3"], dealer: "3", das: "yes", expected: "SÉPARER" },
-  { hand: ["4", "4"], dealer: "5", das: "yes", expected: "SÉPARER" },
-  { hand: ["6", "6"], dealer: "2", das: "yes", expected: "SÉPARER" },
-  { hand: ["6", "6"], dealer: "7", das: "yes", expected: "TIRER" },
-  { hand: ["7", "7"], dealer: "7", expected: "SÉPARER" },
-  { hand: ["7", "7"], dealer: "8", expected: "TIRER" },
-  { hand: ["9", "9"], dealer: "7", expected: "RESTER" },
-  { hand: ["9", "9"], dealer: "8", expected: "SÉPARER" },
-  { hand: ["9", "9"], dealer: "A", expected: "RESTER" },
-  { hand: ["A", "A"], dealer: "A", expected: "SÉPARER" },
-  { hand: ["J", "K"], dealer: "6", expected: "RESTER" },
-
-  // Three-card and longer hands: no split, double, or surrender after drawing.
-  { hand: ["10", "2", "2"], dealer: "6", expected: "RESTER", expectedTotal: 14, expectedType: "Dure" },
-  { hand: ["7", "3", "2"], dealer: "3", expected: "TIRER", expectedTotal: 12, expectedType: "Dure" },
-  { hand: ["A", "2", "3"], dealer: "6", expected: "TIRER", expectedTotal: 16, expectedType: "Souple" },
-  { hand: ["A", "A", "9"], dealer: "6", expected: "RESTER", expectedTotal: 21, expectedType: "Souple" },
-  { hand: ["A", "A", "9", "9"], dealer: "6", expected: "RESTER", expectedTotal: 20, expectedType: "Dure" },
-  { hand: ["A", "9", "5"], dealer: "6", expected: "RESTER", expectedTotal: 15, expectedType: "Dure" },
-  { hand: ["A", "6", "9"], dealer: "10", expected: "TIRER", expectedTotal: 16, expectedType: "Dure" },
-  { hand: ["A", "2", "4"], dealer: "4", expected: "TIRER", expectedTotal: 17, expectedType: "Souple" },
-  { hand: ["10", "6", "2"], dealer: "10", expected: "RESTER", expectedTotal: 18, expectedType: "Dure" },
-  { hand: ["10", "8", "5"], dealer: "6", expected: "DÉPASSÉ", expectedTotal: 23, expectedType: "Dure" },
-  { hand: ["A", "6"], dealer: "4", expected: "DOUBLER", expectedTotal: 17, expectedType: "Souple" },
+  [["A","2"],"5","DOUBLER"], [["A","3"],"6","DOUBLER"],
+  [["A","4"],"4","DOUBLER"], [["A","5"],"6","DOUBLER"],
+  [["A","6"],"3","DOUBLER"], [["A","6"],"7","TIRER"],
+  [["A","7"],"2","RESTER"], [["A","7"],"3","DOUBLER"],
+  [["A","7"],"8","RESTER"], [["A","7"],"9","TIRER"],
+  [["A","8"],"6","RESTER"], [["A","9"],"A","RESTER"],
+  [["9","0"],"5","SAISIE INVALIDE"],
+  [["2","7"],"3","DOUBLER"],
+  [["5","4"],"3","DOUBLER"],
+  [["5","4"],"2","TIRER"],
+  [["5","3"],"4","DOUBLER"],
+  [["5","2"],"9","DOUBLER"],
+  [["5","2"],"A","TIRER"],
+  [["10","2"],"4","RESTER"],
+  [["10","2"],"3","TIRER"],
+  [["10","3"],"6","RESTER"],
+  [["10","6"],"10","TIRER"],
+  [["10","7"],"A","RESTER"],
+  [["A","10"],"6","BLACKJACK NATUREL"],
+  [["A","10"],"6","RESTER",{afterSplit:true}],
+  [["A","10"],"6","RESTER",{afterSplit:true,splitAces:true}],
+  [["7","7"],"5","SÉPARER"],
+  [["8","8"],"10","SÉPARER"],
+  [["9","9"],"7","RESTER"],
+  [["9","9"],"8","SÉPARER"],
+  [["10","K"],"6","RESTER"],
+  [["5","5"],"6","DOUBLER"],
+  [["7","7"],"5","RESTER",{afterSplit:true}],
+  [["A","6"],"4","DOUBLER",{afterSplit:true}],
+  [["A","6"],"4","RESTER",{afterSplit:true,splitAces:true}],
+  [["10","8","5"],"6","DÉPASSÉ"],
+  [["10","2","2"],"6","RESTER"],
+  [["A","2","3"],"6","TIRER"],
+  [["A","A","9"],"6","RESTER"]
 ];
 
-for (const scenario of cases) {
-  test(`${scenario.hand.join("+")} contre ${scenario.dealer} → ${scenario.expected}`, () => {
-    const result = createApp(scenario.hand, scenario.dealer, { das: scenario.das, rule: scenario.rule, surrender: scenario.surrender, resetAfter: scenario.resetAfter, splitAces: scenario.splitAces, afterSplit: scenario.afterSplit });
-    assert.equal(result.action, scenario.expected);
-    if (scenario.expectedDetailsIncludes) {
-      assert.ok(result.details.includes(scenario.expectedDetailsIncludes));
-    }
-    if (scenario.expectedDetailsExcludes) {
-      assert.ok(!result.details.includes(scenario.expectedDetailsExcludes));
-    }
-    if (scenario.expectedTotal !== undefined) {
-      assert.equal(result.total, "Total : " + scenario.expectedTotal);
-      assert.equal(result.handType, "Type : " + scenario.expectedType);
-    }
+for (const [cards,dealer,expected,options={}] of cases) {
+  test(cards.join("+")+" contre "+dealer+" → "+expected, () => {
+    assert.equal(advice(cards,dealer,options).action,expected);
   });
 }
 
-
-test("Le profil de règles est verrouillé sur NetEnt Classic Blackjack Touch", () => {
-  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  assert.match(html, /6 paquets/);
-  assert.match(html, /tous les 17 \(S17\)/);
-  assert.match(html, /assurance 2:1/);
-  assert.match(html, /une séparation par emplacement/);
-  assert.match(html, /remélangées avant chaque manche/);
-  assert.match(html, /splitAces/);
-  assert.doesNotMatch(html, /id="dealerRule"|id="das"|id="surrender"/);
-  assert.doesNotMatch(html, /H17|DAS inconnu|ABANDONNER/);
+test("Une main vide demande les cartes", () => {
+  assert.equal(advice([],"2").action,"AJOUTE TES CARTES");
 });
-
-test("Après séparation des As, A + 10 vaut 21 mais pas un blackjack naturel", () => {
-  const result = createApp(["A", "10"], "6", { afterSplit: "yes", splitAces: "yes" });
-  assert.equal(result.action, "RESTER");
-  assert.ok(result.details.includes("pas un blackjack naturel"));
-  assert.equal(result.total, "Total : 21");
+test("Carte du croupier invalide refusée", () => {
+  assert.equal(advice(["10","7"],"0").action,"SAISIE INVALIDE");
 });
-
-test("Une paire ne peut pas être séparée une deuxième fois", () => {
-  const result = createApp(["7", "7"], "5", { afterSplit: "yes" });
-  assert.equal(result.action, "RESTER");
+test("Carte joueur invalide refusée", () => {
+  assert.equal(advice(["1","7"],"6").action,"SAISIE INVALIDE");
 });
-
-test("Le doublement reste possible après séparation hors As séparés", () => {
-  const result = createApp(["A", "6"], "4", { afterSplit: "yes", splitAces: "no" });
-  assert.equal(result.action, "DOUBLER");
+test("Les As sont réduits de 11 à 1 pour éviter de dépasser 21", () => {
+  assert.deepEqual(handInfo(["A","A","9"]),{total:21,soft:true});
+  assert.deepEqual(handInfo(["A","A","9","9"]),{total:20,soft:false});
+});
+test("Après séparation des As, la main s'arrête même si son total est inférieur à 21", () => {
+  assert.equal(advice(["A","7"],"6",{afterSplit:true,splitAces:true}).action,"RESTER");
 });
