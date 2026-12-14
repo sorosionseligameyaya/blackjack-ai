@@ -1,6 +1,6 @@
 "use strict";
 const { test } = require("node:test");
-const assert = require("node:assert/strict");
+const assert = require("node:assert/strict");\nconst fs = require("node:fs");\nconst path = require("node:path");\nconst vm = require("node:vm");
 const { analyzeHand, handInfo } = require("../strategy");
 
 function advice(cards, dealerCard, options = {}) {
@@ -65,4 +65,12 @@ test("Les As sont réduits de 11 à 1 pour éviter de dépasser 21", () => {
 });
 test("Après séparation des As, la main s'arrête même si son total est inférieur à 21", () => {
   assert.equal(advice(["A","7"],"6",{afterSplit:true,splitAces:true}).action,"RESTER");
+});
+
+test("Le moteur expose la même API dans le navigateur", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../strategy.js"), "utf8");
+  const context = { window: {} };
+  vm.runInNewContext(source, context);
+  assert.equal(typeof context.window.BlackjackStrategy.analyzeHand, "function");
+  assert.equal(context.window.BlackjackStrategy.analyzeHand({cards:["10","7"],dealerCard:"6"}).action,"RESTER");
 });
