@@ -1,10 +1,15 @@
 const express = require('express');
 const path = require('path');
+const BlackjackRules = require('./rules');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
 
 app.use(express.static(path.join(__dirname, 'public')));
+
+app.get('/rules.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'rules.js'));
+});
 
 app.get('/strategy.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'strategy.js'));
@@ -18,7 +23,8 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '1.3.0'
+    version: '1.4.0',
+    rules: BlackjackRules
   });
 });
 
