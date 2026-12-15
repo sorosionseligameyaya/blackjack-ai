@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 1.9.0 — validation renforcée des entrées du moteur de stratégie.
+Version 2.0.0 — audit des décisions souples selon les règles H17 et S17.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -51,3 +51,8 @@ L'outil estime la probabilité que la carte cachée du croupier vaille 10 à par
 ## Version 1.9.0
 
 Le moteur refuse désormais explicitement les données de cartes fournies sous un format autre qu'une liste. L'absence de cartes reste une situation normale de saisie et affiche une invitation à les ajouter. Des tests automatisés couvrent ces cas pour éviter qu'une entrée mal formée soit silencieusement interprétée comme une main vide.
+
+
+## Version 2.0.0
+
+Le moteur explique désormais correctement la décision sur un 17 souple contre 2 à 6 selon la règle du croupier : H17 (le croupier tire sur 17 souple) ou S17 (le croupier reste sur 17 souple). Des tests de non-régression couvrent les différences H17/S17, les cartes du croupier et le cas où le joueur a déjà tiré une carte. Le choix de règle reste celui du profil actif ; la version NetEnt documentée reste S17.

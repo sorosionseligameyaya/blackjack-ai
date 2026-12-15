@@ -138,8 +138,8 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       return result("TIRER", "Avec cette main souple, tire une carte.", total, kind);
     }
     if (total === 17) {
-      if (two && dealer >= (rules.dealerHitsSoft17 ? 2 : 3) && dealer <= 6) return doubleOr("17 souple contre 3 à 6.", "TIRER");
-      return result("TIRER", "17 souple : tire contre cette carte du croupier.", total, kind);
+      if (two && dealer >= (rules.dealerHitsSoft17 ? 2 : 3) && dealer <= 6) return doubleOr(rules.dealerHitsSoft17 ? "17 souple contre 2 à 6 en règle H17." : "17 souple contre 3 à 6 en règle S17.", "TIRER");
+      return result("TIRER", `17 souple : tire contre cette carte du croupier en règle ${rules.dealerHitsSoft17 ? "H17" : "S17"}.`, total, kind);
     }
     if (total === 18) {
       if (dealer === 2 && rules.dealerHitsSoft17) {
