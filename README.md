@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 5.1.0 — contrôle du nombre réel de cartes du sabot dans les mains séparées.
+Version 5.2.0 — calcul d'assurance synchronisé avec les deux mains séparées.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -106,3 +106,8 @@ Le gestionnaire de séparation prend désormais en charge le doublement après s
 ## Version 5.1.0
 
 Le gestionnaire des deux mains vérifie désormais la composition physique du sabot pour chaque rang. L'ajout d'une carte et le doublement après séparation sont refusés si le nombre de cartes de ce rang dépasserait quatre par paquet. Les états déjà incohérents sont également rejetés. Le nombre de paquets utilisé est celui du profil de règles actif.
+
+
+## Version 5.2.0
+
+Le calcul de l'assurance tient maintenant compte de toutes les cartes saisies dans les deux mains après séparation, et non plus seulement des deux cartes initiales. Les cartes retirées ou ajoutées dans le gestionnaire sont ainsi reflétées dans l'estimation de la carte cachée du croupier.
