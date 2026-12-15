@@ -2,7 +2,7 @@
 
 const MatrixBlackjackStrategy = typeof module !== "undefined" && module.exports
   ? require("./strategy")
-  : window.MatrixBlackjackStrategy;
+  : window.BlackjackStrategy;
 
 const DEALER_CARDS = ["2","3","4","5","6","7","8","9","10","A"];
 const HARD_HANDS = [
