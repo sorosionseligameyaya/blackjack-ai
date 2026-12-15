@@ -425,7 +425,7 @@ function undoSplitCard() {
   if(!splitState)return;
   const r=SplitHands.removeLastCard(splitState,activeSplitHand);
   if(!r.ok){$("splitStatus").textContent=r.error;return;}
-  splitState=r.state;$("splitStatus").textContent="Dernière carte retirée de la main active.";renderSplitHands();
+  splitState=r.state;$("splitStatus").textContent="Dernière carte retirée de la main active.";analyze();
 }
 function cancelSplit() {
   if(!splitState)return;
