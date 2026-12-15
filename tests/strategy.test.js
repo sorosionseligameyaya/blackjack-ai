@@ -1059,6 +1059,22 @@ test("V10.1 — le verdict principal est calculé avant les statistiques seconda
 });
 
 
+test("Le conseil V1 reste visible si le module avancé est absent ou renvoie un état initial", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /function fallbackAdvice\(handCards, dealerCard\)/);
+  assert.match(html, /function getPrimaryAdvice\(handCards, dealerCard, options = \{\}\)/);
+  assert.match(html, /show\(getPrimaryAdvice\(cards,dealerCard\)\)/);
+  assert.match(html, /getPrimaryAdvice\(cards,\$\("dealer"\)\.value\)/);
+  const start=html.indexOf("function fallbackAdvice(");
+  const end=html.indexOf("function show(result)",start);
+  const fallbackSource=html.slice(start,end);
+  const sandbox={};
+  vm.runInNewContext(fallbackSource+";globalThis.fallbackAdvice=fallbackAdvice;",sandbox);
+  const result=sandbox.fallbackAdvice(["7","2","2"],"K");
+  assert.equal(result.action,"TIRER");
+  assert.equal(result.total,11);
+});
+
 test("La main 7+2+2 contre Roi produit un verdict même avec trois cartes", () => {
   const result = advice(["7","2","2"], "K");
   assert.equal(result.action, "TIRER");
