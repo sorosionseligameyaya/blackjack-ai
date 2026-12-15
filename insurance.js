@@ -18,9 +18,11 @@ function invalid(message) {
   return { available:false, recommendation:"INDÉTERMINÉ", message };
 }
 
-function calculateInsurance({ playerCards = [], dealerCard, afterSplit = false, rules } = {}) {
+function calculateInsurance({ playerCards = [], otherVisibleCards = [], dealerCard, afterSplit = false, rules } = {}) {
   if (!Array.isArray(playerCards) || playerCards.length > 12 ||
-      playerCards.some(card => !InsuranceCards.has(card))) {
+      playerCards.some(card => !InsuranceCards.has(card)) ||
+      !Array.isArray(otherVisibleCards) || otherVisibleCards.length > 12 ||
+      otherVisibleCards.some(card => !InsuranceCards.has(card)) || typeof afterSplit !== "boolean") {
     return invalid("Calcul de l'assurance impossible : vérifie les cartes saisies.");
   }
   if (dealerCard !== "A") {
@@ -34,9 +36,10 @@ function calculateInsurance({ playerCards = [], dealerCard, afterSplit = false, 
 
   const totalCards = rules.decks * 52;
   const initialTenCards = rules.decks * 16;
-  const knownTenCards = playerCards.filter(card => ["10","J","Q","K"].includes(card)).length;
+  const exposedCards = playerCards.concat(otherVisibleCards);
+  const knownTenCards = exposedCards.filter(card => ["10","J","Q","K"].includes(card)).length;
   const remainingTenCards = initialTenCards - knownTenCards;
-  const remainingUnknownCards = totalCards - playerCards.length - 1;
+  const remainingUnknownCards = totalCards - exposedCards.length - 1;
 
   if (remainingTenCards < 0 || remainingUnknownCards <= 0 || remainingTenCards > remainingUnknownCards) {
     return invalid("Calcul de l'assurance impossible : composition des cartes incohérente.");
@@ -57,7 +60,7 @@ function calculateInsurance({ playerCards = [], dealerCard, afterSplit = false, 
       difference > 0 ? "REFUSER EVEN MONEY" : "ACCEPTER EVEN MONEY";
     const naturalText = "Probabilité estimée de blackjack du croupier : " + (probability * 100).toFixed(1) + " %.";
     const valueText = "Valeur attendue du blackjack conservé : " + naturalExpectedValue.toFixed(3) + " mise(s) initiale(s), contre 1,000 avec Even Money.";
-    message = recommendation + ". " + naturalText + " " + valueText + " Estimation fondée sur les cartes saisies uniquement.";
+    message = recommendation + ". " + naturalText + " " + valueText + " Estimation tenant compte des cartes du joueur et des autres cartes visibles saisies.";
   } else {
     recommendation = insuranceExpectedValue > 1e-10 ? "ACCEPTER L'ASSURANCE" :
       insuranceExpectedValue < -1e-10 ? "REFUSER L'ASSURANCE" : "INDIFFÉRENT";
