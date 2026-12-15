@@ -1165,3 +1165,12 @@ test("Tous les scripts navigateur se chargent ensemble sans collision de déclar
   assert.equal(typeof context.window.DealerOdds?.calculateDealerBust, "function");
   assert.equal(typeof context.window.StrategyMatrix?.buildStrategyMatrix, "function");
 });
+
+
+test("L'interface signale une erreur du calcul secondaire au lieu de rester bloquée", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /try \{/);
+  assert.match(html, /typeof DealerOdds === "undefined"/);
+  assert.match(html, /Calcul des probabilités indisponible/);
+  assert.match(html, /Le conseil principal reste affiché/);
+});
