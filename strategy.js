@@ -47,6 +47,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       typeof rules.dealerHitsSoft17 !== "boolean" ||
       typeof rules.splitAcesOneCard !== "boolean" ||
       typeof rules.splitBySameValue !== "boolean" ||
+      !Number.isInteger(rules.decks) || rules.decks < 1 ||
       !Number.isInteger(rules.maxSplitsPerBettingSpot) ||
       rules.maxSplitsPerBettingSpot < 0) {
     return result("RÈGLES INVALIDES", "Le profil de règles est incomplet ou incorrect.");
