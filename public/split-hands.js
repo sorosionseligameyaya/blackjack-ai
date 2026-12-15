@@ -1,6 +1,6 @@
 "use strict";
 
-const SplitBlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.SplitBlackjackRules;
+const SplitBlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
 
 const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
