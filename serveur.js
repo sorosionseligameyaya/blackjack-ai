@@ -27,7 +27,7 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '5.2.0',
+    version: '6.0.0',
     rules: BlackjackRules
   });
 });
