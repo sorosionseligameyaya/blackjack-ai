@@ -1,6 +1,6 @@
 "use strict";
 
-const BlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
+const StrategyBlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.StrategyBlackjackRules;
 
 const VALID_CARDS = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
@@ -22,7 +22,7 @@ function handInfo(cards) {
   return { total, soft };
 }
 
-function pairAdvice(rank, dealer, rules = BlackjackRules) {
+function pairAdvice(rank, dealer, rules = StrategyBlackjackRules) {
   if (rank === 11 || rank === 8) return true;
   if (rank === 10 || rank === 5) return false;
   if (rank === 9) return [2,3,4,5,6,8,9].includes(dealer);
@@ -43,7 +43,7 @@ function result(action, reason, total = null, type = null) {
   return { action, reason, total, type };
 }
 
-function analyzeHand(input = {}, rules = BlackjackRules) {
+function analyzeHand(input = {}, rules = StrategyBlackjackRules) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return result("SAISIE INVALIDE", "Les données de la main sont invalides.");
   }
@@ -210,6 +210,6 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
   return result("TIRER", "La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.", total, kind);
 }
 
-const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice, rules: BlackjackRules };
+const BlackjackStrategy = { analyzeHand, handInfo, cardValue, pairAdvice, rules: StrategyBlackjackRules };
 if (typeof module !== "undefined" && module.exports) module.exports = BlackjackStrategy;
 if (typeof window !== "undefined") window.BlackjackStrategy = BlackjackStrategy;
