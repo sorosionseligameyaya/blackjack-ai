@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 2.1.0 — matrice exhaustive de vérification des mains souples.
+Version 2.2.0 — validation stricte du nombre de séparations.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -61,3 +61,8 @@ Le moteur explique désormais correctement la décision sur un 17 souple contre 
 ## Version 2.1.0
 
 Ajout d'un audit automatisé des totaux souples de 13 à 20, pour chacune des cartes visibles du croupier et pour les profils H17 et S17. Cette matrice vérifie les décisions TIRER, RESTER et DOUBLER sans modifier le profil NetEnt S17 utilisé par défaut.
+
+
+## Version 2.2.0
+
+Le moteur vérifie désormais que le nombre de séparations annoncé ne dépasse pas la limite du profil de règles actif. Il refuse également un état incohérent indiquant qu'une main provient d'une séparation alors que le compteur est à zéro. Les profils autorisant plusieurs séparations restent pris en charge, dans la limite exacte configurée. Des tests couvrent les limites, les états incohérents et les profils autorisant deux séparations.
