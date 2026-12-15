@@ -39,7 +39,7 @@ function isValidState(state) {
     if (state.splitAces) {
       return hand.cards.length <= 2 && hand.locked === (hand.cards.length === 2);
     }
-    return hand.locked === (total(hand.cards) >= 21);
+    return total(hand.cards) < 21 || hand.locked;
   });
 }
 
@@ -104,6 +104,25 @@ function addCardToSplitHand(state, index, card) {
   };
 }
 
+function standSplitHand(state, index) {
+  if (!isValidState(state)) return invalidState();
+  if (![0, 1].includes(index)) return { ok: false, error: "Carte ou main invalide." };
+  const hand = state.hands[index];
+  if (hand.locked) return { ok: false, error: "Cette main est déjà terminée." };
+  if (state.splitAces) return { ok: false, error: "Après séparation des As, la main se termine automatiquement après sa carte unique." };
+  if (hand.cards.length < 2) return { ok: false, error: "Ajoute d'abord la deuxième carte de cette main avant de terminer ton tour." };
+
+  const next = {
+    originalCards: state.originalCards.slice(),
+    splitAces: state.splitAces,
+    hands: state.hands.map((item, i) => ({
+      cards: item.cards.slice(),
+      locked: i === index ? true : item.locked
+    }))
+  };
+  return { ok: true, state: next, message: "Main terminée : le joueur reste sur ce total." };
+}
+
 function removeLastCard(state, index) {
   if (!isValidState(state)) return invalidState();
   if (![0, 1].includes(index)) return { ok: false, error: "Carte ou main invalide." };
@@ -122,6 +141,6 @@ function removeLastCard(state, index) {
   return { ok: true, state: next };
 }
 
-const SplitHands = { createSplitHands, addCardToSplitHand, removeLastCard };
+const SplitHands = { createSplitHands, addCardToSplitHand, standSplitHand, removeLastCard };
 if (typeof module !== "undefined" && module.exports) module.exports = SplitHands;
 if (typeof window !== "undefined") window.SplitHands = SplitHands;
