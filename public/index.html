@@ -70,7 +70,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div id="cards" class="cards" aria-live="polite"><span class="empty">Aucune carte sélectionnée.</span></div>
 <label for="newCard">Choisir une carte</label>
 <select id="newCard">
-<option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option>
+<option value="" selected disabled>Choisir une carte</option><option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option>
 </select>
 <div class="actions">
 <button class="primary" type="button" id="addBtn">＋ Ajouter une carte</button>
@@ -226,13 +226,18 @@ function render() {
   analyze();
 }
 function addCard() {
+  if (!$("newCard").value) {
+    $("cardStatus").textContent = "Choisis une carte avant de l’ajouter.";
+    return;
+  }
   if (splitState) { addSplitCard(); return; }
   if (cards.length >= 12) {
     $("cardStatus").textContent = "Limite de 12 cartes atteinte. Vérifie ta saisie.";
     return;
   }
   cards.push($("newCard").value);
-  $("cardStatus").textContent = "Carte ajoutée.";
+  $("newCard").value = "";
+  $("cardStatus").textContent = "Carte ajoutée. Choisis la suivante.";
   render();
 }
 function removeCard() {
@@ -242,6 +247,7 @@ function removeCard() {
   render();
 }
 function resetGame() {
+  $("newCard").value = "";
   cards = [];
   otherVisibleCards = [];
   splitState = null;
@@ -289,17 +295,20 @@ function renderSplitHands() {
 }
 function addSplitCard() {
   if(!splitState) return;
+  if (!$("newCard").value) { $("splitStatus").textContent = "Choisis une carte avant de l’ajouter."; return; }
   const r=SplitHands.addCardToSplitHand(splitState,activeSplitHand,$("newCard").value);
   if(!r.ok){$("splitStatus").textContent=r.error;return;}
-  splitState=r.state;$("splitStatus").textContent=r.message;
+  splitState=r.state;$("newCard").value="";$("splitStatus").textContent=r.message;
   if(splitState.splitAces){const other=1-activeSplitHand;if(!splitState.hands[other].locked)activeSplitHand=other;}
   renderSplitHands();
 }
 function doubleActiveSplitHand() {
   if(!splitState)return;
+  if (!$("newCard").value) { $("splitStatus").textContent = "Choisis une carte avant de doubler."; return; }
   const r=SplitHands.doubleSplitHand(splitState,activeSplitHand,$("newCard").value,BlackjackRules);
   if(!r.ok){$("splitStatus").textContent=r.error;return;}
   splitState=r.state;
+  $("newCard").value="";
   $("splitStatus").textContent=r.message;
   if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
   renderSplitHands();
