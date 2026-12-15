@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 5.0.0 — doublement après séparation intégré au gestionnaire de mains.
+Version 5.1.0 — contrôle du nombre réel de cartes du sabot dans les mains séparées.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -101,3 +101,8 @@ Le gestionnaire des mains séparées propose désormais une action explicite « 
 ## Version 5.0.0
 
 Le gestionnaire de séparation prend désormais en charge le doublement après séparation (DAS). Le joueur doit avoir exactement deux cartes dans la main, le profil doit autoriser le DAS et la main ne doit pas être issue d'une séparation des As. Le doublement ajoute exactement une carte, puis verrouille la main. Le bouton de l'interface n'est activé que lorsque le conseil du moteur indique DOUBLER et que les règles l'autorisent.
+
+
+## Version 5.1.0
+
+Le gestionnaire des deux mains vérifie désormais la composition physique du sabot pour chaque rang. L'ajout d'une carte et le doublement après séparation sont refusés si le nombre de cartes de ce rang dépasserait quatre par paquet. Les états déjà incohérents sont également rejetés. Le nombre de paquets utilisé est celui du profil de règles actif.
