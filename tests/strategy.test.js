@@ -1008,3 +1008,18 @@ test("V10.0 — l'interface construit la table de référence à partir du moteu
   assert.match(html,/src="\/strategy-matrix\.js"/);
   assert.match(server,/app\.get\('\/strategy-matrix\.js'/);
 });
+
+test("Audit V10 — la séparation des 6 respecte la règle DAS", () => {
+  const base = require("../rules");
+  const Matrix = require("../strategy-matrix");
+  const pairSixWithDas = analyzeHand({cards:["6","6"],dealerCard:"2"},base);
+  const noDas = {...base,doubleAfterSplit:false};
+  const pairSixNoDasVs2 = analyzeHand({cards:["6","6"],dealerCard:"2"},noDas);
+  const pairSixNoDasVs3 = analyzeHand({cards:["6","6"],dealerCard:"3"},noDas);
+  assert.equal(pairSixWithDas.action,"SÉPARER");
+  assert.equal(pairSixNoDasVs2.action,"TIRER");
+  assert.equal(pairSixNoDasVs3.action,"SÉPARER");
+  const row = Matrix.buildStrategyMatrix(noDas).pairs.find(item=>item.label==="6,6");
+  assert.equal(row.actions[0],"TIRER");
+  assert.equal(row.actions[1],"SÉPARER");
+});
