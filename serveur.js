@@ -27,11 +27,15 @@ app.get('/dealer-odds.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'dealer-odds.js'));
 });
 
+app.get('/strategy-matrix.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'strategy-matrix.js'));
+});
+
 app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '9.0.0',
+    version: '10.0.0',
     rules: BlackjackRules
   });
 });
