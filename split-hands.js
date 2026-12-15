@@ -2,7 +2,7 @@
 
 const SplitBlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
 
-const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
+const SPLIT_VALID_CARDS = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
 function value(card) {
   if (card === "A") return 11;
@@ -43,7 +43,7 @@ function hasCardCapacity(state, card, rules = SplitBlackjackRules) {
 function isValidState(state, rules = SplitBlackjackRules) {
   if (!state || typeof state !== "object" ||
       !Array.isArray(state.originalCards) || state.originalCards.length !== 2 ||
-      state.originalCards.some(card => !VALID.has(card)) ||
+      state.originalCards.some(card => !SPLIT_VALID_CARDS.has(card)) ||
       !Array.isArray(state.hands) || state.hands.length !== 2 ||
       typeof state.splitAces !== "boolean") return false;
 
@@ -56,7 +56,7 @@ function isValidState(state, rules = SplitBlackjackRules) {
   return state.hands.every((hand, index) => {
     if (!hand || typeof hand !== "object" ||
         !Array.isArray(hand.cards) || hand.cards.length < 1 || hand.cards.length > 12 ||
-        hand.cards.some(card => !VALID.has(card)) ||
+        hand.cards.some(card => !SPLIT_VALID_CARDS.has(card)) ||
         hand.cards[0] !== state.originalCards[index] ||
         typeof hand.locked !== "boolean") return false;
 
@@ -73,7 +73,7 @@ function invalidState() {
 
 function createSplitHands(cards) {
   if (!Array.isArray(cards) || cards.length !== 2 ||
-      cards.some(card => !VALID.has(card)) ||
+      cards.some(card => !SPLIT_VALID_CARDS.has(card)) ||
       value(cards[0]) !== value(cards[1])) {
     return { ok: false, error: "La séparation exige exactement deux cartes de même valeur." };
   }
@@ -92,7 +92,7 @@ function createSplitHands(cards) {
 }
 
 function addCardToSplitHand(state, index, card, rules = SplitBlackjackRules) {
-  if (!isValidState(state, rules) || ![0, 1].includes(index) || !VALID.has(card)) {
+  if (!isValidState(state, rules) || ![0, 1].includes(index) || !SPLIT_VALID_CARDS.has(card)) {
     return !isValidState(state, rules) ? invalidState() :
       { ok: false, error: "Carte ou main invalide." };
   }
@@ -133,7 +133,7 @@ function addCardToSplitHand(state, index, card, rules = SplitBlackjackRules) {
 
 function doubleSplitHand(state, index, card, rules = SplitBlackjackRules) {
   if (!isValidState(state, rules)) return invalidState();
-  if (![0, 1].includes(index) || !VALID.has(card)) {
+  if (![0, 1].includes(index) || !SPLIT_VALID_CARDS.has(card)) {
     return { ok: false, error: "Carte ou main invalide." };
   }
   if (!rules || rules.doubleOnFirstTwoCards !== true || rules.doubleAfterSplit !== true) {
