@@ -1143,3 +1143,21 @@ test("Simulation DOM mobile : chaque sélection est consommée une fois et le ve
   assert.equal(get("action").textContent,"TIRER");
   assert.equal(get("totalTag").textContent,"Total : 11");
 });
+
+
+test("Tous les scripts navigateur se chargent ensemble sans collision de déclarations globales", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const scriptPaths = [...html.matchAll(/<script src="\\/([^"?]+)/g)].map(match => match[1]);
+  const context = { window: {} };
+  vm.createContext(context);
+  for (const scriptPath of scriptPaths) {
+    const source = fs.readFileSync(path.join(__dirname, "..", scriptPath), "utf8");
+    assert.doesNotThrow(() => vm.runInContext(source, context, { filename: scriptPath }), scriptPath);
+  }
+  assert.equal(typeof context.window.BlackjackRules, "object");
+  assert.equal(typeof context.window.BlackjackStrategy?.analyzeHand, "function");
+  assert.equal(typeof context.window.BlackjackInsurance?.calculateInsurance, "function");
+  assert.equal(typeof context.window.SplitHands?.createSplitHands, "function");
+  assert.equal(typeof context.window.DealerOdds?.calculateDealerBust, "function");
+  assert.equal(typeof context.window.StrategyMatrix?.buildStrategyMatrix, "function");
+});
