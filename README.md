@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 1.8.0 — profil de règles centralisé et vérifiable.
+Version 1.9.0 — validation renforcée des entrées du moteur de stratégie.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -46,3 +46,8 @@ L'outil estime la probabilité que la carte cachée du croupier vaille 10 à par
 - Les paris secondaires Perfect Pairs et 21+3 ne sont pas analysés.
 - Elle ne compte pas les cartes restantes ; le remélange à chaque manche rend le comptage de sabot inutile.
 - Le conseil est une stratégie de base, pas une garantie de gain.
+
+
+## Version 1.9.0
+
+Le moteur refuse désormais explicitement les données de cartes fournies sous un format autre qu'une liste. L'absence de cartes reste une situation normale de saisie et affiche une invitation à les ajouter. Des tests automatisés couvrent ces cas pour éviter qu'une entrée mal formée soit silencieusement interprétée comme une main vide.
