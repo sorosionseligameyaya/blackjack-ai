@@ -70,7 +70,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div id="cards" class="cards" aria-live="polite"><span class="empty">Aucune carte sélectionnée.</span></div>
 <label for="newCard">Choisir une carte</label>
 <select id="newCard">
-<option value="" selected disabled>Choisir une carte</option><option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option>
+<option value="" selected>— Choisir une carte —</option><option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option>
 </select>
 <div class="actions">
 <button class="primary" type="button" id="addBtn">＋ Ajouter une carte</button>
@@ -236,7 +236,7 @@ function addCard() {
     return;
   }
   cards.push($("newCard").value);
-  $("newCard").value = "";
+  $("newCard").selectedIndex = 0;
   $("cardStatus").textContent = "Carte ajoutée. Choisis la suivante.";
   render();
 }
@@ -247,7 +247,7 @@ function removeCard() {
   render();
 }
 function resetGame() {
-  $("newCard").value = "";
+  $("newCard").selectedIndex = 0;
   cards = [];
   otherVisibleCards = [];
   splitState = null;
@@ -407,6 +407,7 @@ function analyze() {
   });
   show(result);
 }
+$("newCard").addEventListener("change", () => { $("cardStatus").textContent = $("newCard").value ? "Carte sélectionnée : " + $("newCard").selectedOptions[0].textContent + "." : "Choisis une carte."; });
 $("addBtn").addEventListener("click", addCard);
 $("splitBtn").addEventListener("click", startSplit);
 $("addSplitCard").addEventListener("click", addSplitCard);
