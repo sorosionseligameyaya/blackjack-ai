@@ -139,6 +139,8 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <script>
 "use strict";
 let cards = [];
+let pendingCard = "";
+let analysisVersion = 0;
 let otherVisibleCards = [];
 let splitState = null;
 let activeSplitHand = 0;
@@ -206,7 +208,7 @@ function show(result) {
 function render() {
   $("splitBtn").hidden = !!splitState || !(cards.length === 2 && BlackjackStrategy.analyzeHand({cards, dealerCard:$("dealer").value}).action === "SÉPARER");
   $("splitPanel").hidden = !splitState;
-  $("addBtn").disabled = !!splitState;
+  $("addBtn").disabled = !!splitState || !pendingCard;
   $("removeBtn").disabled = !!splitState;
   const area = $("cards");
   area.replaceChildren();
@@ -225,18 +227,26 @@ function render() {
   }
   analyze();
 }
-function addCard() {
-  if (!$("newCard").value) {
-    $("cardStatus").textContent = "Choisis une carte avant de l’ajouter.";
-    return;
+function takeSelectedCard(statusElement = "cardStatus") {
+  if (!pendingCard) {
+    $(statusElement).textContent = "Choisis une carte avant de l’ajouter.";
+    return null;
   }
+  const card = pendingCard;
+  pendingCard = "";
+  $("newCard").value = "";
+  $("addBtn").disabled = true;
+  return card;
+}
+function addCard() {
   if (splitState) { addSplitCard(); return; }
   if (cards.length >= 12) {
     $("cardStatus").textContent = "Limite de 12 cartes atteinte. Vérifie ta saisie.";
     return;
   }
-  cards.push($("newCard").value);
-  $("newCard").selectedIndex = 0;
+  const card = takeSelectedCard();
+  if (!card) return;
+  cards.push(card);
   $("cardStatus").textContent = "Carte ajoutée. Choisis la suivante.";
   render();
 }
@@ -247,7 +257,9 @@ function removeCard() {
   render();
 }
 function resetGame() {
-  $("newCard").selectedIndex = 0;
+  pendingCard = "";
+  $("newCard").value = "";
+  $("addBtn").disabled = true;
   cards = [];
   otherVisibleCards = [];
   splitState = null;
@@ -295,20 +307,31 @@ function renderSplitHands() {
 }
 function addSplitCard() {
   if(!splitState) return;
-  if (!$("newCard").value) { $("splitStatus").textContent = "Choisis une carte avant de l’ajouter."; return; }
-  const r=SplitHands.addCardToSplitHand(splitState,activeSplitHand,$("newCard").value);
-  if(!r.ok){$("splitStatus").textContent=r.error;return;}
-  splitState=r.state;$("newCard").value="";$("splitStatus").textContent=r.message;
+  const card = takeSelectedCard("splitStatus");
+  if (!card) return;
+  const r=SplitHands.addCardToSplitHand(splitState,activeSplitHand,card);
+  if(!r.ok){
+    pendingCard = card;
+    $("newCard").value = card;
+    $("addBtn").disabled = true;
+    $("splitStatus").textContent=r.error;
+    return;
+  }
+  splitState=r.state;$("splitStatus").textContent=r.message;
   if(splitState.splitAces){const other=1-activeSplitHand;if(!splitState.hands[other].locked)activeSplitHand=other;}
   renderSplitHands();
 }
 function doubleActiveSplitHand() {
   if(!splitState)return;
-  if (!$("newCard").value) { $("splitStatus").textContent = "Choisis une carte avant de doubler."; return; }
-  const r=SplitHands.doubleSplitHand(splitState,activeSplitHand,$("newCard").value,BlackjackRules);
-  if(!r.ok){$("splitStatus").textContent=r.error;return;}
-  splitState=r.state;
-  $("newCard").value="";
+  const card = takeSelectedCard("splitStatus");
+  if (!card) return;
+  const r=SplitHands.doubleSplitHand(splitState,activeSplitHand,card,BlackjackRules);
+  if(!r.ok){
+    pendingCard = card;
+    $("newCard").value = card;
+    $("splitStatus").textContent=r.error;
+    return;
+  }
   $("splitStatus").textContent=r.message;
   if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
   renderSplitHands();
@@ -354,10 +377,23 @@ function clearVisibleCards() {
   analyze();
 }
 function analyze() {
+  const runId = ++analysisVersion;
   const dealerCard = $("dealer").value;
   const insurancePlayerCards = splitState
     ? splitState.hands.flatMap(hand => hand.cards)
     : cards;
+
+  // Afficher immédiatement la décision principale, sans attendre les probabilités secondaires.
+  if (splitState) {
+    renderSplitHands();
+    $("action").textContent = "DEUX MAINS EN COURS";
+    $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation.";
+    $("totalTag").textContent = "Mode : séparation";
+    $("handTag").textContent = "2 mains";
+  } else {
+    show(BlackjackStrategy.analyzeHand({ cards, dealerCard }));
+  }
+
   const insurance = BlackjackInsurance.calculateInsurance({
     playerCards: insurancePlayerCards,
     otherVisibleCards,
@@ -366,48 +402,79 @@ function analyze() {
     rules: BlackjackRules
   });
   $("insurance").textContent = insurance.message;
-  const dealerOdds = DealerOdds.calculateDealerBust({
-    playerCards: insurancePlayerCards,
-    otherVisibleCards,
-    dealerCard,
-    rules: BlackjackRules
-  });
-  $("dealerOdds").textContent = dealerOdds.available
-    ? "Résultats possibles du croupier (" + dealerOdds.profile + ") : " +
-      Object.entries(dealerOdds.distribution).map(([label, chance]) =>
-        (label === "BUST" ? "Dépassement" : label) + " " + (chance * 100).toFixed(1) + " %"
-      ).join(" · ") + ". Estimation théorique, non garantie."
-    : dealerOdds.message;
-  const standResults = splitState
-    ? splitState.hands.map((hand, index) => ({
-        label: "Main " + (index + 1),
-        result: DealerOdds.calculateStandOutcome({
-          playerCards: hand.cards, visiblePlayerCards: insurancePlayerCards,
-          otherVisibleCards, dealerCard, rules: BlackjackRules
-        })
-      }))
-    : cards.length ? [{
-        label: "Ta main",
-        result: DealerOdds.calculateStandOutcome({
-          playerCards: cards, visiblePlayerCards: insurancePlayerCards,
-          otherVisibleCards, dealerCard, rules: BlackjackRules
-        })
-      }] : [];
-  $("standOdds").textContent = standResults.length
-    ? standResults.map(item => item.result.available
-        ? item.label + " si tu RESTES : gagner " + item.result.winPercentage.toFixed(1) +
-          " % · égalité " + item.result.pushPercentage.toFixed(1) +
-          " % · perdre " + item.result.losePercentage.toFixed(1) + " %"
-        : item.result.message).join(" | ") + ". Ce calcul suppose que tu restes."
-    : "Résultat si tu restes : ajoute tes cartes.";
-  if (splitState) { renderSplitHands(); $("action").textContent = "DEUX MAINS EN COURS"; $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation."; $("totalTag").textContent = "Mode : séparation"; $("handTag").textContent = "2 mains"; return; }
-  const result = BlackjackStrategy.analyzeHand({
-    cards,
-    dealerCard,
-  });
-  show(result);
+
+  if (!insurancePlayerCards.length) {
+    $("dealerOdds").textContent = "Ajoute tes cartes pour calculer les probabilités du croupier.";
+    $("standOdds").textContent = "Résultat si tu restes : ajoute tes cartes.";
+    return;
+  }
+
+  $("dealerOdds").textContent = "Calcul des probabilités complémentaires…";
+  $("standOdds").textContent = "Calcul du résultat si tu restes…";
+
+  // Le calcul des probabilités est reporté après le rendu du verdict principal.
+  window.setTimeout(() => {
+    if (runId !== analysisVersion) return;
+
+    const dealerOdds = DealerOdds.calculateDealerBust({
+      playerCards: insurancePlayerCards,
+      otherVisibleCards,
+      dealerCard,
+      rules: BlackjackRules
+    });
+
+    if (runId !== analysisVersion) return;
+    $("dealerOdds").textContent = dealerOdds.available
+      ? "Résultats possibles du croupier (" + dealerOdds.profile + ") : " +
+        Object.entries(dealerOdds.distribution).map(([label, chance]) =>
+          (label === "BUST" ? "Dépassement" : label) + " " + (chance * 100).toFixed(1) + " %"
+        ).join(" · ") + ". Estimation théorique, non garantie."
+      : dealerOdds.message;
+
+    if (!dealerOdds.available) {
+      $("standOdds").textContent = dealerOdds.message;
+      return;
+    }
+
+    const standResults = splitState
+      ? splitState.hands.map((hand, index) => ({
+          label: "Main " + (index + 1),
+          result: DealerOdds.calculateStandOutcome({
+            playerCards: hand.cards,
+            visiblePlayerCards: insurancePlayerCards,
+            otherVisibleCards,
+            dealerCard,
+            rules: BlackjackRules,
+            dealerResult: dealerOdds
+          })
+        }))
+      : [{
+          label: "Ta main",
+          result: DealerOdds.calculateStandOutcome({
+            playerCards: cards,
+            visiblePlayerCards: insurancePlayerCards,
+            otherVisibleCards,
+            dealerCard,
+            rules: BlackjackRules,
+            dealerResult: dealerOdds
+          })
+        }];
+
+    if (runId !== analysisVersion) return;
+    $("standOdds").textContent = standResults.map(item => item.result.available
+      ? item.label + " si tu RESTES : gagner " + item.result.winPercentage.toFixed(1) +
+        " % · égalité " + item.result.pushPercentage.toFixed(1) +
+        " % · perdre " + item.result.losePercentage.toFixed(1) + " %"
+      : item.result.message).join(" | ") + ". Ce calcul suppose que tu restes.";
+  }, 0);
 }
-$("newCard").addEventListener("change", () => { $("cardStatus").textContent = $("newCard").value ? "Carte sélectionnée : " + $("newCard").selectedOptions[0].textContent + "." : "Choisis une carte."; });
+$("newCard").addEventListener("change", () => {
+  pendingCard = $("newCard").value;
+  $("addBtn").disabled = !!splitState || !pendingCard;
+  $("cardStatus").textContent = pendingCard
+    ? "Carte sélectionnée : " + $("newCard").selectedOptions[0].textContent + "."
+    : "Choisis une carte.";
+});
 $("addBtn").addEventListener("click", addCard);
 $("splitBtn").addEventListener("click", startSplit);
 $("addSplitCard").addEventListener("click", addSplitCard);
@@ -419,7 +486,7 @@ $("selectHand0").addEventListener("click",()=>{activeSplitHand=0;renderSplitHand
 $("selectHand1").addEventListener("click",()=>{activeSplitHand=1;renderSplitHands();});
 $("removeBtn").addEventListener("click", removeCard);
 $("resetBtn").addEventListener("click", resetGame);
-$("dealer").addEventListener("change", () => { analyze(); render(); });
+$("dealer").addEventListener("change", render);
 renderVisibleCards();
 renderStrategyMatrix();
 $("addVisibleCard").addEventListener("click", addVisibleCard);
