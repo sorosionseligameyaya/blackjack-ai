@@ -22,14 +22,14 @@ function handInfo(cards) {
   return { total, soft };
 }
 
-function pairAdvice(rank, dealer) {
+function pairAdvice(rank, dealer, rules = BlackjackRules) {
   if (rank === 11 || rank === 8) return true;
   if (rank === 10 || rank === 5) return false;
   if (rank === 9) return [2,3,4,5,6,8,9].includes(dealer);
   if (rank === 7) return dealer >= 2 && dealer <= 7;
   if (rank === 6) return dealer >= 2 && dealer <= 6;
-  if (rank === 4) return dealer === 5 || dealer === 6;
-  if (rank === 2 || rank === 3) return dealer >= 2 && dealer <= 7;
+  if (rank === 4) return rules.doubleAfterSplit && (dealer === 5 || dealer === 6);
+  if (rank === 2 || rank === 3) return dealer >= (rules.doubleAfterSplit ? 2 : 4) && dealer <= 7;
   return false;
 }
 
@@ -112,7 +112,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
     ? cardValue(cards[0]) === cardValue(cards[1])
     : cards[0] === cards[1]);
   if (samePair && splitsUsed < rules.maxSplitsPerBettingSpot &&
-      pairAdvice(cardValue(cards[0]), dealer)) {
+      pairAdvice(cardValue(cards[0]), dealer, rules)) {
     let reason = "La stratégie de base recommande de séparer cette paire.";
     if (cards[0] === "A") {
       reason += " Avec deux As séparés, chaque main reçoit une seule carte selon les règles indiquées.";
