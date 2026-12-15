@@ -1151,9 +1151,13 @@ test("Tous les scripts navigateur se chargent ensemble sans collision de déclar
   const context = { window: {} };
   vm.createContext(context);
   for (const scriptPath of scriptPaths) {
-    const source = fs.readFileSync(path.join(__dirname, "..", scriptPath), "utf8");
+    const publicPath = path.join(__dirname, "../public", scriptPath);
+    const sourcePath = fs.existsSync(publicPath) ? publicPath : path.join(__dirname, "..", scriptPath);
+    const source = fs.readFileSync(sourcePath, "utf8");
     assert.doesNotThrow(() => vm.runInContext(source, context, { filename: scriptPath }), scriptPath);
   }
+  assert.equal(fs.readFileSync(path.join(__dirname, "../public/split-hands.js"), "utf8"),
+    fs.readFileSync(path.join(__dirname, "../split-hands.js"), "utf8"));
   assert.equal(typeof context.window.BlackjackRules, "object");
   assert.equal(typeof context.window.BlackjackStrategy?.analyzeHand, "function");
   assert.equal(typeof context.window.BlackjackInsurance?.calculateInsurance, "function");
