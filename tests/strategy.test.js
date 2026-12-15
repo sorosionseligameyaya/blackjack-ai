@@ -600,9 +600,9 @@ test("Modules d'assurance historiques — serveur et interface synchronisés ave
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
   assert.match(html,/src="\/insurance\.js"/);
   assert.match(html,/BlackjackInsurance\.calculateInsurance/);
-  assert.match(html,/VERSION 1\.8\.0/);
+  assert.match(html,/VERSION 1\.9\.0/);
   assert.match(server,/app\.get\('\/insurance\.js'/);
-  assert.match(server,/version: '1\.8\.0'/);
+  assert.match(server,/version: '1\.9\.0'/);
   assert.equal(pkg.version,"1.9.0");
 });
 
@@ -637,7 +637,7 @@ test("V1.8 — serveur, interface et package utilisent la version 1.8.0", () => 
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/VERSION 1\.8\.0/);
-  assert.match(server,/version: '1\.8\.0'/);
+  assert.match(html,/VERSION 1\.9\.0/);
+  assert.match(server,/version: '1\.9\.0'/);
   assert.equal(pkg.version,"1.9.0");
 });
