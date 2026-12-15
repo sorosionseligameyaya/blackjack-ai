@@ -92,6 +92,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <section class="panel">
 <div class="panel-head"><h2>Assurance</h2><span class="step">OPTION</span></div>
 <div id="insurance" class="note">Le calcul de l'assurance s'affichera ici lorsque la carte du croupier sera sélectionnée.</div>
+<div class="info" id="dealerOdds" aria-live="polite">Estimation du risque de dépassement du croupier en attente des cartes.</div>
 <label for="visibleCard">Autres cartes visibles à la table (facultatif)</label>
 <div class="grid-two">
 <select id="visibleCard"><option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option></select>
@@ -111,13 +112,14 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 6.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 7.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/rules.js"></script>
 <script src="/strategy.js"></script>
 <script src="/insurance.js"></script>
 <script src="/split-hands.js"></script>
+<script src="/dealer-odds.js"></script>
 <script>
 "use strict";
 let cards = [];
@@ -287,6 +289,15 @@ function analyze() {
     rules: BlackjackRules
   });
   $("insurance").textContent = insurance.message;
+  const dealerOdds = DealerOdds.calculateDealerBust({
+    playerCards: insurancePlayerCards,
+    otherVisibleCards,
+    dealerCard,
+    rules: BlackjackRules
+  });
+  $("dealerOdds").textContent = dealerOdds.available
+    ? "Risque de dépassement du croupier : " + dealerOdds.percentage.toFixed(1) + " % (" + dealerOdds.profile + "). Estimation théorique, non garantie."
+    : dealerOdds.message;
   if (splitState) { renderSplitHands(); $("action").textContent = "DEUX MAINS EN COURS"; $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation."; $("totalTag").textContent = "Mode : séparation"; $("handTag").textContent = "2 mains"; return; }
   const result = BlackjackStrategy.analyzeHand({
     cards,
