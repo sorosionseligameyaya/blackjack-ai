@@ -112,7 +112,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 7.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 8.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/rules.js"></script>
@@ -296,7 +296,10 @@ function analyze() {
     rules: BlackjackRules
   });
   $("dealerOdds").textContent = dealerOdds.available
-    ? "Risque de dépassement du croupier : " + dealerOdds.percentage.toFixed(1) + " % (" + dealerOdds.profile + "). Estimation théorique, non garantie."
+    ? "Résultats possibles du croupier (" + dealerOdds.profile + ") : " +
+      Object.entries(dealerOdds.distribution).map(([label, chance]) =>
+        (label === "BUST" ? "Dépassement" : label) + " " + (chance * 100).toFixed(1) + " %"
+      ).join(" · ") + ". Estimation théorique, non garantie."
     : dealerOdds.message;
   if (splitState) { renderSplitHands(); $("action").textContent = "DEUX MAINS EN COURS"; $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation."; $("totalTag").textContent = "Mode : séparation"; $("handTag").textContent = "2 mains"; return; }
   const result = BlackjackStrategy.analyzeHand({

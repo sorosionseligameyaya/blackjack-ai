@@ -1,6 +1,7 @@
 "use strict";
 
 const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
+const OUTCOMES = ["17","18","19","20","21","BUST"];
 
 function value(card) {
   if (card === "A") return 1;
@@ -18,6 +19,12 @@ function addCard(hardTotal, aceCount, card) {
 function handTotal(hardTotal, aceCount) {
   const soft = aceCount > 0 && hardTotal + 10 <= 21;
   return { total: soft ? hardTotal + 10 : hardTotal, soft };
+}
+
+function terminalOutcome(total) {
+  const result = Array(6).fill(0);
+  result[total > 21 ? 5 : total - 17] = 1;
+  return result;
 }
 
 function calculateDealerBust(options = {}) {
@@ -54,15 +61,17 @@ function calculateDealerBust(options = {}) {
   const memo = new Map();
   function drawToDealer(remaining, hardTotal, aceCount) {
     const { total, soft } = handTotal(hardTotal, aceCount);
-    if (total > 21) return 1;
-    if (total > 17 || (total === 17 && (!soft || !rules.dealerHitsSoft17))) return 0;
+    if (total > 21) return terminalOutcome(total);
+    if (total > 17 || (total === 17 && (!soft || !rules.dealerHitsSoft17))) {
+      return terminalOutcome(total);
+    }
 
     const key = remaining.join(",") + "|" + hardTotal + "|" + aceCount;
     if (memo.has(key)) return memo.get(key);
     const cardsLeft = remaining.reduce((sum, count) => sum + count, 0);
-    if (cardsLeft <= 0) return 0;
+    if (cardsLeft <= 0) return terminalOutcome(total);
 
-    let bust = 0;
+    const result = Array(6).fill(0);
     for (let i = 0; i < remaining.length; i++) {
       const count = remaining[i];
       if (!count) continue;
@@ -70,17 +79,19 @@ function calculateDealerBust(options = {}) {
       next[i]--;
       const card = i === 0 ? "A" : i === 9 ? "10" : String(i + 1);
       const hand = addCard(hardTotal, aceCount, card);
-      bust += (count / cardsLeft) * drawToDealer(next, hand.hardTotal, hand.aceCount);
+      const branch = drawToDealer(next, hand.hardTotal, hand.aceCount);
+      const weight = count / cardsLeft;
+      for (let j = 0; j < result.length; j++) result[j] += weight * branch[j];
     }
-    memo.set(key, bust);
-    return bust;
+    memo.set(key, result);
+    return result;
   }
 
   const up = addCard(0, 0, dealerCard);
   const cardsLeft = counts.reduce((sum, count) => sum + count, 0);
   if (cardsLeft <= 0) return { available: false, message: "Aucune carte disponible pour compléter le sabot." };
 
-  let probability = 0;
+  const distribution = Array(6).fill(0);
   for (let i = 0; i < counts.length; i++) {
     const count = counts[i];
     if (!count) continue;
@@ -88,16 +99,20 @@ function calculateDealerBust(options = {}) {
     next[i]--;
     const holeCard = i === 0 ? "A" : i === 9 ? "10" : String(i + 1);
     const hand = addCard(up.hardTotal, up.aceCount, holeCard);
-    probability += (count / cardsLeft) * drawToDealer(next, hand.hardTotal, hand.aceCount);
+    const branch = drawToDealer(next, hand.hardTotal, hand.aceCount);
+    const weight = count / cardsLeft;
+    for (let j = 0; j < distribution.length; j++) distribution[j] += weight * branch[j];
   }
 
+  const outcomes = Object.fromEntries(OUTCOMES.map((label, index) => [label, distribution[index]]));
   return {
     available: true,
-    probability,
-    percentage: probability * 100,
+    probability: outcomes.BUST,
+    percentage: outcomes.BUST * 100,
+    distribution: outcomes,
     cardsRemaining: cardsLeft,
     profile: rules.dealerHitsSoft17 ? "H17" : "S17",
-    message: "Probabilité théorique que le croupier dépasse 21, selon les cartes visibles et le profil " +
+    message: "Répartition théorique des résultats du croupier selon les cartes visibles et le profil " +
       (rules.dealerHitsSoft17 ? "H17" : "S17") + "."
   };
 }
