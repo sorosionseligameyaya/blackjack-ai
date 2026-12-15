@@ -71,7 +71,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div id="cardStatus" class="status" role="status"></div><button class="secondary" type="button" id="splitBtn" hidden>♠ Séparer cette paire</button>
 </section>
 
-<section class="panel" id="splitPanel" hidden><div class="panel-head"><h2>Gestion des deux mains</h2><span class="step">APRÈS SÉPARATION</span></div><p class="note" id="splitInstruction">Choisis la main active avant d’ajouter une carte. Chaque main reçoit son propre conseil.</p><div class="grid-two"><div class="split-hand" id="splitHand0"><h3>Main 1</h3><div class="cards" id="splitCards0"></div><div class="split-advice" id="splitAdvice0"></div><button class="secondary" type="button" id="selectHand0">Jouer cette main</button></div><div class="split-hand" id="splitHand1"><h3>Main 2</h3><div class="cards" id="splitCards1"></div><div class="split-advice" id="splitAdvice1"></div><button class="secondary" type="button" id="selectHand1">Jouer cette main</button></div></div><div class="split-actions"><button class="primary" type="button" id="addSplitCard">＋ Ajouter à la main active</button><button class="secondary" type="button" id="undoSplitCard">Retirer sa dernière carte</button><button class="danger" type="button" id="endSplit">Annuler la séparation</button></div><div id="splitStatus" class="status" role="status"></div></section>
+<section class="panel" id="splitPanel" hidden><div class="panel-head"><h2>Gestion des deux mains</h2><span class="step">APRÈS SÉPARATION</span></div><p class="note" id="splitInstruction">Choisis la main active avant d’ajouter une carte. Chaque main reçoit son propre conseil.</p><div class="grid-two"><div class="split-hand" id="splitHand0"><h3>Main 1</h3><div class="cards" id="splitCards0"></div><div class="split-advice" id="splitAdvice0"></div><button class="secondary" type="button" id="selectHand0">Jouer cette main</button></div><div class="split-hand" id="splitHand1"><h3>Main 2</h3><div class="cards" id="splitCards1"></div><div class="split-advice" id="splitAdvice1"></div><button class="secondary" type="button" id="selectHand1">Jouer cette main</button></div></div><div class="split-actions"><button class="primary" type="button" id="addSplitCard">＋ Ajouter à la main active</button><button class="secondary" type="button" id="standSplitHand">Terminer cette main</button><button class="secondary" type="button" id="undoSplitCard">Retirer sa dernière carte</button><button class="danger" type="button" id="endSplit">Annuler la séparation</button></div><div id="splitStatus" class="status" role="status"></div></section>
 
 <section class="panel">
 <div class="panel-head"><h2>2. Carte du croupier</h2><span class="step">ADVERSAIRE</span></div>
@@ -206,6 +206,8 @@ function renderSplitHands() {
     if(hand.locked) $("splitAdvice"+i).textContent+=" (Main terminée.)";
   }
   $("addSplitCard").disabled=splitState.hands[activeSplitHand].locked;
+  $("standSplitHand").disabled=splitState.hands[activeSplitHand].locked ||
+    splitState.splitAces || splitState.hands[activeSplitHand].cards.length<=1;
   $("undoSplitCard").disabled=splitState.hands[activeSplitHand].cards.length<=1;
 }
 function addSplitCard() {
@@ -214,6 +216,15 @@ function addSplitCard() {
   if(!r.ok){$("splitStatus").textContent=r.error;return;}
   splitState=r.state;$("splitStatus").textContent=r.message;
   if(splitState.splitAces){const other=1-activeSplitHand;if(!splitState.hands[other].locked)activeSplitHand=other;}
+  renderSplitHands();
+}
+function standActiveSplitHand() {
+  if(!splitState)return;
+  const r=SplitHands.standSplitHand(splitState,activeSplitHand);
+  if(!r.ok){$("splitStatus").textContent=r.error;return;}
+  splitState=r.state;
+  $("splitStatus").textContent=r.message;
+  if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
   renderSplitHands();
 }
 function undoSplitCard() {
@@ -267,6 +278,7 @@ function analyze() {
 $("addBtn").addEventListener("click", addCard);
 $("splitBtn").addEventListener("click", startSplit);
 $("addSplitCard").addEventListener("click", addSplitCard);
+$("standSplitHand").addEventListener("click", standActiveSplitHand);
 $("undoSplitCard").addEventListener("click", undoSplitCard);
 $("endSplit").addEventListener("click", cancelSplit);
 $("selectHand0").addEventListener("click",()=>{activeSplitHand=0;renderSplitHands();});
