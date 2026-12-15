@@ -47,6 +47,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       typeof rules.dealerHitsSoft17 !== "boolean" ||
       typeof rules.splitAcesOneCard !== "boolean" ||
       typeof rules.splitBySameValue !== "boolean" ||
+      !Number.isInteger(rules.decks) || rules.decks < 1 ||
       !Number.isInteger(rules.maxSplitsPerBettingSpot) ||
       rules.maxSplitsPerBettingSpot < 0) {
     return result("RÈGLES INVALIDES", "Le profil de règles est incomplet ou incorrect.");
@@ -78,6 +79,13 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
   }
   if (!VALID_CARDS.has(dealerCard)) {
     return result("SAISIE INVALIDE", "La carte visible du croupier n'est pas reconnue.");
+  }
+  const visibleRankCounts = new Map();
+  for (const card of cards.concat(dealerCard)) {
+    visibleRankCounts.set(card, (visibleRankCounts.get(card) || 0) + 1);
+  }
+  if ([...visibleRankCounts.values()].some(count => count > rules.decks * 4)) {
+    return result("SAISIE INVALIDE", "La composition de la main est impossible pour le nombre de paquets indiqué.");
   }
   if (cards.length === 0) {
     return result("AJOUTE TES CARTES", "Sélectionne tes cartes et la carte visible du croupier.");
