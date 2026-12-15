@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 5.2.0 — calcul d'assurance synchronisé avec les deux mains séparées.
+Version 6.0.0 — stratégie d'abandon tardif disponible pour les variantes qui l'autorisent.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -111,3 +111,8 @@ Le gestionnaire des deux mains vérifie désormais la composition physique du sa
 ## Version 5.2.0
 
 Le calcul de l'assurance tient maintenant compte de toutes les cartes saisies dans les deux mains après séparation, et non plus seulement des deux cartes initiales. Les cartes retirées ou ajoutées dans le gestionnaire sont ainsi reflétées dans l'estimation de la carte cachée du croupier.
+
+
+## Version 6.0.0
+
+Le moteur prend désormais en charge l'abandon tardif lorsque le profil de règles l'autorise : 16 dur contre 9, 10 ou As, et 15 dur contre 10. L'abandon n'est jamais proposé après séparation, sur une main souple ou lorsque la règle est désactivée. Le profil NetEnt par défaut conserve `surrender: false` : cette option reste donc inactive sur la configuration actuelle.
