@@ -1,5 +1,7 @@
 "use strict";
 
+const BlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
+
 const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
 function value(card) {
@@ -104,6 +106,34 @@ function addCardToSplitHand(state, index, card) {
   };
 }
 
+function doubleSplitHand(state, index, card, rules = BlackjackRules) {
+  if (!isValidState(state)) return invalidState();
+  if (![0, 1].includes(index) || !VALID.has(card)) {
+    return { ok: false, error: "Carte ou main invalide." };
+  }
+  if (!rules || rules.doubleOnFirstTwoCards !== true || rules.doubleAfterSplit !== true) {
+    return { ok: false, error: "Le doublement après séparation n'est pas autorisé par le profil de règles." };
+  }
+  const hand = state.hands[index];
+  if (hand.locked) return { ok: false, error: "Cette main est déjà terminée." };
+  if (state.splitAces) return { ok: false, error: "Le doublement est interdit après séparation des As." };
+  if (hand.cards.length !== 2) return { ok: false, error: "Le doublement exige exactement deux cartes dans cette main." };
+
+  const next = {
+    originalCards: state.originalCards.slice(),
+    splitAces: state.splitAces,
+    hands: state.hands.map((item, i) => ({
+      cards: i === index ? item.cards.concat(card) : item.cards.slice(),
+      locked: i === index ? true : item.locked
+    }))
+  };
+  return {
+    ok: true,
+    state: next,
+    message: "Doublement enregistré : une seule carte supplémentaire a été ajoutée et la main est terminée."
+  };
+}
+
 function standSplitHand(state, index) {
   if (!isValidState(state)) return invalidState();
   if (![0, 1].includes(index)) return { ok: false, error: "Carte ou main invalide." };
@@ -141,6 +171,6 @@ function removeLastCard(state, index) {
   return { ok: true, state: next };
 }
 
-const SplitHands = { createSplitHands, addCardToSplitHand, standSplitHand, removeLastCard };
+const SplitHands = { createSplitHands, addCardToSplitHand, doubleSplitHand, standSplitHand, removeLastCard };
 if (typeof module !== "undefined" && module.exports) module.exports = SplitHands;
 if (typeof window !== "undefined") window.SplitHands = SplitHands;
