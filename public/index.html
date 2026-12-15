@@ -395,7 +395,7 @@ function addSplitCard() {
   }
   splitState=r.state;$("splitStatus").textContent=r.message;
   if(splitState.splitAces){const other=1-activeSplitHand;if(!splitState.hands[other].locked)activeSplitHand=other;}
-  renderSplitHands();
+  analyze();
 }
 function doubleActiveSplitHand() {
   if(!splitState)return;
@@ -410,7 +410,7 @@ function doubleActiveSplitHand() {
   splitState=r.state;
   $("splitStatus").textContent=r.message;
   if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
-  renderSplitHands();
+  analyze();
 }
 function standActiveSplitHand() {
   if(!splitState)return;
@@ -419,13 +419,13 @@ function standActiveSplitHand() {
   splitState=r.state;
   $("splitStatus").textContent=r.message;
   if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
-  renderSplitHands();
+  analyze();
 }
 function undoSplitCard() {
   if(!splitState)return;
   const r=SplitHands.removeLastCard(splitState,activeSplitHand);
   if(!r.ok){$("splitStatus").textContent=r.error;return;}
-  splitState=r.state;$("splitStatus").textContent="Dernière carte retirée de la main active.";renderSplitHands();
+  splitState=r.state;$("splitStatus").textContent="Dernière carte retirée de la main active.";analyze();
 }
 function cancelSplit() {
   if(!splitState)return;
