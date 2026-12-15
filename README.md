@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 4.0.0 — gestion complète du tour sur les mains séparées.
+Version 5.0.0 — doublement après séparation intégré au gestionnaire de mains.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -96,3 +96,8 @@ Le gestionnaire de séparation contrôle désormais la cohérence de chaque main
 ## Version 4.0.0
 
 Le gestionnaire des mains séparées propose désormais une action explicite « Terminer cette main ». Le joueur peut rester volontairement après avoir reçu sa deuxième carte, puis passer à l'autre main. Une main terminée ne peut plus recevoir de carte ; l'action est désactivée pour les As séparés, qui s'arrêtent automatiquement après leur carte unique.
+
+
+## Version 5.0.0
+
+Le gestionnaire de séparation prend désormais en charge le doublement après séparation (DAS). Le joueur doit avoir exactement deux cartes dans la main, le profil doit autoriser le DAS et la main ne doit pas être issue d'une séparation des As. Le doublement ajoute exactement une carte, puis verrouille la main. Le bouton de l'interface n'est activé que lorsque le conseil du moteur indique DOUBLER et que les règles l'autorisent.
