@@ -3,25 +3,25 @@
 const DEALER_VALID_CARDS = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 const OUTCOMES = ["17","18","19","20","21","BUST"];
 
-function value(card) {
+function dealerCardValue(card) {
   if (card === "A") return 1;
   if (["10","J","Q","K"].includes(card)) return 10;
   return Number(card);
 }
 
-function addCard(hardTotal, aceCount, card) {
+function addDealerCardState(hardTotal, aceCount, card) {
   return {
-    hardTotal: hardTotal + value(card),
+    hardTotal: hardTotal + dealerCardValue(card),
     aceCount: aceCount + (card === "A" ? 1 : 0)
   };
 }
 
-function handTotal(hardTotal, aceCount) {
+function dealerHandTotal(hardTotal, aceCount) {
   const soft = aceCount > 0 && hardTotal + 10 <= 21;
   return { total: soft ? hardTotal + 10 : hardTotal, soft };
 }
 
-function terminalOutcome(total) {
+function dealerTerminalOutcome(total) {
   const result = Array(6).fill(0);
   result[total > 21 ? 5 : total - 17] = 1;
   return result;
@@ -60,16 +60,16 @@ function calculateDealerBust(options = {}) {
 
   const memo = new Map();
   function drawToDealer(remaining, hardTotal, aceCount) {
-    const { total, soft } = handTotal(hardTotal, aceCount);
-    if (total > 21) return terminalOutcome(total);
+    const { total, soft } = dealerHandTotal(hardTotal, aceCount);
+    if (total > 21) return dealerTerminalOutcome(total);
     if (total > 17 || (total === 17 && (!soft || !rules.dealerHitsSoft17))) {
-      return terminalOutcome(total);
+      return dealerTerminalOutcome(total);
     }
 
     const key = remaining.join(",") + "|" + hardTotal + "|" + aceCount;
     if (memo.has(key)) return memo.get(key);
     const cardsLeft = remaining.reduce((sum, count) => sum + count, 0);
-    if (cardsLeft <= 0) return terminalOutcome(total);
+    if (cardsLeft <= 0) return dealerTerminalOutcome(total);
 
     const result = Array(6).fill(0);
     for (let i = 0; i < remaining.length; i++) {
@@ -78,7 +78,7 @@ function calculateDealerBust(options = {}) {
       const next = remaining.slice();
       next[i]--;
       const card = i === 0 ? "A" : i === 9 ? "10" : String(i + 1);
-      const hand = addCard(hardTotal, aceCount, card);
+      const hand = addDealerCardState(hardTotal, aceCount, card);
       const branch = drawToDealer(next, hand.hardTotal, hand.aceCount);
       const weight = count / cardsLeft;
       for (let j = 0; j < result.length; j++) result[j] += weight * branch[j];
@@ -87,7 +87,7 @@ function calculateDealerBust(options = {}) {
     return result;
   }
 
-  const up = addCard(0, 0, dealerCard);
+  const up = addDealerCardState(0, 0, dealerCard);
   const cardsLeft = counts.reduce((sum, count) => sum + count, 0);
   if (cardsLeft <= 0) return { available: false, message: "Aucune carte disponible pour compléter le sabot." };
 
@@ -98,7 +98,7 @@ function calculateDealerBust(options = {}) {
     const next = counts.slice();
     next[i]--;
     const holeCard = i === 0 ? "A" : i === 9 ? "10" : String(i + 1);
-    const hand = addCard(up.hardTotal, up.aceCount, holeCard);
+    const hand = addDealerCardState(up.hardTotal, up.aceCount, holeCard);
     const branch = drawToDealer(next, hand.hardTotal, hand.aceCount);
     const weight = count / cardsLeft;
     for (let j = 0; j < distribution.length; j++) distribution[j] += weight * branch[j];
@@ -132,10 +132,10 @@ function calculateStandOutcome(options = {}) {
   let hardTotal = 0;
   let aceCount = 0;
   for (const card of playerCards) {
-    hardTotal += value(card);
+    hardTotal += dealerCardValue(card);
     if (card === "A") aceCount++;
   }
-  const total = handTotal(hardTotal, aceCount).total;
+  const total = dealerHandTotal(hardTotal, aceCount).total;
   const dealer = options.dealerResult && options.dealerResult.available
     ? options.dealerResult
     : calculateDealerBust({
