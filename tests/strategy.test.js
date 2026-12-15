@@ -556,13 +556,22 @@ test("V1.6 — un profil de règles incomplet est refusé proprement", () => {
 test("V1.6 — la limite de séparation par emplacement est respectée", () => {
   const rules = require("../rules");
   assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true}, rules).action, "RESTER");
-  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true,splitsUsed:0}, rules).action, "SÉPARER");
+  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true,splitsUsed:0}, rules).action, "SAISIE INVALIDE");
   assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",splitsUsed:1}, rules).action, "RESTER");
 });
 
 test("V1.6 — le nombre de séparations invalide est refusé", () => {
   assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",splitsUsed:-1}).action, "SAISIE INVALIDE");
   assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",splitsUsed:1.5}).action, "SAISIE INVALIDE");
+});
+
+test("V2.2 — le nombre de séparations ne peut pas dépasser le profil actif", () => {
+  const rules = require("../rules");
+  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",splitsUsed:2}, rules).action, "SAISIE INVALIDE");
+  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true,splitsUsed:0}, rules).action, "SAISIE INVALIDE");
+  const twoSplits = {...rules,maxSplitsPerBettingSpot:2};
+  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true,splitsUsed:1}, twoSplits).action, "SÉPARER");
+  assert.equal(analyzeHand({cards:["8","8"],dealerCard:"6",afterSplit:true,splitsUsed:2}, twoSplits).action, "RESTER");
 });
 
 test("V1.6 — la règle de séparation par valeur peut être désactivée", () => {
