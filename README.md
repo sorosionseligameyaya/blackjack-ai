@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 3.0.0 — contrôle de composition des cartes dans le moteur de stratégie.
+Version 3.1.0 — validation complète des rapports de paiement.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -81,3 +81,8 @@ Le calcul de l'assurance vérifie maintenant que le nombre de cartes visibles de
 ## Version 3.0.0
 
 Le moteur de stratégie vérifie désormais que les cartes du joueur et la carte visible du croupier ne dépassent pas la quantité physique disponible pour chaque rang dans le nombre de paquets configuré. Le profil de règles doit également fournir un nombre de paquets entier et positif. Les saisies impossibles et les profils invalides sont rejetés avant le calcul d'une décision.
+
+
+## Version 3.1.0
+
+Le profil de règles doit désormais fournir des rapports de paiement valides et strictement positifs pour le blackjack et l'assurance (par exemple 3:2 et 2:1). Les rapports mal formés ou avec un dénominateur nul sont refusés avant l'analyse.

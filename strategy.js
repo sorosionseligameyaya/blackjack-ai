@@ -33,6 +33,12 @@ function pairAdvice(rank, dealer, rules = BlackjackRules) {
   return false;
 }
 
+function validRatio(value) {
+  if (typeof value !== "string" || !/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/.test(value)) return false;
+  const [numerator, denominator] = value.split(":").map(Number);
+  return numerator > 0 && denominator > 0;
+}
+
 function result(action, reason, total = null, type = null) {
   return { action, reason, total, type };
 }
@@ -48,6 +54,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       typeof rules.splitAcesOneCard !== "boolean" ||
       typeof rules.splitBySameValue !== "boolean" ||
       !Number.isInteger(rules.decks) || rules.decks < 1 ||
+      !validRatio(rules.blackjackPayout) || !validRatio(rules.insurancePayout) ||
       !Number.isInteger(rules.maxSplitsPerBettingSpot) ||
       rules.maxSplitsPerBettingSpot < 0) {
     return result("RÈGLES INVALIDES", "Le profil de règles est incomplet ou incorrect.");
