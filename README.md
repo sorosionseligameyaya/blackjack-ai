@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 3.1.0 — validation complète des rapports de paiement.
+Version 3.2.0 — intégrité des états de mains séparées.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -86,3 +86,8 @@ Le moteur de stratégie vérifie désormais que les cartes du joueur et la carte
 ## Version 3.1.0
 
 Le profil de règles doit désormais fournir des rapports de paiement valides et strictement positifs pour le blackjack et l'assurance (par exemple 3:2 et 2:1). Les rapports mal formés ou avec un dénominateur nul sont refusés avant l'analyse.
+
+
+## Version 3.2.0
+
+Le gestionnaire de séparation contrôle désormais la cohérence de chaque main : une main verrouillée doit réellement avoir atteint 21 ou plus, et une main non verrouillée ne peut pas déjà avoir terminé. Les mains d'As séparés respectent strictement la limite d'une carte supplémentaire. Les états modifiés ou incohérents sont rejetés.

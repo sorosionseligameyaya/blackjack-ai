@@ -29,13 +29,18 @@ function isValidState(state) {
   const aces = state.originalCards[0] === "A" && state.originalCards[1] === "A";
   if (state.splitAces !== aces) return false;
 
-  return state.hands.every((hand, index) =>
-    hand && typeof hand === "object" &&
-    Array.isArray(hand.cards) && hand.cards.length >= 1 && hand.cards.length <= 12 &&
-    hand.cards.every(card => VALID.has(card)) &&
-    hand.cards[0] === state.originalCards[index] &&
-    typeof hand.locked === "boolean"
-  );
+  return state.hands.every((hand, index) => {
+    if (!hand || typeof hand !== "object" ||
+        !Array.isArray(hand.cards) || hand.cards.length < 1 || hand.cards.length > 12 ||
+        hand.cards.some(card => !VALID.has(card)) ||
+        hand.cards[0] !== state.originalCards[index] ||
+        typeof hand.locked !== "boolean") return false;
+
+    if (state.splitAces) {
+      return hand.cards.length <= 2 && hand.locked === (hand.cards.length === 2);
+    }
+    return hand.locked === (total(hand.cards) >= 21);
+  });
 }
 
 function invalidState() {
