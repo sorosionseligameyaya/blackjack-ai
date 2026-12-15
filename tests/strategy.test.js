@@ -827,18 +827,17 @@ test("V5.1 — les mains séparées ne peuvent pas dépasser les cartes physique
 
 test("V5.1 — le doublement après séparation respecte aussi la quantité physique du sabot", () => {
   const oneDeck = {...require("../rules"),decks:1};
-  let state = SplitHands.createSplitHands(["5","5"]).state;
+  let state = SplitHands.createSplitHands(["10","10"]).state;
   state = SplitHands.addCardToSplitHand(state,0,"10",oneDeck).state;
   state = SplitHands.addCardToSplitHand(state,1,"10",oneDeck).state;
-  const first = SplitHands.doubleSplitHand(state,0,"10",oneDeck);
-  assert.equal(first.ok,true);
-  const second = SplitHands.doubleSplitHand(first.state,1,"10",oneDeck);
-  assert.equal(second.ok,false);
-  assert.match(second.error,/sabot configuré/i);
+  const doubled = SplitHands.doubleSplitHand(state,0,"10",oneDeck);
+  assert.equal(doubled.ok,false);
+  assert.match(doubled.error,/sabot configuré/i);
 });
 
 test("V5.1 — un état de séparation déjà corrompu par trop de cartes d'un rang est rejeté", () => {
   const state = SplitHands.createSplitHands(["8","8"]).state;
+  const oneDeck = {...require("../rules"),decks:1};
   const corrupted = {
     ...state,
     hands: [
@@ -846,5 +845,5 @@ test("V5.1 — un état de séparation déjà corrompu par trop de cartes d'un r
       {cards:["8","8"],locked:true}
     ]
   };
-  assert.equal(SplitHands.addCardToSplitHand(corrupted,0,"2").ok,false);
+  assert.equal(SplitHands.addCardToSplitHand(corrupted,0,"2",oneDeck).ok,false);
 });
