@@ -27,7 +27,7 @@ function pairAdvice(rank, dealer, rules = BlackjackRules) {
   if (rank === 10 || rank === 5) return false;
   if (rank === 9) return [2,3,4,5,6,8,9].includes(dealer);
   if (rank === 7) return dealer >= 2 && dealer <= 7;
-  if (rank === 6) return dealer >= 2 && dealer <= 6;
+  if (rank === 6) return dealer >= (rules.doubleAfterSplit ? 2 : 3) && dealer <= 6;
   if (rank === 4) return rules.doubleAfterSplit && (dealer === 5 || dealer === 6);
   if (rank === 2 || rank === 3) return dealer >= (rules.doubleAfterSplit ? 2 : 4) && dealer <= 7;
   return false;
