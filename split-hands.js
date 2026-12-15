@@ -1,6 +1,6 @@
 "use strict";
 
-const BlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.BlackjackRules;
+const SplitBlackjackRules = typeof module !== "undefined" && module.exports ? require("./rules") : window.SplitBlackjackRules;
 
 const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 
@@ -20,7 +20,7 @@ function total(cards) {
   return sum;
 }
 
-function hasValidShoeComposition(hands, rules = BlackjackRules) {
+function hasValidShoeComposition(hands, rules = SplitBlackjackRules) {
   if (!rules || !Number.isInteger(rules.decks) || rules.decks < 1) return false;
   const counts = new Map();
   for (const hand of hands) {
@@ -33,14 +33,14 @@ function hasValidShoeComposition(hands, rules = BlackjackRules) {
   return true;
 }
 
-function hasCardCapacity(state, card, rules = BlackjackRules) {
+function hasCardCapacity(state, card, rules = SplitBlackjackRules) {
   const count = state.hands.reduce(
     (sum, hand) => sum + hand.cards.filter(item => item === card).length, 0
   );
   return Number.isInteger(rules?.decks) && rules.decks >= 1 && count < rules.decks * 4;
 }
 
-function isValidState(state, rules = BlackjackRules) {
+function isValidState(state, rules = SplitBlackjackRules) {
   if (!state || typeof state !== "object" ||
       !Array.isArray(state.originalCards) || state.originalCards.length !== 2 ||
       state.originalCards.some(card => !VALID.has(card)) ||
@@ -91,7 +91,7 @@ function createSplitHands(cards) {
   };
 }
 
-function addCardToSplitHand(state, index, card, rules = BlackjackRules) {
+function addCardToSplitHand(state, index, card, rules = SplitBlackjackRules) {
   if (!isValidState(state, rules) || ![0, 1].includes(index) || !VALID.has(card)) {
     return !isValidState(state, rules) ? invalidState() :
       { ok: false, error: "Carte ou main invalide." };
@@ -131,7 +131,7 @@ function addCardToSplitHand(state, index, card, rules = BlackjackRules) {
   };
 }
 
-function doubleSplitHand(state, index, card, rules = BlackjackRules) {
+function doubleSplitHand(state, index, card, rules = SplitBlackjackRules) {
   if (!isValidState(state, rules)) return invalidState();
   if (![0, 1].includes(index) || !VALID.has(card)) {
     return { ok: false, error: "Carte ou main invalide." };
