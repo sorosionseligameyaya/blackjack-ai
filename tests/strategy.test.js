@@ -1023,3 +1023,37 @@ test("Audit V10 — la séparation des 6 respecte la règle DAS", () => {
   assert.equal(row.actions[0],"TIRER");
   assert.equal(row.actions[1],"SÉPARER");
 });
+
+test("V10.1 — le calcul du résultat peut réutiliser la distribution du croupier", () => {
+  const DealerOdds = require("../dealer-odds");
+  const options = {
+    playerCards:["7","2","2"],
+    visiblePlayerCards:["7","2","2"],
+    otherVisibleCards:[],
+    dealerCard:"K",
+    rules:require("../rules")
+  };
+  const normal = DealerOdds.calculateStandOutcome(options);
+  const dealerResult = DealerOdds.calculateDealerBust({
+    playerCards:options.visiblePlayerCards,
+    otherVisibleCards:options.otherVisibleCards,
+    dealerCard:options.dealerCard,
+    rules:options.rules
+  });
+  const reused = DealerOdds.calculateStandOutcome({...options,dealerResult});
+  assert.deepEqual(reused,normal);
+  assert.equal(reused.available,true);
+  assert.equal(reused.playerTotal,11);
+});
+
+test("V10.1 — le verdict principal est calculé avant les statistiques secondaires reportées", () => {
+  const html = fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+  const analyzeStart = html.indexOf("function analyze() {");
+  const showVerdict = html.indexOf("show(BlackjackStrategy.analyzeHand({ cards, dealerCard }));",analyzeStart);
+  const deferredStats = html.indexOf("window.setTimeout(() => {",analyzeStart);
+  assert.ok(analyzeStart >= 0);
+  assert.ok(showVerdict > analyzeStart);
+  assert.ok(deferredStats > showVerdict);
+  assert.match(html,/let pendingCard = ""/);
+  assert.match(html,/pendingCard = ""/);
+});
