@@ -496,6 +496,42 @@ test("V2.0 — le conseil sur 17 souple distingue exactement H17 et S17", () => 
   assert.equal(analyzeHand({cards:["A","2","4"],dealerCard:"2"},h17).action,"TIRER");
 });
 
+test("V2.1 — audit exhaustif des mains souples 13 à 20 en S17 et H17", () => {
+  const rules = require("../rules");
+  const dealerCards = ["2","3","4","5","6","7","8","9","10","A"];
+  const softHands = {
+    13:["A","2"], 14:["A","3"], 15:["A","4"], 16:["A","5"],
+    17:["A","6"], 18:["A","7"], 19:["A","8"], 20:["A","9"]
+  };
+  for (const [totalText,cards] of Object.entries(softHands)) {
+    const total=Number(totalText);
+    for (const dealerCard of dealerCards) {
+      const dealer=dealerCard==="A"?11:Number(dealerCard);
+      for (const dealerHitsSoft17 of [false,true]) {
+        const profile={...rules,dealerHitsSoft17};
+        let expected="TIRER";
+        if (total===13 || total===14) {
+          if (dealer>=5 && dealer<=6) expected="DOUBLER";
+        } else if (total===15 || total===16) {
+          if (dealer>=4 && dealer<=6) expected="DOUBLER";
+        } else if (total===17) {
+          if (dealer>=(dealerHitsSoft17?2:3) && dealer<=6) expected="DOUBLER";
+        } else if (total===18) {
+          if (dealer>=3 && dealer<=6) expected="DOUBLER";
+          else if (dealer===2 && !dealerHitsSoft17) expected="RESTER";
+          else if ([7,8].includes(dealer)) expected="RESTER";
+        } else if (total===19) {
+          expected=dealerHitsSoft17 && dealer===6?"DOUBLER":"RESTER";
+        } else if (total===20) {
+          expected="RESTER";
+        }
+        assert.equal(analyzeHand({cards,dealerCard},profile).action,expected,
+          `Main souple ${total} contre ${dealerCard} en ${dealerHitsSoft17?"H17":"S17"}`);
+      }
+    }
+  }
+});
+
 test("Le navigateur charge le profil de règles avant le moteur", () => {
   const source = fs.readFileSync(path.join(__dirname, "../strategy.js"), "utf8");
   const rules = require("../rules");
