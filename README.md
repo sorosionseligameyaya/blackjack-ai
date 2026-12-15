@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 8.0.0 — distribution complète des résultats possibles du croupier.
+Version 9.0.0 — chances de gagner, faire égalité ou perdre en restant.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -126,3 +126,8 @@ Ajout d'un calculateur de probabilité de dépassement du croupier. Il estime ex
 ## Version 8.0.0
 
 Le calculateur ne se limite plus au dépassement : il affiche désormais la distribution complète des résultats du croupier (17, 18, 19, 20, 21 ou dépassement). Les probabilités sont calculées sur le sabot restant, sans remise, et leur somme est contrôlée par les tests pour atteindre 100 %.
+
+
+## Version 9.0.0
+
+Ajout d'une estimation du résultat si le joueur décide de rester : probabilité de gagner, d'obtenir une égalité ou de perdre. Le calcul compare le total du joueur à la distribution complète du croupier, en utilisant les cartes visibles du sabot. Après séparation, chaque main dispose de son propre calcul et les cartes de l'autre main sont aussi retirées du sabot. Cette estimation ne remplace pas le conseil stratégique : elle décrit uniquement le scénario où le joueur reste.

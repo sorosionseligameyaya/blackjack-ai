@@ -93,6 +93,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <div class="panel-head"><h2>Assurance</h2><span class="step">OPTION</span></div>
 <div id="insurance" class="note">Le calcul de l'assurance s'affichera ici lorsque la carte du croupier sera sélectionnée.</div>
 <div class="info" id="dealerOdds" aria-live="polite">Estimation du risque de dépassement du croupier en attente des cartes.</div>
+<div class="info" id="standOdds" aria-live="polite">Résultat si tu restes : en attente des cartes.</div>
 <label for="visibleCard">Autres cartes visibles à la table (facultatif)</label>
 <div class="grid-two">
 <select id="visibleCard"><option value="A">As</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="J">Valet</option><option value="Q">Dame</option><option value="K">Roi</option></select>
@@ -112,7 +113,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 8.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 9.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/rules.js"></script>
@@ -301,6 +302,28 @@ function analyze() {
         (label === "BUST" ? "Dépassement" : label) + " " + (chance * 100).toFixed(1) + " %"
       ).join(" · ") + ". Estimation théorique, non garantie."
     : dealerOdds.message;
+  const standResults = splitState
+    ? splitState.hands.map((hand, index) => ({
+        label: "Main " + (index + 1),
+        result: DealerOdds.calculateStandOutcome({
+          playerCards: hand.cards, visiblePlayerCards: insurancePlayerCards,
+          otherVisibleCards, dealerCard, rules: BlackjackRules
+        })
+      }))
+    : cards.length ? [{
+        label: "Ta main",
+        result: DealerOdds.calculateStandOutcome({
+          playerCards: cards, visiblePlayerCards: insurancePlayerCards,
+          otherVisibleCards, dealerCard, rules: BlackjackRules
+        })
+      }] : [];
+  $("standOdds").textContent = standResults.length
+    ? standResults.map(item => item.result.available
+        ? item.label + " si tu RESTES : gagner " + item.result.winPercentage.toFixed(1) +
+          " % · égalité " + item.result.pushPercentage.toFixed(1) +
+          " % · perdre " + item.result.losePercentage.toFixed(1) + " %"
+        : item.result.message).join(" | ") + ". Ce calcul suppose que tu restes."
+    : "Résultat si tu restes : ajoute tes cartes.";
   if (splitState) { renderSplitHands(); $("action").textContent = "DEUX MAINS EN COURS"; $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation."; $("totalTag").textContent = "Mode : séparation"; $("handTag").textContent = "2 mains"; return; }
   const result = BlackjackStrategy.analyzeHand({
     cards,
