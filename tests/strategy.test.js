@@ -448,7 +448,7 @@ test("L'interface affiche le profil centralisé et la version 1.8.0", () => {
   assert.match(html, /id="rulesSummary"/);
   assert.match(html, /BlackjackRules\.summary/);
   assert.match(html, /VERSION 10.1.0/);
-  assert.match(html, /src="\/rules\.js"/);
+  assert.match(html, /src="\/rules\.js(?:\?[^"]*)?"/);
 });
 
  
@@ -769,7 +769,7 @@ test("Modules d'assurance historiques — serveur et interface synchronisés ave
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/src="\/insurance\.js"/);
+  assert.match(html,/src="\/insurance\.js(?:\?[^"]*)?"/);
   assert.match(html,/BlackjackInsurance\.calculateInsurance/);
   assert.match(html,/VERSION 10.1.0/);
   assert.match(server,/app\.get\('\/insurance\.js'/);
@@ -919,7 +919,7 @@ test("V7.0 — les cartes visibles impossibles et les données invalides sont re
 test("V7.0 — l'interface et le serveur chargent le calcul du risque du croupier", () => {
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
-  assert.match(html,/src="\/dealer-odds\.js"/);
+  assert.match(html,/src="\/dealer-odds\.js(?:\?[^"]*)?"/);
   assert.match(html,/DealerOdds\.calculateDealerBust/);
   assert.match(server,/app\.get\('\/dealer-odds\.js'/);
 });
@@ -1005,7 +1005,7 @@ test("V10.0 — l'interface construit la table de référence à partir du moteu
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   assert.match(html,/StrategyMatrix\.buildStrategyMatrix\(BlackjackRules\)/);
   assert.match(html,/id="strategyMatrix"/);
-  assert.match(html,/src="\/strategy-matrix\.js"/);
+  assert.match(html,/src="\/strategy-matrix\.js(?:\?[^"]*)?"/);
   assert.match(server,/app\.get\('\/strategy-matrix\.js'/);
 });
 
@@ -1054,8 +1054,8 @@ test("V10.1 — le verdict principal est calculé avant les statistiques seconda
   assert.ok(analyzeStart >= 0);
   assert.ok(showVerdict > analyzeStart);
   assert.ok(deferredStats > showVerdict);
-  assert.match(html,/let pendingCard = ""/);
-  assert.match(html,/pendingCard = ""/);
+  assert.doesNotMatch(html,/pendingCard/);
+  assert.match(html,/const card = select\.value;/);
 });
 
 
