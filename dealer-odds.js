@@ -117,6 +117,56 @@ function calculateDealerBust(options = {}) {
   };
 }
 
-const DealerOdds = { calculateDealerBust };
+function calculateStandOutcome(options = {}) {
+  const playerCards = options.playerCards;
+  const visiblePlayerCards = options.visiblePlayerCards === undefined
+    ? playerCards
+    : options.visiblePlayerCards;
+  if (!Array.isArray(playerCards) || playerCards.length === 0 ||
+      playerCards.some(card => !VALID.has(card)) ||
+      !Array.isArray(visiblePlayerCards) ||
+      visiblePlayerCards.some(card => !VALID.has(card))) {
+    return { available: false, message: "Cartes du joueur invalides pour calculer le résultat en restant." };
+  }
+
+  let hardTotal = 0;
+  let aceCount = 0;
+  for (const card of playerCards) {
+    hardTotal += value(card);
+    if (card === "A") aceCount++;
+  }
+  const total = handTotal(hardTotal, aceCount).total;
+  const dealer = calculateDealerBust({
+    playerCards: visiblePlayerCards,
+    otherVisibleCards: options.otherVisibleCards,
+    dealerCard: options.dealerCard,
+    rules: options.rules
+  });
+  if (!dealer.available) return dealer;
+
+  let win = 0, push = 0, lose = 0;
+  if (total > 21) {
+    lose = 1;
+  } else {
+    for (const [outcome, probability] of Object.entries(dealer.distribution)) {
+      if (outcome === "BUST" || Number(outcome) < total) win += probability;
+      else if (Number(outcome) === total) push += probability;
+      else lose += probability;
+    }
+  }
+  return {
+    available: true,
+    playerTotal: total,
+    win,
+    push,
+    lose,
+    winPercentage: win * 100,
+    pushPercentage: push * 100,
+    losePercentage: lose * 100,
+    message: "Résultat théorique si le joueur reste sur son total."
+  };
+}
+
+const DealerOdds = { calculateDealerBust, calculateStandOutcome };
 if (typeof module !== "undefined" && module.exports) module.exports = DealerOdds;
 if (typeof window !== "undefined") window.DealerOdds = DealerOdds;
