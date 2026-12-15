@@ -53,6 +53,7 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       typeof rules.dealerHitsSoft17 !== "boolean" ||
       typeof rules.splitAcesOneCard !== "boolean" ||
       typeof rules.splitBySameValue !== "boolean" ||
+      typeof rules.surrender !== "boolean" ||
       !Number.isInteger(rules.decks) || rules.decks < 1 ||
       !validRatio(rules.blackjackPayout) || !validRatio(rules.insurancePayout) ||
       !Number.isInteger(rules.maxSplitsPerBettingSpot) ||
@@ -135,6 +136,15 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       reason += " Le doublement après séparation est autorisé par les règles NetEnt, sauf après séparation des As. Après la séparation, joue chaque main indépendamment.";
     }
     return result("SÉPARER", reason, total, "Paire");
+  }
+
+  if (!afterSplit && rules.surrender && two && !soft) {
+    if (total === 16 && [9, 10, 11].includes(dealer)) {
+      return result("ABANDONNER", "Abandon tardif : avec 16 dur contre 9, 10 ou As, abandonner limite la perte selon cette variante.", total, kind);
+    }
+    if (total === 15 && dealer === 10) {
+      return result("ABANDONNER", "Abandon tardif : avec 15 dur contre 10, abandonner limite la perte selon cette variante.", total, kind);
+    }
   }
 
   const doubleOr = (reason, alternative, action = "DOUBLER") => {
