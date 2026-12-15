@@ -119,13 +119,13 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 3.1.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 3.2.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 3.1.0/);
-  assert.match(server, /version: '3.1.0'/);
-  assert.equal(pkg.version, "3.1.0");
+  assert.match(html, /VERSION 3.2.0/);
+  assert.match(server, /version: '3.2.0'/);
+  assert.equal(pkg.version, "3.2.0");
 });
 
 
@@ -321,13 +321,13 @@ test("Les opérations sur une main séparée ne modifient jamais l'état précé
   assert.deepEqual(result.state.hands[1].cards,["8"]);
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 3.1.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 3.2.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 3.1.0/);
-  assert.match(server, /version: '3.1.0'/);
-  assert.equal(pkg.version, "3.1.0");
+  assert.match(html, /VERSION 3.2.0/);
+  assert.match(server, /version: '3.2.0'/);
+  assert.equal(pkg.version, "3.2.0");
 });
 
 
@@ -409,13 +409,13 @@ test("Les décisions de 11 dur contre As et de 18 souple contre 2 distinguent S1
   assert.equal(advice(["A","7"],"2").action,"RESTER");
 });
 
-test("La version affichée, l'API et package.json sont cohérentes en 3.1.0", () => {
+test("La version affichée, l'API et package.json sont cohérentes en 3.2.0", () => {
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/VERSION 3.1.0/);
-  assert.match(server,/version: '3.1.0'/);
-  assert.equal(pkg.version,"3.1.0");
+  assert.match(html,/VERSION 3.2.0/);
+  assert.match(server,/version: '3.2.0'/);
+  assert.equal(pkg.version,"3.2.0");
 });
 
 
@@ -440,14 +440,14 @@ test("Le serveur expose le même profil de règles que le module central", () =>
   assert.match(server, /const BlackjackRules = require\('\.\/rules'\)/);
   assert.match(server, /rules: BlackjackRules/);
   assert.ok(server.includes("app.get('/rules.js'"));
-  assert.match(server, /version: '3.1.0'/);
+  assert.match(server, /version: '3.2.0'/);
 });
 
 test("L'interface affiche le profil centralisé et la version 1.8.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.match(html, /id="rulesSummary"/);
   assert.match(html, /BlackjackRules\.summary/);
-  assert.match(html, /VERSION 3.1.0/);
+  assert.match(html, /VERSION 3.2.0/);
   assert.match(html, /src="\/rules\.js"/);
 });
 
@@ -615,6 +615,30 @@ test("V3.1 — les paiements du profil doivent être des rapports positifs valid
   assert.equal(analyzeHand({cards:["A","K"],dealerCard:"6"},{...rules,blackjackPayout:"6:5"}).action,"BLACKJACK NATUREL");
 });
 
+test("V3.2 — les états de mains séparées incohérents sont rejetés", () => {
+  const base = SplitHands.createSplitHands(["8","8"]).state;
+  const falselyLocked = {
+    ...base,
+    hands: base.hands.map((hand,index) => index === 0 ? {...hand,locked:true} : {...hand})
+  };
+  assert.equal(SplitHands.addCardToSplitHand(falselyLocked,0,"2").ok,false);
+  const falselyOpen = {
+    ...base,
+    hands: base.hands.map((hand,index) => index === 0
+      ? {cards:["8","10","3"],locked:false}
+      : {...hand})
+  };
+  assert.equal(SplitHands.addCardToSplitHand(falselyOpen,0,"2").ok,false);
+  const aces = SplitHands.createSplitHands(["A","A"]).state;
+  const invalidAces = {
+    ...aces,
+    hands: aces.hands.map((hand,index) => index === 0
+      ? {cards:["A","10","2"],locked:true}
+      : {...hand})
+  };
+  assert.equal(SplitHands.addCardToSplitHand(invalidAces,0,"2").ok,false);
+});
+
 test("V1.6 — la règle de séparation par valeur peut être désactivée", () => {
   const rules = {...require("../rules"), splitBySameValue:false};
   assert.equal(analyzeHand({cards:["10","K"],dealerCard:"6"}, rules).action, "RESTER");
@@ -639,9 +663,9 @@ test("V1.6 — les versions affichée, serveur et package sont synchronisées", 
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
-  assert.match(html, /VERSION 3.1.0/);
-  assert.match(server, /version: '3.1.0'/);
-  assert.equal(pkg.version, "3.1.0");
+  assert.match(html, /VERSION 3.2.0/);
+  assert.match(server, /version: '3.2.0'/);
+  assert.equal(pkg.version, "3.2.0");
 });
 
 
@@ -704,10 +728,10 @@ test("Modules d'assurance historiques — serveur et interface synchronisés ave
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
   assert.match(html,/src="\/insurance\.js"/);
   assert.match(html,/BlackjackInsurance\.calculateInsurance/);
-  assert.match(html,/VERSION 3.1.0/);
+  assert.match(html,/VERSION 3.2.0/);
   assert.match(server,/app\.get\('\/insurance\.js'/);
-  assert.match(server,/version: '3.1.0'/);
-  assert.equal(pkg.version,"3.1.0");
+  assert.match(server,/version: '3.2.0'/);
+  assert.equal(pkg.version,"3.2.0");
 });
 
 
@@ -741,7 +765,7 @@ test("V1.8 — serveur, interface et package utilisent la version 1.8.0", () => 
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
-  assert.match(html,/VERSION 3.1.0/);
-  assert.match(server,/version: '3.1.0'/);
-  assert.equal(pkg.version,"3.1.0");
+  assert.match(html,/VERSION 3.2.0/);
+  assert.match(server,/version: '3.2.0'/);
+  assert.equal(pkg.version,"3.2.0");
 });
