@@ -36,10 +36,18 @@ function calculateInsurance({ playerCards = [], otherVisibleCards = [], dealerCa
 
   const totalCards = rules.decks * 52;
   const initialTenCards = rules.decks * 16;
-  const exposedCards = playerCards.concat(otherVisibleCards);
-  const knownTenCards = exposedCards.filter(card => ["10","J","Q","K"].includes(card)).length;
+  const exposedCards = playerCards.concat(otherVisibleCards, dealerCard);
+  const rankCounts = new Map();
+  for (const card of exposedCards) {
+    rankCounts.set(card, (rankCounts.get(card) || 0) + 1);
+  }
+  if ([...rankCounts.values()].some(count => count > rules.decks * 4)) {
+    return invalid("Calcul de l'assurance impossible : le nombre de cartes d'une même valeur dépasse la composition du sabot.");
+  }
+  const knownTenCards = playerCards.concat(otherVisibleCards)
+    .filter(card => ["10","J","Q","K"].includes(card)).length;
   const remainingTenCards = initialTenCards - knownTenCards;
-  const remainingUnknownCards = totalCards - exposedCards.length - 1;
+  const remainingUnknownCards = totalCards - exposedCards.length;
 
   if (remainingTenCards < 0 || remainingUnknownCards <= 0 || remainingTenCards > remainingUnknownCards) {
     return invalid("Calcul de l'assurance impossible : composition des cartes incohérente.");
