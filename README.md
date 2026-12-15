@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 2.0.0 — audit des décisions souples selon les règles H17 et S17.
+Version 2.1.0 — matrice exhaustive de vérification des mains souples.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -56,3 +56,8 @@ Le moteur refuse désormais explicitement les données de cartes fournies sous u
 ## Version 2.0.0
 
 Le moteur explique désormais correctement la décision sur un 17 souple contre 2 à 6 selon la règle du croupier : H17 (le croupier tire sur 17 souple) ou S17 (le croupier reste sur 17 souple). Des tests de non-régression couvrent les différences H17/S17, les cartes du croupier et le cas où le joueur a déjà tiré une carte. Le choix de règle reste celui du profil actif ; la version NetEnt documentée reste S17.
+
+
+## Version 2.1.0
+
+Ajout d'un audit automatisé des totaux souples de 13 à 20, pour chacune des cartes visibles du croupier et pour les profils H17 et S17. Cette matrice vérifie les décisions TIRER, RESTER et DOUBLER sans modifier le profil NetEnt S17 utilisé par défaut.
