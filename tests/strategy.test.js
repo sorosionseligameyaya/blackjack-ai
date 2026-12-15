@@ -1076,3 +1076,41 @@ test("Le serveur interdit la mise en cache des scripts et de la page", () => {
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
   assert.match(server, /Cache-Control', 'no-store/);
 });
+
+
+test("Simulation DOM mobile : chaque sélection est consommée une fois et le verdict apparaît", () => {
+  class FakeElement {
+    constructor(id = "") { this.id=id; this.value=""; this.textContent=""; this.disabled=false; this.hidden=false; this.children=[]; this.listeners={}; this.classList={toggle(){}}; this.selectedOptions=[{textContent:""}]; }
+    addEventListener(name,fn){this.listeners[name]=fn;}
+    appendChild(child){this.children.push(child);return child;}
+    replaceChildren(...children){this.children=children;}
+  }
+  const elements=new Map();
+  const get=id=>{if(!elements.has(id))elements.set(id,new FakeElement(id));return elements.get(id);};
+  const context={
+    document:{getElementById:get,createElement:()=>new FakeElement()},
+    window:{setTimeout:()=>0},
+    BlackjackRules:require("../rules"),
+    BlackjackStrategy:require("../strategy"),
+    BlackjackInsurance:require("../insurance"),
+    SplitHands:require("../split-hands"),
+    DealerOdds:require("../dealer-odds"),
+    StrategyMatrix:require("../strategy-matrix")
+  };
+  const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+  const inlineScript=html.split("<script>")[1].split("</script>")[0];
+  assert.ok(inlineScript);
+  get("dealer").value="K";
+  vm.runInNewContext(inlineScript,context);
+  const select=get("newCard"), add=get("addBtn");
+  const choose=card=>{select.value=card;select.selectedOptions=[{textContent:card}];select.listeners.change();add.listeners.click();};
+  choose("7");
+  choose("2");
+  // Un deuxième clic sans nouvelle sélection ne doit rien ajouter.
+  add.listeners.click();
+  assert.deepEqual(get("cards").children.map(x=>x.textContent),["7","2"]);
+  choose("2");
+  assert.deepEqual(get("cards").children.map(x=>x.textContent),["7","2","2"]);
+  assert.equal(get("action").textContent,"TIRER");
+  assert.equal(get("totalTag").textContent,"Total : 11");
+});
