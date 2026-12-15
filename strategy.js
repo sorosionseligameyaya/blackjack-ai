@@ -51,7 +51,10 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
       rules.maxSplitsPerBettingSpot < 0) {
     return result("RÈGLES INVALIDES", "Le profil de règles est incomplet ou incorrect.");
   }
-  const cards = Array.isArray(input.cards) ? input.cards : [];
+  if (input.cards !== undefined && !Array.isArray(input.cards)) {
+    return result("SAISIE INVALIDE", "Les cartes du joueur doivent être fournies sous forme de liste.");
+  }
+  const cards = input.cards === undefined ? [] : input.cards;
   const dealerCard = input.dealerCard;
   const afterSplit = input.afterSplit === true;
   const splitsUsed = Number.isInteger(input.splitsUsed) ? input.splitsUsed : (afterSplit ? 1 : 0);
