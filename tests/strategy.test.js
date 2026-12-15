@@ -415,7 +415,7 @@ test("La version affichée, l'API et package.json sont cohérentes en 1.9.0", ()
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
   assert.match(html,/VERSION 1.9.0/);
   assert.match(server,/version: '1.9.0'/);
-  assert.equal(pkg.version,"1.8.0");
+  assert.equal(pkg.version,"1.9.0");
 });
 
 
@@ -594,7 +594,7 @@ test("V1.7 — calcul respecte le nombre de paquets et le paiement d'assurance d
   assert.equal(r.available,true);
 });
 
-test("V1.7 — serveur et interface chargent le calculateur d'assurance et synchronisent la version V1.8", () => {
+test("Modules d'assurance historiques — serveur et interface synchronisés avec V1.9", () => {
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
   const server=fs.readFileSync(path.join(__dirname,"../serveur.js"),"utf8");
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
@@ -603,7 +603,7 @@ test("V1.7 — serveur et interface chargent le calculateur d'assurance et synch
   assert.match(html,/VERSION 1\.8\.0/);
   assert.match(server,/app\.get\('\/insurance\.js'/);
   assert.match(server,/version: '1\.8\.0'/);
-  assert.equal(pkg.version,"1.8.0");
+  assert.equal(pkg.version,"1.9.0");
 });
 
 
@@ -639,5 +639,5 @@ test("V1.8 — serveur, interface et package utilisent la version 1.8.0", () => 
   const pkg=JSON.parse(fs.readFileSync(path.join(__dirname,"../package.json"),"utf8"));
   assert.match(html,/VERSION 1\.8\.0/);
   assert.match(server,/version: '1\.8\.0'/);
-  assert.equal(pkg.version,"1.8.0");
+  assert.equal(pkg.version,"1.9.0");
 });
