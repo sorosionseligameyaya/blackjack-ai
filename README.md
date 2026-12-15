@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 2.2.0 — validation stricte du nombre de séparations.
+Version 2.3.0 — décisions de séparation adaptées au doublement après séparation.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -66,3 +66,8 @@ Ajout d'un audit automatisé des totaux souples de 13 à 20, pour chacune des ca
 ## Version 2.2.0
 
 Le moteur vérifie désormais que le nombre de séparations annoncé ne dépasse pas la limite du profil de règles actif. Il refuse également un état incohérent indiquant qu'une main provient d'une séparation alors que le compteur est à zéro. Les profils autorisant plusieurs séparations restent pris en charge, dans la limite exacte configurée. Des tests couvrent les limites, les états incohérents et les profils autorisant deux séparations.
+
+
+## Version 2.3.0
+
+Les décisions de séparation des paires tiennent désormais compte de l'autorisation de doublement après séparation (DAS). Sans DAS, les 4 ne sont plus séparés et les paires de 2 ou de 3 ne sont séparées que contre 4 à 7. Avec DAS, les décisions de référence précédentes sont conservées. Des tests couvrent les variantes.
