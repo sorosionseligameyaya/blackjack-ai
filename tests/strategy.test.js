@@ -119,6 +119,21 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   assert.match(html, /getPrimaryAdvice\(cards,\$\("dealer"\)\.value\)/);
 });
 
+test("Le bandeau distingue deux mains en cours de deux mains terminées", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /const allSplitHandsFinished = splitState\.hands\.every\(hand => hand\.locked\)/);
+  assert.match(html, /allSplitHandsFinished \? "DEUX MAINS TERMINÉES" : "DEUX MAINS EN COURS"/);
+});
+
+test("Le doublement après séparation conserve le nouvel état de la main", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const start = html.indexOf("function doubleActiveSplitHand()");
+  const end = html.indexOf("function standActiveSplitHand()", start);
+  assert.ok(start >= 0 && end > start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /if\(!r\.ok\)[\s\S]*?return;[\s\S]*?splitState=r\.state;/);
+});
+
 test("La version affichée, l'API et package.json sont cohérentes en 10.2.0", () => {
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../serveur.js"), "utf8");
