@@ -23,11 +23,15 @@ app.get('/split-hands.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'split-hands.js'));
 });
 
+app.get('/dealer-odds.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dealer-odds.js'));
+});
+
 app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '6.0.0',
+    version: '7.0.0',
     rules: BlackjackRules
   });
 });
