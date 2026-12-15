@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 9.0.0 — chances de gagner, faire égalité ou perdre en restant.
+Version 10.0.0 — table de stratégie complète générée selon le profil actif.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -131,3 +131,8 @@ Le calculateur ne se limite plus au dépassement : il affiche désormais la dist
 ## Version 9.0.0
 
 Ajout d'une estimation du résultat si le joueur décide de rester : probabilité de gagner, d'obtenir une égalité ou de perdre. Le calcul compare le total du joueur à la distribution complète du croupier, en utilisant les cartes visibles du sabot. Après séparation, chaque main dispose de son propre calcul et les cartes de l'autre main sont aussi retirées du sabot. Cette estimation ne remplace pas le conseil stratégique : elle décrit uniquement le scénario où le joueur reste.
+
+
+## Version 10.0.0
+
+Ajout d'une table de stratégie complète, générée par le même moteur que les conseils de main. Elle regroupe les décisions pour 17 totaux durs, 8 mains souples et 10 paires, contre chacune des 10 cartes visibles du croupier. La table suit le profil actif : S17/H17, doublement après séparation et abandon tardif si activé. Elle sert de référence et ne remplace pas l'analyse de la main en cours.
