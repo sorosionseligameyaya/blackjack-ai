@@ -517,7 +517,7 @@ test("V2.1 — audit exhaustif des mains souples 13 à 20 en S17 et H17", () => 
         } else if (total===17) {
           if (dealer>=(dealerHitsSoft17?2:3) && dealer<=6) expected="DOUBLER";
         } else if (total===18) {
-          if (dealer>=3 && dealer<=6) expected="DOUBLER";
+          if ((dealer>=3 && dealer<=6) || (dealer===2 && dealerHitsSoft17)) expected="DOUBLER";
           else if (dealer===2 && !dealerHitsSoft17) expected="RESTER";
           else if ([7,8].includes(dealer)) expected="RESTER";
         } else if (total===19) {
