@@ -83,6 +83,12 @@ test("Carte du croupier invalide refusée", () => {
 test("Carte joueur invalide refusée", () => {
   assert.equal(advice(["1","7"],"6").action,"SAISIE INVALIDE");
 });
+
+test("Les cartes du joueur doivent être une liste lorsqu’elles sont fournies", () => {
+  assert.equal(analyzeHand({cards:"10,7",dealerCard:"6"}).action,"SAISIE INVALIDE");
+  assert.equal(analyzeHand({cards:{first:"10",second:"7"},dealerCard:"6"}).action,"SAISIE INVALIDE");
+  assert.equal(analyzeHand({dealerCard:"6"}).action,"AJOUTE TES CARTES");
+});
 test("Les As sont réduits de 11 à 1 pour éviter de dépasser 21", () => {
   assert.deepEqual(handInfo(["A","A","9"]),{total:21,soft:true});
   assert.deepEqual(handInfo(["A","A","9","9"]),{total:20,soft:false});
