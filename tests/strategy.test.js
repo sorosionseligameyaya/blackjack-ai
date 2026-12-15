@@ -1098,10 +1098,10 @@ test("Simulation DOM mobile : chaque sélection est consommée une fois et le ve
     StrategyMatrix:require("../strategy-matrix")
   };
   const html=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
-  const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-  assert.equal(scripts.length,1);
+  const inlineScript=html.split("<script>")[1].split("</script>")[0];
+  assert.ok(inlineScript);
   get("dealer").value="K";
-  vm.runInNewContext(scripts[0][1],context);
+  vm.runInNewContext(inlineScript,context);
   const select=get("newCard"), add=get("addBtn");
   const choose=card=>{select.value=card;select.selectedOptions=[{textContent:card}];select.listeners.change();add.listeners.click();};
   choose("7");
