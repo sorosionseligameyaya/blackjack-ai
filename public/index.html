@@ -407,6 +407,7 @@ function doubleActiveSplitHand() {
     $("splitStatus").textContent=r.error;
     return;
   }
+  splitState=r.state;
   $("splitStatus").textContent=r.message;
   if(!splitState.hands[1-activeSplitHand].locked) activeSplitHand=1-activeSplitHand;
   renderSplitHands();
@@ -461,8 +462,11 @@ function analyze() {
   // Afficher immédiatement la décision principale, sans attendre les probabilités secondaires.
   if (splitState) {
     renderSplitHands();
-    $("action").textContent = "DEUX MAINS EN COURS";
-    $("details").textContent = "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation.";
+    const allSplitHandsFinished = splitState.hands.every(hand => hand.locked);
+    $("action").textContent = allSplitHandsFinished ? "DEUX MAINS TERMINÉES" : "DEUX MAINS EN COURS";
+    $("details").textContent = allSplitHandsFinished
+      ? "Les deux mains sont terminées. Les conseils individuels restent affichés dans le gestionnaire de séparation."
+      : "Consulte le conseil indépendant de chaque main dans le gestionnaire de séparation.";
     $("totalTag").textContent = "Mode : séparation";
     $("handTag").textContent = "2 mains";
   } else {
