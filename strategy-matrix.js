@@ -1,6 +1,6 @@
 "use strict";
 
-const BlackjackStrategy = typeof module !== "undefined" && module.exports
+const MatrixBlackjackStrategy = typeof module !== "undefined" && module.exports
   ? require("./strategy")
   : window.BlackjackStrategy;
 
@@ -29,12 +29,12 @@ function buildRows(hands, rules) {
   return hands.map(hand => ({
     label: hand.label,
     actions: DEALER_CARDS.map(dealerCard =>
-      BlackjackStrategy.analyzeHand({cards:hand.cards,dealerCard},rules).action
+      MatrixBlackjackStrategy.analyzeHand({cards:hand.cards,dealerCard},rules).action
     )
   }));
 }
 
-function buildStrategyMatrix(rules = BlackjackStrategy.rules) {
+function buildStrategyMatrix(rules = MatrixBlackjackStrategy.rules) {
   return {
     dealerCards: DEALER_CARDS.slice(),
     hard: buildRows(HARD_HANDS,rules),
