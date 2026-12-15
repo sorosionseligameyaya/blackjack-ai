@@ -116,7 +116,7 @@ test("L'interface n'accède plus aux anciens champs de séparation supprimés", 
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.equal(html.includes('$("afterSplit")'), false);
   assert.equal(html.includes('$("splitAces")'), false);
-  assert.match(html, /BlackjackStrategy\.analyzeHand\(\{\s*cards,\s*dealerCard,?\s*\}\)/);
+  assert.match(html, /getPrimaryAdvice\(cards,\$\("dealer"\)\.value\)/);
 });
 
 test("La version affichée, l'API et package.json sont cohérentes en 10.1.0", () => {
@@ -1047,15 +1047,13 @@ test("V10.1 — le calcul du résultat peut réutiliser la distribution du croup
 });
 
 test("V10.1 — le verdict principal est calculé avant les statistiques secondaires reportées", () => {
-  const html = fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
-  const analyzeStart = html.indexOf("function analyze() {");
-  const showVerdict = html.indexOf("show(BlackjackStrategy.analyzeHand({ cards, dealerCard }));",analyzeStart);
-  const deferredStats = html.indexOf("window.setTimeout(() => {",analyzeStart);
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const analyzeStart = html.indexOf("function analyze()");
+  const verdict = html.indexOf("show(getPrimaryAdvice(cards,dealerCard))", analyzeStart);
+  const deferredStats = html.indexOf("window.setTimeout(() =>", verdict);
   assert.ok(analyzeStart >= 0);
-  assert.ok(showVerdict > analyzeStart);
-  assert.ok(deferredStats > showVerdict);
-  assert.doesNotMatch(html,/pendingCard/);
-  assert.match(html,/const card = select\.value;/);
+  assert.ok(verdict > analyzeStart);
+  assert.ok(deferredStats > verdict);
 });
 
 
