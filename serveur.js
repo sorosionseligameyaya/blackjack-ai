@@ -5,6 +5,14 @@ const BlackjackRules = require('./rules');
 const app = express();
 const PORT = process.env.PORT || 10000;
 
+// Évite qu'un navigateur mobile réutilise un ancien HTML ou des scripts périmés.
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/rules.js', (req, res) => {
@@ -35,7 +43,7 @@ app.get('/api/status', (req, res) => {
   res.json({
     success: true,
     app: 'BLACKJACK AI',
-    version: '10.0.0',
+    version: '10.1.0',
     rules: BlackjackRules
   });
 });

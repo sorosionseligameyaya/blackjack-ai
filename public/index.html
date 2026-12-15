@@ -127,19 +127,18 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <p class="matrix-help">Conseils générés automatiquement par le moteur avec le profil de règles actif. Fais défiler horizontalement pour voir toutes les cartes du croupier.</p>
 <div id="strategyMatrix"></div>
 </section>
-<footer>BLACKJACK AI · VERSION 10.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<footer>BLACKJACK AI · VERSION 10.1.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
-<script src="/rules.js"></script>
-<script src="/strategy.js"></script>
-<script src="/insurance.js"></script>
-<script src="/split-hands.js"></script>
-<script src="/dealer-odds.js"></script>
-<script src="/strategy-matrix.js"></script>
+<script src="/rules.js?v=10.1.0"></script>
+<script src="/strategy.js?v=10.1.0"></script>
+<script src="/insurance.js?v=10.1.0"></script>
+<script src="/split-hands.js?v=10.1.0"></script>
+<script src="/dealer-odds.js?v=10.1.0"></script>
+<script src="/strategy-matrix.js?v=10.1.0"></script>
 <script>
 "use strict";
 let cards = [];
-let pendingCard = "";
 let analysisVersion = 0;
 let otherVisibleCards = [];
 let splitState = null;
@@ -208,7 +207,7 @@ function show(result) {
 function render() {
   $("splitBtn").hidden = !!splitState || !(cards.length === 2 && BlackjackStrategy.analyzeHand({cards, dealerCard:$("dealer").value}).action === "SÉPARER");
   $("splitPanel").hidden = !splitState;
-  $("addBtn").disabled = !!splitState || !pendingCard;
+  $("addBtn").disabled = !!splitState;
   $("removeBtn").disabled = !!splitState;
   const area = $("cards");
   area.replaceChildren();
@@ -228,14 +227,16 @@ function render() {
   analyze();
 }
 function takeSelectedCard(statusElement = "cardStatus") {
-  if (!pendingCard) {
+  // Lire directement la valeur actuelle du select : sur mobile, un ancien état
+  // mémorisé peut survivre à une sélection/validation rapide.
+  const select = $("newCard");
+  const card = select.value;
+  if (!card) {
     $(statusElement).textContent = "Choisis une carte avant de l’ajouter.";
     return null;
   }
-  const card = pendingCard;
-  pendingCard = "";
-  $("newCard").value = "";
-  $("addBtn").disabled = true;
+  select.value = "";
+  $("addBtn").disabled = !!splitState;
   return card;
 }
 function addCard() {
@@ -257,9 +258,8 @@ function removeCard() {
   render();
 }
 function resetGame() {
-  pendingCard = "";
   $("newCard").value = "";
-  $("addBtn").disabled = true;
+  $("addBtn").disabled = !!splitState;
   cards = [];
   otherVisibleCards = [];
   splitState = null;
@@ -311,9 +311,8 @@ function addSplitCard() {
   if (!card) return;
   const r=SplitHands.addCardToSplitHand(splitState,activeSplitHand,card);
   if(!r.ok){
-    pendingCard = card;
     $("newCard").value = card;
-    $("addBtn").disabled = true;
+    $("addBtn").disabled = !!splitState;
     $("splitStatus").textContent=r.error;
     return;
   }
@@ -327,7 +326,6 @@ function doubleActiveSplitHand() {
   if (!card) return;
   const r=SplitHands.doubleSplitHand(splitState,activeSplitHand,card,BlackjackRules);
   if(!r.ok){
-    pendingCard = card;
     $("newCard").value = card;
     $("splitStatus").textContent=r.error;
     return;
@@ -469,9 +467,9 @@ function analyze() {
   }, 0);
 }
 $("newCard").addEventListener("change", () => {
-  pendingCard = $("newCard").value;
-  $("addBtn").disabled = !!splitState || !pendingCard;
-  $("cardStatus").textContent = pendingCard
+  const selected = $("newCard").value;
+  $("addBtn").disabled = !!splitState;
+  $("cardStatus").textContent = selected
     ? "Carte sélectionnée : " + $("newCard").selectedOptions[0].textContent + "."
     : "Choisis une carte.";
 });
