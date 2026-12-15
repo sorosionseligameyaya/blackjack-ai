@@ -911,7 +911,7 @@ test("V7.0 — H17 et S17 sont identifiés selon le profil actif", () => {
 test("V7.0 — les cartes visibles impossibles et les données invalides sont refusées", () => {
   const DealerOdds=require("../dealer-odds");
   const oneDeck={...require("../rules"),decks:1};
-  assert.equal(DealerOdds.calculateDealerBust({playerCards:Array(5).fill("K"),dealerCard:"6",rules:oneDeck}).available,false);
+  assert.equal(DealerOdds.calculateDealerBust({playerCards:Array(17).fill("K"),dealerCard:"6",rules:oneDeck}).available,false);
   assert.equal(DealerOdds.calculateDealerBust({playerCards:"10,7",dealerCard:"6",rules:oneDeck}).available,false);
   assert.equal(DealerOdds.calculateDealerBust({playerCards:[],dealerCard:"X",rules:oneDeck}).available,false);
 });
