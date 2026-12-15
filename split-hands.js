@@ -20,7 +20,27 @@ function total(cards) {
   return sum;
 }
 
-function isValidState(state) {
+function hasValidShoeComposition(hands, rules = BlackjackRules) {
+  if (!rules || !Number.isInteger(rules.decks) || rules.decks < 1) return false;
+  const counts = new Map();
+  for (const hand of hands) {
+    if (!hand || !Array.isArray(hand.cards)) return false;
+    for (const card of hand.cards) {
+      counts.set(card, (counts.get(card) || 0) + 1);
+      if (counts.get(card) > rules.decks * 4) return false;
+    }
+  }
+  return true;
+}
+
+function hasCardCapacity(state, card, rules = BlackjackRules) {
+  const count = state.hands.reduce(
+    (sum, hand) => sum + hand.cards.filter(item => item === card).length, 0
+  );
+  return Number.isInteger(rules?.decks) && rules.decks >= 1 && count < rules.decks * 4;
+}
+
+function isValidState(state, rules = BlackjackRules) {
   if (!state || typeof state !== "object" ||
       !Array.isArray(state.originalCards) || state.originalCards.length !== 2 ||
       state.originalCards.some(card => !VALID.has(card)) ||
@@ -30,6 +50,8 @@ function isValidState(state) {
   if (value(state.originalCards[0]) !== value(state.originalCards[1])) return false;
   const aces = state.originalCards[0] === "A" && state.originalCards[1] === "A";
   if (state.splitAces !== aces) return false;
+
+  if (!hasValidShoeComposition(state.hands, rules)) return false;
 
   return state.hands.every((hand, index) => {
     if (!hand || typeof hand !== "object" ||
@@ -69,14 +91,17 @@ function createSplitHands(cards) {
   };
 }
 
-function addCardToSplitHand(state, index, card) {
-  if (!isValidState(state) || ![0, 1].includes(index) || !VALID.has(card)) {
-    return !isValidState(state) ? invalidState() :
+function addCardToSplitHand(state, index, card, rules = BlackjackRules) {
+  if (!isValidState(state, rules) || ![0, 1].includes(index) || !VALID.has(card)) {
+    return !isValidState(state, rules) ? invalidState() :
       { ok: false, error: "Carte ou main invalide." };
   }
 
   const hand = state.hands[index];
   if (hand.locked) return { ok: false, error: "Cette main est déjà terminée." };
+  if (!hasCardCapacity(state, card, rules)) {
+    return { ok: false, error: "Carte indisponible : le nombre de cartes de ce rang dépasse le sabot configuré." };
+  }
   if (state.splitAces && hand.cards.length >= 2) {
     return { ok: false, error: "Après séparation des As, une seule carte supplémentaire est autorisée." };
   }
@@ -107,7 +132,7 @@ function addCardToSplitHand(state, index, card) {
 }
 
 function doubleSplitHand(state, index, card, rules = BlackjackRules) {
-  if (!isValidState(state)) return invalidState();
+  if (!isValidState(state, rules)) return invalidState();
   if (![0, 1].includes(index) || !VALID.has(card)) {
     return { ok: false, error: "Carte ou main invalide." };
   }
@@ -116,6 +141,9 @@ function doubleSplitHand(state, index, card, rules = BlackjackRules) {
   }
   const hand = state.hands[index];
   if (hand.locked) return { ok: false, error: "Cette main est déjà terminée." };
+  if (!hasCardCapacity(state, card, rules)) {
+    return { ok: false, error: "Carte indisponible : le nombre de cartes de ce rang dépasse le sabot configuré." };
+  }
   if (state.splitAces) return { ok: false, error: "Le doublement est interdit après séparation des As." };
   if (hand.cards.length !== 2) return { ok: false, error: "Le doublement exige exactement deux cartes dans cette main." };
 
