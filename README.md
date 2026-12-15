@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 3.2.0 — intégrité des états de mains séparées.
+Version 4.0.0 — gestion complète du tour sur les mains séparées.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -91,3 +91,8 @@ Le profil de règles doit désormais fournir des rapports de paiement valides et
 ## Version 3.2.0
 
 Le gestionnaire de séparation contrôle désormais la cohérence de chaque main : une main verrouillée doit réellement avoir atteint 21 ou plus, et une main non verrouillée ne peut pas déjà avoir terminé. Les mains d'As séparés respectent strictement la limite d'une carte supplémentaire. Les états modifiés ou incohérents sont rejetés.
+
+
+## Version 4.0.0
+
+Le gestionnaire des mains séparées propose désormais une action explicite « Terminer cette main ». Le joueur peut rester volontairement après avoir reçu sa deuxième carte, puis passer à l'autre main. Une main terminée ne peut plus recevoir de carte ; l'action est désactivée pour les As séparés, qui s'arrêtent automatiquement après leur carte unique.
