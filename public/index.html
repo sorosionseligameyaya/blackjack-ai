@@ -198,6 +198,63 @@ function renderStrategyMatrix() {
 }
 
 
+function fallbackAdvice(handCards, dealerCard) {
+  const value = card => card === "A" ? 11 : ["K","Q","J"].includes(card) ? 10 : Number(card);
+  if (!Array.isArray(handCards) || handCards.length === 0) {
+    return {action:"AJOUTE TES CARTES",reason:"Sélectionne tes cartes et la carte visible du croupier.",total:null,type:null};
+  }
+  if (handCards.some(card => !["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(card)) ||
+      !["A","2","3","4","5","6","7","8","9","10","J","Q","K"].includes(dealerCard)) {
+    return {action:"VÉRIFIE LES CARTES",reason:"Une carte saisie n'est pas reconnue.",total:null,type:null};
+  }
+  let total=handCards.reduce((sum,card)=>sum+value(card),0);
+  let aces=handCards.filter(card=>card==="A").length;
+  while(total>21 && aces>0){total-=10;aces--;}
+  const low=handCards.reduce((sum,card)=>sum+(card==="A"?1:value(card)),0);
+  const soft=handCards.includes("A") && low+10===total;
+  const dealer=value(dealerCard);
+  const two=handCards.length===2;
+  const kind=soft?"Souple":"Dure";
+  const out=(action,reason)=>({action,reason,total,type:kind});
+  if(two && ((handCards.includes("A") && handCards.some(card=>card!=="A" && value(card)===10)))) {
+    return {action:"BLACKJACK NATUREL",reason:"As + carte valant 10 : blackjack naturel.",total:21,type:"Naturelle"};
+  }
+  if(total>21)return out("DÉPASSÉ","Ton total dépasse 21 : la main est perdante.");
+  if(total===21)return out("RESTER","Tu as 21. Ne tire plus de carte.");
+  const rank=two && value(handCards[0])===value(handCards[1]) ? value(handCards[0]) : 0;
+  if(rank===11 || rank===8)return out("SÉPARER","La stratégie de base recommande de séparer cette paire.");
+  if(rank===9 && [2,3,4,5,6,8,9].includes(dealer))return out("SÉPARER","La stratégie de base recommande de séparer cette paire.");
+  if(rank===7 && dealer>=2 && dealer<=7)return out("SÉPARER","La stratégie de base recommande de séparer cette paire.");
+  if(rank===6 && dealer>=2 && dealer<=6)return out("SÉPARER","La stratégie de base recommande de séparer cette paire.");
+  if((rank===2 || rank===3) && dealer>=2 && dealer<=7)return out("SÉPARER","La stratégie de base recommande de séparer cette paire.");
+  const canDouble=two;
+  const dbl=(reason,alternative="TIRER")=>out(canDouble?"DOUBLER":alternative,reason+(canDouble?"":" Le doublement n'est plus possible après un tirage."));
+  if(soft){
+    if(total<=14){if((total===13||total===14)&&dealer>=5&&dealer<=6)return dbl("Main souple contre 5 ou 6.");return out("TIRER","Main souple faible : tire une carte.");}
+    if(total<=16){if(dealer>=4&&dealer<=6)return dbl("Main souple de 15 ou 16 contre 4 à 6.");return out("TIRER","Avec cette main souple, tire une carte.");}
+    if(total===17){if(dealer>=3&&dealer<=6)return dbl("17 souple contre 3 à 6.");return out("TIRER","17 souple : tire contre cette carte du croupier.");}
+    if(total===18){if(dealer>=3&&dealer<=6)return dbl("18 souple contre 3 à 6.","RESTER");if(dealer===2||dealer===7||dealer===8)return out("RESTER","Avec 18 souple, reste contre 2, 7 ou 8.");return out("TIRER","Avec 18 souple, tire contre 9, 10 ou As.");}
+    return out("RESTER","Avec 19 ou plus, reste.");
+  }
+  if(two && total===11 && dealer!==11)return dbl("Avec 11, double.");
+  if(two && total===10 && dealer>=2 && dealer<=9)return dbl("Avec 10, double contre 2 à 9.");
+  if(two && total===9 && dealer>=3 && dealer<=6)return dbl("Avec 9, double contre 3 à 6.");
+  if(total>=17)return out("RESTER","Avec 17 ou plus, reste.");
+  if(total>=13 && dealer>=2 && dealer<=6)return out("RESTER","Avec 13 à 16, reste contre 2 à 6.");
+  if(total===12 && dealer>=4 && dealer<=6)return out("RESTER","Avec 12, reste contre 4, 5 ou 6.");
+  return out("TIRER","La stratégie de base recommande de tirer avec ce total contre cette carte du croupier.");
+}
+function getPrimaryAdvice(handCards, dealerCard, options = {}) {
+  try {
+    if (window.BlackjackStrategy && typeof window.BlackjackStrategy.analyzeHand === "function") {
+      const result = window.BlackjackStrategy.analyzeHand({cards:handCards,dealerCard,...options});
+      if (result && result.action && !(handCards.length>0 && result.action==="AJOUTE TES CARTES")) return result;
+    }
+  } catch (error) {
+    // Le conseil de base indépendant prend le relais si le module avancé échoue.
+  }
+  return fallbackAdvice(handCards,dealerCard);
+}
 function show(result) {
   $("action").textContent = result.action;
   $("details").textContent = result.reason;
@@ -205,7 +262,7 @@ function show(result) {
   $("handTag").textContent = "Type : " + (result.type || "—");
 }
 function render() {
-  $("splitBtn").hidden = !!splitState || !(cards.length === 2 && BlackjackStrategy.analyzeHand({cards, dealerCard:$("dealer").value}).action === "SÉPARER");
+  $("splitBtn").hidden = !!splitState || !(cards.length === 2 && getPrimaryAdvice(cards,$("dealer").value).action === "SÉPARER");
   $("splitPanel").hidden = !splitState;
   $("addBtn").disabled = !!splitState;
   $("removeBtn").disabled = !!splitState;
@@ -389,7 +446,7 @@ function analyze() {
     $("totalTag").textContent = "Mode : séparation";
     $("handTag").textContent = "2 mains";
   } else {
-    show(BlackjackStrategy.analyzeHand({ cards, dealerCard }));
+    show(getPrimaryAdvice(cards,dealerCard));
   }
 
   const insurance = BlackjackInsurance.calculateInsurance({
