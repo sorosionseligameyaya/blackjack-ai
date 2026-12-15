@@ -42,6 +42,15 @@ button:active{transform:scale(.98)}
 .info{background:#101a14;border:1px solid #2b4032;border-radius:11px;padding:12px;color:#bdcabe;font-size:12px;line-height:1.55;margin-top:13px}
 .info strong{color:var(--gold)}
 .note{color:var(--muted);font-size:12px;line-height:1.6}
+.matrix-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.matrix-table{border-collapse:collapse;width:100%;min-width:520px;font-size:11px;text-align:center}
+.matrix-table th,.matrix-table td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.matrix-table th{background:#0e1712;color:var(--gold);position:sticky;top:0}
+.matrix-table td:first-child,.matrix-table th:first-child{position:sticky;left:0;background:#142019;text-align:left;font-weight:800}
+.matrix-table td{color:#dce5de}
+.matrix-help{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+details.matrix-group{margin-top:10px}
+details.matrix-group summary{cursor:pointer;color:var(--gold);font-weight:800;padding:8px 0}
 .rule-list{margin:0;padding-left:18px;color:#c1cec4;font-size:12px;line-height:1.8}
 .status{font-size:12px;color:var(--green);margin-top:10px;min-height:17px}.split-hand{border:1px solid #3b5444;background:#101a14;border-radius:12px;padding:12px;margin-top:10px}.split-hand.active{border-color:var(--gold)}.split-hand h3{font-size:14px;margin:0 0 9px}.split-advice{font-size:13px;line-height:1.5;color:#d2ddd4;margin-top:8px}.split-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.split-actions button{flex:1;min-width:110px}
 footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20px 0 4px}
@@ -113,7 +122,12 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <li>Aucune stratégie ne garantit un gain : le blackjack comporte un risque de perte.</li>
 </ul>
 </section>
-<footer>BLACKJACK AI · VERSION 9.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
+<section class="panel">
+<div class="panel-head"><h2>Table de stratégie complète</h2><span class="step">RÉFÉRENCE</span></div>
+<p class="matrix-help">Conseils générés automatiquement par le moteur avec le profil de règles actif. Fais défiler horizontalement pour voir toutes les cartes du croupier.</p>
+<div id="strategyMatrix"></div>
+</section>
+<footer>BLACKJACK AI · VERSION 10.0.0 — NETENT CLASSIC<br>Assistant de stratégie · Joue de manière responsable</footer>
 </main>
 
 <script src="/rules.js"></script>
@@ -121,6 +135,7 @@ footer{text-align:center;color:#748278;font-size:11px;line-height:1.7;margin:20p
 <script src="/insurance.js"></script>
 <script src="/split-hands.js"></script>
 <script src="/dealer-odds.js"></script>
+<script src="/strategy-matrix.js"></script>
 <script>
 "use strict";
 let cards = [];
@@ -129,6 +144,58 @@ let splitState = null;
 let activeSplitHand = 0;
 const $ = id => document.getElementById(id);
 $("rulesSummary").textContent = BlackjackRules.summary;
+
+function renderStrategyMatrix() {
+  const data = StrategyMatrix.buildStrategyMatrix(BlackjackRules);
+  const root = $("strategyMatrix");
+  root.replaceChildren();
+  const groups = [
+    ["Mains dures",data.hard],
+    ["Mains souples",data.soft],
+    ["Paires",data.pairs]
+  ];
+  for (const [title,rows] of groups) {
+    const details=document.createElement("details");
+    details.className="matrix-group";
+    const summary=document.createElement("summary");
+    summary.textContent=title;
+    details.appendChild(summary);
+    const wrap=document.createElement("div");
+    wrap.className="matrix-wrap";
+    const table=document.createElement("table");
+    table.className="matrix-table";
+    const head=document.createElement("tr");
+    const first=document.createElement("th");
+    first.textContent="Main";
+    head.appendChild(first);
+    for(const dealer of data.dealerCards){
+      const th=document.createElement("th");
+      th.textContent=dealer;
+      head.appendChild(th);
+    }
+    const thead=document.createElement("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+    const tbody=document.createElement("tbody");
+    for(const row of rows){
+      const tr=document.createElement("tr");
+      const label=document.createElement("td");
+      label.textContent=row.label;
+      tr.appendChild(label);
+      for(const action of row.actions){
+        const td=document.createElement("td");
+        td.textContent=action;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    details.appendChild(wrap);
+    root.appendChild(details);
+  }
+}
+
 
 function show(result) {
   $("action").textContent = result.action;
@@ -344,6 +411,7 @@ $("removeBtn").addEventListener("click", removeCard);
 $("resetBtn").addEventListener("click", resetGame);
 $("dealer").addEventListener("change", () => { analyze(); render(); });
 renderVisibleCards();
+renderStrategyMatrix();
 $("addVisibleCard").addEventListener("click", addVisibleCard);
 $("clearVisibleCards").addEventListener("click", clearVisibleCards);
 render();
