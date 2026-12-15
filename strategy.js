@@ -58,8 +58,11 @@ function analyzeHand(input = {}, rules = BlackjackRules) {
   const dealerCard = input.dealerCard;
   const afterSplit = input.afterSplit === true;
   const splitsUsed = Number.isInteger(input.splitsUsed) ? input.splitsUsed : (afterSplit ? 1 : 0);
-  if (splitsUsed < 0 || (input.splitsUsed !== undefined && !Number.isInteger(input.splitsUsed))) {
-    return result("SAISIE INVALIDE", "Le nombre de séparations indiqué est invalide.");
+  if (splitsUsed < 0 ||
+      splitsUsed > rules.maxSplitsPerBettingSpot ||
+      (input.splitsUsed !== undefined && !Number.isInteger(input.splitsUsed)) ||
+      (afterSplit && splitsUsed === 0)) {
+    return result("SAISIE INVALIDE", "Le nombre de séparations indiqué est invalide ou incompatible avec l'état de la main.");
   }
   if ((input.afterSplit !== undefined && typeof input.afterSplit !== "boolean") ||
       (input.splitAces !== undefined && typeof input.splitAces !== "boolean")) {
