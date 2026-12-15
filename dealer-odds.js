@@ -1,6 +1,6 @@
 "use strict";
 
-const VALID = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
+const DEALER_VALID_CARDS = new Set(["A","2","3","4","5","6","7","8","9","10","J","Q","K"]);
 const OUTCOMES = ["17","18","19","20","21","BUST"];
 
 function value(card) {
@@ -36,9 +36,9 @@ function calculateDealerBust(options = {}) {
   if (!rules || !Number.isInteger(rules.decks) || rules.decks < 1 ||
       typeof rules.dealerHitsSoft17 !== "boolean" ||
       !Array.isArray(playerCards) || !Array.isArray(otherVisibleCards) ||
-      !VALID.has(dealerCard) ||
-      playerCards.some(card => !VALID.has(card)) ||
-      otherVisibleCards.some(card => !VALID.has(card))) {
+      !DEALER_VALID_CARDS.has(dealerCard) ||
+      playerCards.some(card => !DEALER_VALID_CARDS.has(card)) ||
+      otherVisibleCards.some(card => !DEALER_VALID_CARDS.has(card))) {
     return { available: false, message: "Données insuffisantes ou invalides pour estimer le risque du croupier." };
   }
 
@@ -123,9 +123,9 @@ function calculateStandOutcome(options = {}) {
     ? playerCards
     : options.visiblePlayerCards;
   if (!Array.isArray(playerCards) || playerCards.length === 0 ||
-      playerCards.some(card => !VALID.has(card)) ||
+      playerCards.some(card => !DEALER_VALID_CARDS.has(card)) ||
       !Array.isArray(visiblePlayerCards) ||
-      visiblePlayerCards.some(card => !VALID.has(card))) {
+      visiblePlayerCards.some(card => !DEALER_VALID_CARDS.has(card))) {
     return { available: false, message: "Cartes du joueur invalides pour calculer le résultat en restant." };
   }
 
