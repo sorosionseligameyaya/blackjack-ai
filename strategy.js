@@ -34,7 +34,7 @@ function pairAdvice(rank, dealer, rules = BlackjackRules) {
 }
 
 function validRatio(value) {
-  if (typeof value !== "string" || !/^\\d+(?:\\.\\d+)?:\\d+(?:\\.\\d+)?$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d+(?:\.\d+)?:\d+(?:\.\d+)?$/.test(value)) return false;
   const [numerator, denominator] = value.split(":").map(Number);
   return numerator > 0 && denominator > 0;
 }
