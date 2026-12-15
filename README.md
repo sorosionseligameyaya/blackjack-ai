@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 7.0.0 — estimation de la probabilité de dépassement du croupier.
+Version 8.0.0 — distribution complète des résultats possibles du croupier.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -121,3 +121,8 @@ Le moteur prend désormais en charge l'abandon tardif lorsque le profil de règl
 ## Version 7.0.0
 
 Ajout d'un calculateur de probabilité de dépassement du croupier. Il estime exactement, par tirages successifs sans remise, la probabilité que le croupier dépasse 21 à partir de sa carte visible, des cartes du joueur et des autres cartes visibles saisies. Le calcul respecte le nombre de paquets et la règle S17/H17 du profil. L'interface affiche le résultat en pourcentage comme estimation théorique, sans promesse de résultat.
+
+
+## Version 8.0.0
+
+Le calculateur ne se limite plus au dépassement : il affiche désormais la distribution complète des résultats du croupier (17, 18, 19, 20, 21 ou dépassement). Les probabilités sont calculées sur le sabot restant, sans remise, et leur somme est contrôlée par les tests pour atteindre 100 %.
