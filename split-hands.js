@@ -24,6 +24,7 @@ function hasValidShoeComposition(hands, rules = BlackjackRules) {
   if (!rules || !Number.isInteger(rules.decks) || rules.decks < 1) return false;
   const counts = new Map();
   for (const hand of hands) {
+    if (!hand || !Array.isArray(hand.cards)) return false;
     for (const card of hand.cards) {
       counts.set(card, (counts.get(card) || 0) + 1);
       if (counts.get(card) > rules.decks * 4) return false;
