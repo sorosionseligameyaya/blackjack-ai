@@ -136,12 +136,14 @@ function calculateStandOutcome(options = {}) {
     if (card === "A") aceCount++;
   }
   const total = handTotal(hardTotal, aceCount).total;
-  const dealer = calculateDealerBust({
-    playerCards: visiblePlayerCards,
-    otherVisibleCards: options.otherVisibleCards,
-    dealerCard: options.dealerCard,
-    rules: options.rules
-  });
+  const dealer = options.dealerResult && options.dealerResult.available
+    ? options.dealerResult
+    : calculateDealerBust({
+        playerCards: visiblePlayerCards,
+        otherVisibleCards: options.otherVisibleCards,
+        dealerCard: options.dealerCard,
+        rules: options.rules
+      });
   if (!dealer.available) return dealer;
 
   let win = 0, push = 0, lose = 0;
