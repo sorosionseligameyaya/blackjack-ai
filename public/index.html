@@ -495,7 +495,12 @@ function analyze() {
   window.setTimeout(() => {
     if (runId !== analysisVersion) return;
 
-    const dealerOdds = DealerOdds.calculateDealerBust({
+    try {
+      if (typeof DealerOdds === "undefined" || typeof DealerOdds.calculateDealerBust !== "function") {
+        throw new Error("Le module de probabilités du croupier n’est pas chargé.");
+      }
+
+      const dealerOdds = DealerOdds.calculateDealerBust({
       playerCards: insurancePlayerCards,
       otherVisibleCards,
       dealerCard,
@@ -540,11 +545,20 @@ function analyze() {
         }];
 
     if (runId !== analysisVersion) return;
-    $("standOdds").textContent = standResults.map(item => item.result.available
-      ? item.label + " si tu RESTES : gagner " + item.result.winPercentage.toFixed(1) +
-        " % · égalité " + item.result.pushPercentage.toFixed(1) +
-        " % · perdre " + item.result.losePercentage.toFixed(1) + " %"
-      : item.result.message).join(" | ") + ". Ce calcul suppose que tu restes.";
+      $("standOdds").textContent = standResults.map(item => item.result.available
+        ? item.label + " si tu RESTES : gagner " + item.result.winPercentage.toFixed(1) +
+          " % · égalité " + item.result.pushPercentage.toFixed(1) +
+          " % · perdre " + item.result.losePercentage.toFixed(1) + " %"
+        : item.result.message).join(" | ") + ". Ce calcul suppose que tu restes.";
+    } catch (error) {
+      if (runId !== analysisVersion) return;
+      const message = "Calcul des probabilités indisponible : " +
+        (error && error.message ? error.message : "erreur technique inconnue") +
+        ". Le conseil principal reste affiché.";
+      $("dealerOdds").textContent = message;
+      $("standOdds").textContent = message;
+      console.error("BLACKJACK AI — erreur de calcul des probabilités :", error);
+    }
   }, 0);
 }
 $("newCard").addEventListener("change", () => {
