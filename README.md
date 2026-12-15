@@ -1,6 +1,6 @@
 # BLACKJACK AI
 
-Version 2.4.0 — validation de la composition réelle des cartes pour l'assurance.
+Version 3.0.0 — contrôle de composition des cartes dans le moteur de stratégie.
 
 **L'analyse avant le hasard.**  
 Assistant de stratégie de base configuré pour **NetEnt Classic Blackjack / Classic Blackjack Touch**.
@@ -76,3 +76,8 @@ Les décisions de séparation des paires tiennent désormais compte de l'autoris
 ## Version 2.4.0
 
 Le calcul de l'assurance vérifie maintenant que le nombre de cartes visibles de chaque rang ne dépasse pas quatre fois le nombre de paquets. Les cartes du joueur, les cartes visibles ajoutées et l'As du croupier sont inclus dans cette vérification. Une saisie physiquement impossible est refusée au lieu de produire une probabilité trompeuse.
+
+
+## Version 3.0.0
+
+Le moteur de stratégie vérifie désormais que les cartes du joueur et la carte visible du croupier ne dépassent pas la quantité physique disponible pour chaque rang dans le nombre de paquets configuré. Le profil de règles doit également fournir un nombre de paquets entier et positif. Les saisies impossibles et les profils invalides sont rejetés avant le calcul d'une décision.
