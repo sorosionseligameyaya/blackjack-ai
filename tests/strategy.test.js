@@ -478,6 +478,24 @@ test("La stratégie distingue S17 et H17 pour les décisions sensibles", () => {
   assert.equal(analyzeHand({cards:["A","8"],dealerCard:"6"}, h17).action, "DOUBLER");
 });
 
+test("V2.0 — le conseil sur 17 souple distingue exactement H17 et S17", () => {
+  const rules = require("../rules");
+  const h17 = { ...rules, dealerHitsSoft17:true };
+  const s17 = { ...rules, dealerHitsSoft17:false };
+
+  const s17Against2 = analyzeHand({cards:["A","6"],dealerCard:"2"},s17);
+  const h17Against2 = analyzeHand({cards:["A","6"],dealerCard:"2"},h17);
+  assert.equal(s17Against2.action,"TIRER");
+  assert.equal(h17Against2.action,"DOUBLER");
+  assert.match(s17Against2.reason,/S17/);
+  assert.match(h17Against2.reason,/2 à 6 en règle H17/);
+
+  assert.equal(analyzeHand({cards:["A","6"],dealerCard:"3"},s17).action,"DOUBLER");
+  assert.equal(analyzeHand({cards:["A","6"],dealerCard:"3"},h17).action,"DOUBLER");
+  assert.equal(analyzeHand({cards:["A","6"],dealerCard:"7"},h17).action,"TIRER");
+  assert.equal(analyzeHand({cards:["A","2","4"],dealerCard:"2"},h17).action,"TIRER");
+});
+
 test("Le navigateur charge le profil de règles avant le moteur", () => {
   const source = fs.readFileSync(path.join(__dirname, "../strategy.js"), "utf8");
   const rules = require("../rules");
