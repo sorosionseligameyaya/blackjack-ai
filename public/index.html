@@ -327,12 +327,32 @@ function resetGame() {
 }
 
 function startSplit() {
-  const result = SplitHands.createSplitHands(cards);
-  if (!result.ok) { $("cardStatus").textContent = result.error; return; }
-  splitState = result.state;
-  activeSplitHand = 0;
-  $("splitStatus").textContent = splitState.splitAces ? "Séparation des As : une seule carte supplémentaire par main." : "Les deux mains sont indépendantes. Le doublement après séparation est autorisé.";
-  render();
+  try {
+    if (splitState) return;
+    if (!Array.isArray(cards) || cards.length !== 2) {
+      $("cardStatus").textContent = "Pour séparer, il faut exactement deux cartes.";
+      return;
+    }
+    const result = window.SplitHands?.createSplitHands(cards);
+    if (!result || !result.ok) {
+      $("cardStatus").textContent = result?.error || "Le module de séparation n'est pas chargé. Actualise la page.";
+      return;
+    }
+    splitState = result.state;
+    activeSplitHand = 0;
+    $("splitStatus").textContent = splitState.splitAces
+      ? "Séparation des As : ajoute une carte à chaque main, une seule par As."
+      : "Les deux mains sont maintenant séparées. Sélectionne la main à jouer.";
+    $("splitPanel").hidden = false;
+    $("splitBtn").hidden = true;
+    render();
+    $("splitPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    splitState = null;
+    $("splitPanel").hidden = true;
+    $("cardStatus").textContent = "Erreur pendant la séparation : " + (error?.message || "réessaie après actualisation.");
+    console.error("BLACKJACK AI split error:", error);
+  }
 }
 function renderSplitHands() {
   if (!splitState) return;
@@ -531,7 +551,10 @@ $("newCard").addEventListener("change", () => {
     : "Choisis une carte.";
 });
 $("addBtn").addEventListener("click", addCard);
-$("splitBtn").addEventListener("click", startSplit);
+$("splitBtn").addEventListener("click", event => {
+  event.preventDefault();
+  startSplit();
+});
 $("addSplitCard").addEventListener("click", addSplitCard);
 $("doubleSplitHand").addEventListener("click", doubleActiveSplitHand);
 $("standSplitHand").addEventListener("click", standActiveSplitHand);
